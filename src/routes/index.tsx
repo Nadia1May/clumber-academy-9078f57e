@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Brain, Check, FlaskConical, HeartHandshake, Home, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Brain, Check, FlaskConical, HeartHandshake, Home, Sparkles, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import nadiaImage from "@/assets/nadia-editorial.jpg";
 import { posts } from "@/lib/blog-data";
@@ -88,7 +88,7 @@ function Index() {
             ["My daughter said she learnt more in a 50-minute session with Nadia than she did during the entire time she worked with a previous face-to-face tutor. The level Nadia teaches at is perfect for her.", "Parent of KS3 Student"],
             ["Nadia’s work with my daughter has been superb. Within a matter of weeks she assessed her confidence levels, identified areas where she needed support and encouragement, and made an incredible difference. I wouldn’t hesitate to recommend her services.", "Parent of GCSE Student"],
             ["My son is quite shy, but he really enjoyed his lessons with Nadia. She is engaging, understanding and adapts her teaching to suit each student.", "Parent of Secondary Student"],
-          ].map(([quote, person]) => <blockquote key={person} className="flex flex-col rounded-lg border border-primary/10 bg-card p-7"><p className="text-lg leading-relaxed">“{quote}”</p><footer className="mt-6 font-mono text-xs text-muted-foreground">— {person}</footer></blockquote>)}
+          ].map(([quote, person]) => <blockquote key={person} className="flex flex-col rounded-lg border border-primary/10 bg-card p-7"><div className="flex gap-1 text-secondary" aria-label="5 out of 5 stars">{Array.from({ length: 5 }, (_, i) => <Star key={i} className="size-4 fill-current" aria-hidden="true" />)}</div><p className="mt-5 text-lg leading-relaxed">“{quote}”</p><footer className="mt-6 font-mono text-xs text-muted-foreground">— {person}</footer></blockquote>)}
         </div>
       </section>
 
