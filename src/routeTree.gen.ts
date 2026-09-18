@@ -16,6 +16,7 @@ import { Route as StudentHubRouteImport } from './routes/student-hub'
 import { Route as TuitionRouteImport } from './routes/tuition'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as WorksheetsIdRouteImport } from './routes/worksheets.$id'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => BlogRoute,
 } as any)
+const WorksheetsIdRoute = WorksheetsIdRouteImport.update({
+  id: '/worksheets/$id',
+  path: '/worksheets/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/student-hub': typeof StudentHubRoute
   '/tuition': typeof TuitionRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/worksheets/$id': typeof WorksheetsIdRoute
   '/blog/': typeof BlogIndexRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/student-hub': typeof StudentHubRoute
   '/tuition': typeof TuitionRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/worksheets/$id': typeof WorksheetsIdRoute
   '/blog': typeof BlogIndexRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/student-hub': typeof StudentHubRoute
   '/tuition': typeof TuitionRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/worksheets/$id': typeof WorksheetsIdRoute
   '/blog/': typeof BlogIndexRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/student-hub'
     | '/tuition'
     | '/blog/$slug'
+    | '/worksheets/$id'
     | '/blog/'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/student-hub'
     | '/tuition'
     | '/blog/$slug'
+    | '/worksheets/$id'
     | '/blog'
     | '/lovable/email/transactional/preview'
   id:
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/student-hub'
     | '/tuition'
     | '/blog/$slug'
+    | '/worksheets/$id'
     | '/blog/'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   StudentHubRoute: typeof StudentHubRoute
   TuitionRoute: typeof TuitionRoute
+  WorksheetsIdRoute: typeof WorksheetsIdRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
@@ -182,6 +195,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof BlogRoute
     }
+    '/worksheets/$id': {
+      id: '/worksheets/$id'
+      path: '/worksheets/$id'
+      fullPath: '/worksheets/$id'
+      preLoaderRoute: typeof WorksheetsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -210,6 +230,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   StudentHubRoute: StudentHubRoute,
   TuitionRoute: TuitionRoute,
+  WorksheetsIdRoute: WorksheetsIdRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
