@@ -12,7 +12,7 @@ export const posts = [
     content: [
       "Revision does not need to mean long hours, rigid timetables or trying to cover everything at once. For many neurodivergent learners, a smaller and more flexible starting point is much easier to return to.",
       "Choose one clearly defined task, such as explaining a single diagram or answering three questions. Keep the materials you need visible, remove anything unrelated, and decide what ‘enough for today’ looks like before you begin.",
-      "A good revision plan should support the learner rather than become another test. Rest, movement and changing approach are useful parts of learning—not signs that something has gone wrong.",
+      "A good revision plan should support the learner rather than become another test. Rest, movement and changing approach are useful parts of learning, not signs that something has gone wrong.",
     ],
   },
   {
