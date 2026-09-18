@@ -27,22 +27,30 @@ const steps = [
 
 function ContactPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const sendEnquiry = useServerFn(submitConsultationEnquiry);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    const text = (key: string) => String(data.get(key) ?? "").trim();
     setStatus("sending");
-    const { error } = await supabase.from("consultation_enquiries").insert({
-      name: String(data.get("name") ?? "").trim(),
-      email: String(data.get("email") ?? "").trim(),
-      phone: String(data.get("phone") ?? "").trim() || null,
-      learner_stage: String(data.get("learner_stage") ?? "").trim() || null,
-      subject_focus: String(data.get("subject_focus") ?? "").trim() || null,
-      preferred_times: String(data.get("preferred_times") ?? "").trim() || null,
-      message: String(data.get("message") ?? "").trim(),
-    });
-    if (error) { setStatus("error"); return; }
+    try {
+      await sendEnquiry({
+        data: {
+          name: text("name"),
+          email: text("email"),
+          phone: text("phone") || undefined,
+          learnerStage: text("learner_stage") || undefined,
+          subjectFocus: text("subject_focus") || undefined,
+          preferredTimes: text("preferred_times") || undefined,
+          message: text("message"),
+        },
+      });
+    } catch {
+      setStatus("error");
+      return;
+    }
     form.reset();
     setStatus("sent");
   }
