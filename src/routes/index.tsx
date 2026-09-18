@@ -1,24 +1,115 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, BookOpen, Brain, Check, FlaskConical, HeartHandshake, Home, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import nadiaImage from "@/assets/nadia-editorial.jpg";
+import { posts } from "@/lib/blog-data";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Clumber Academy | Online KS3 & GCSE Science Tutor" },
+      { name: "description", content: "Supportive online KS3 and GCSE Science tuition for neurodivergent learners, with A-Level Biology and study skills support." },
+      { property: "og:title", content: "Clumber Academy | Your Path, Your pace." },
+      { property: "og:description", content: "Personalised online science tuition designed around neurodivergent learners." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: "/" }],
+  }),
   component: Index,
 });
 
 // IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div>
+      <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-16">
+        <div className="grid gap-4 md:grid-cols-12">
+          <div className="animate-rise flex min-h-[430px] flex-col justify-end rounded-lg bg-primary p-7 text-primary-foreground md:col-span-8 md:p-12">
+            <p className="mb-auto font-mono text-xs uppercase text-primary-foreground/65">Online science tuition · KS3 · GCSE · A-Level Biology</p>
+            <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.02] sm:text-5xl md:text-6xl">Online Biology Tutor & Study Support for <span className="text-secondary">Neurodivergent Learners</span></h1>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/80">Supportive, personalised biology tuition from an experienced tutor with 5 years' experience supporting neurodivergent learners and students who struggle in mainstream education</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild variant="brand" size="lg"><Link to="/contact">Book a Free Consultation <ArrowRight /></Link></Button>
+              <Button asChild variant="inverse" size="lg"><Link to="/student-hub">Explore Interactive Tools</Link></Button>
+            </div>
+          </div>
+          <div className="animate-rise overflow-hidden rounded-lg bg-card md:col-span-4 [animation-delay:100ms]">
+            <img src={nadiaImage} alt="Editorial illustration of a science tutor at a desk" width={800} height={1008} className="h-full min-h-[360px] w-full object-cover" />
+          </div>
+
+          <InfoCard icon={<Brain />} eyebrow="Primary focus" title="KS3 & GCSE Science">Biology, Chemistry and Physics taught in clear, manageable steps.</InfoCard>
+          <InfoCard icon={<FlaskConical />} eyebrow="Specialist support" title="A-Level Biology">Personalised help with challenging topics and exam preparation.</InfoCard>
+          <div className="rounded-lg bg-secondary p-7 text-secondary-foreground md:col-span-4">
+            <Sparkles className="size-6" />
+            <h2 className="mt-8 text-2xl font-bold">A calmer way to learn</h2>
+            <p className="mt-3 leading-relaxed text-secondary-foreground/85">No pressure scores or comparison. Choose a small activity, work in your own way and pause whenever you need.</p>
+            <Button asChild variant="inverse" className="mt-6"><Link to="/student-hub">Visit Student Hub <ArrowRight /></Link></Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-primary py-20 text-primary-foreground">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6">
+          <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr]">
+            <div><p className="font-mono text-xs uppercase text-secondary">Meet Nadia</p><h2 className="mt-3 text-4xl font-extrabold">Support that starts with understanding</h2></div>
+            <div className="max-w-3xl space-y-5 text-lg leading-relaxed text-primary-foreground/80"><p>Hi, I'm Nadia.</p><p>I'm a Biology graduate currently completing an MRes in Cancer Biology. Over the past five years I’ve supported neurodivergent learners and students who have struggled to access mainstream education through both online tutoring and alternative provision settings.</p><p>My goal is to create a supportive learning environment where students feel understood, capable and confident in their abilities.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6">
+        <SectionHeading label="Who I support" title="Learning shaped around the student" />
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <Feature icon={<Brain />} title="Neurodivergent Learners">Students with ADHD, Autism, Dyslexia and other learning differences who benefit from a personalised, flexible and supportive approach to learning.</Feature>
+          <Feature icon={<Home />} title="Home-Educated Students">Tailored Biology tuition and study support for home-educated learners preparing for GCSEs and beyond.</Feature>
+          <Feature icon={<HeartHandshake />} title="Students Struggling in Mainstream">Supportive online sessions for learners experiencing anxiety, school avoidance, alternative provision placements, or difficulties accessing traditional classrooms.</Feature>
+        </div>
+      </section>
+
+      <section className="border-y border-primary/10 bg-card py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6">
+          <SectionHeading label="How I can help" title="Practical support, without the overwhelm" />
+          <div className="mt-10 grid gap-4 md:grid-cols-12">
+            <Feature wide icon={<FlaskConical />} title="Biology Tuition">Personalised GCSE and A-Level Biology support tailored to your learning style, goals and confidence level.</Feature>
+            <Feature wide icon={<BookOpen />} title="Study Skills & Organisation">Support with revision planning, time management, organisation, accountability and developing effective study habits.</Feature>
+            <Feature wide icon={<Sparkles />} title="Confidence & Academic Mindset">Helping students build confidence, reduce overwhelm and develop a positive relationship with learning.</Feature>
+          </div>
+          <Button asChild size="lg" className="mt-8"><Link to="/tuition">Explore tuition and pricing <ArrowRight /></Link></Button>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6">
+        <SectionHeading label="What parents & students say" title="Thoughtful support that makes a difference" />
+        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+          {[
+            ["My daughter said she learnt more in a 50-minute session with Nadia than she did during the entire time she worked with a previous face-to-face tutor. The level Nadia teaches at is perfect for her.", "Parent of KS3 Student"],
+            ["Nadia’s work with my daughter has been superb. Within a matter of weeks she assessed her confidence levels, identified areas where she needed support and encouragement, and made an incredible difference. I wouldn’t hesitate to recommend her services.", "Parent of GCSE Student"],
+            ["My son is quite shy, but he really enjoyed his lessons with Nadia. She is engaging, understanding and adapts her teaching to suit each student.", "Parent of Secondary Student"],
+          ].map(([quote, person]) => <blockquote key={person} className="flex flex-col rounded-lg border border-primary/10 bg-card p-7"><p className="text-lg leading-relaxed">“{quote}”</p><footer className="mt-6 font-mono text-xs uppercase text-muted-foreground">— {person}</footer></blockquote>)}
+        </div>
+      </section>
+
+      <section className="bg-muted py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6">
+          <div className="flex items-end justify-between gap-6"><SectionHeading label="From the blog" title="Ideas for calmer learning" /><Button asChild variant="calm"><Link to="/blog">View all articles</Link></Button></div>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">{posts.map((post) => <Link key={post.slug} to="/blog/$slug" params={{ slug: post.slug }} className="group overflow-hidden rounded-lg bg-card shadow-sm transition hover:-translate-y-1"><img src={post.image} alt={post.alt} width={1200} height={688} loading="lazy" className="aspect-[16/8] w-full object-cover"/><div className="p-6"><p className="font-mono text-xs uppercase text-secondary">{post.category}</p><h3 className="mt-2 text-2xl font-bold group-hover:text-secondary">{post.title}</h3><p className="mt-3 text-muted-foreground">{post.excerpt}</p></div></Link>)}</div>
+        </div>
+      </section>
     </div>
   );
+}
+
+function InfoCard({ icon, eyebrow, title, children }: { icon: React.ReactNode; eyebrow: string; title: string; children: React.ReactNode }) {
+  return <div className="rounded-lg bg-card p-7 shadow-sm md:col-span-4"><div className="flex items-center justify-between text-secondary">{icon}<span className="font-mono text-[10px] uppercase">{eyebrow}</span></div><h2 className="mt-8 text-2xl font-bold">{title}</h2><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></div>;
+}
+
+function Feature({ icon, title, children, wide = false }: { icon: React.ReactNode; title: string; children: React.ReactNode; wide?: boolean }) {
+  return <article className={`rounded-lg border border-primary/10 bg-background p-7 ${wide ? "md:col-span-4" : ""}`}><div className="text-secondary">{icon}</div><h3 className="mt-6 text-xl font-bold">{title}</h3><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></article>;
+}
+
+function SectionHeading({ label, title }: { label: string; title: string }) {
+  return <div><p className="font-mono text-xs uppercase text-secondary">{label}</p><h2 className="mt-3 max-w-2xl text-3xl font-extrabold sm:text-4xl">{title}</h2></div>;
 }
