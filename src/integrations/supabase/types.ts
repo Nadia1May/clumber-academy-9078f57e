@@ -14,7 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      consultation_enquiries: {
+        Row: {
+          created_at: string
+          email: string
+          emailed: boolean
+          id: string
+          learner_stage: string | null
+          message: string
+          name: string
+          phone: string | null
+          preferred_times: string | null
+          subject_focus: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          emailed?: boolean
+          id?: string
+          learner_stage?: string | null
+          message: string
+          name: string
+          phone?: string | null
+          preferred_times?: string | null
+          subject_focus?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          emailed?: boolean
+          id?: string
+          learner_stage?: string | null
+          message?: string
+          name?: string
+          phone?: string | null
+          preferred_times?: string | null
+          subject_focus?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
