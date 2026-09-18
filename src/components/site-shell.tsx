@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
 const links = [
+  { to: "/", label: "Home" },
   { to: "/tuition", label: "Tuition" },
   { to: "/student-hub", label: "Student Hub" },
   { to: "/blog", label: "Blog" },
