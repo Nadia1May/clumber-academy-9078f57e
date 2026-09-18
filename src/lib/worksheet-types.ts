@@ -41,12 +41,31 @@ export const downloadBlock = z.object({
   label: z.string().default("Download the PDF"),
 });
 
+export const embedBlock = z.object({
+  kind: z.literal("embed"),
+  id: z.string(),
+  title: z.string().default(""),
+  description: z.string().default(""),
+  code: z.string().default(""),
+  height: z.enum(["auto", "300", "500", "700"]).default("auto"),
+});
+
+export const ragBlock = z.object({
+  kind: z.literal("rag"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  statements: z.array(z.object({ text: z.string().default("") })).default([]),
+});
+
 export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   conceptBlock,
   revealBlock,
   selfCheckBlock,
   flashcardBlock,
   downloadBlock,
+  embedBlock,
+  ragBlock,
 ]);
 
 export type WorksheetBlock = z.infer<typeof worksheetBlockSchema>;
@@ -55,7 +74,12 @@ export type BlockKind = WorksheetBlock["kind"];
 export const worksheetSchema = z.object({
   id: z.string().uuid().optional(),
   title: z.string().trim().min(1).max(160),
-  subject: z.string().trim().min(1).max(80),
+  slug: z.string().trim().max(120).default(""),
+  subject: z.string().trim().min(1).max(80).default("GCSE Biology"),
+  subjects: z.array(z.string()).default([]),
+  exam_boards: z.array(z.string()).default([]),
+  science_types: z.array(z.string()).default([]),
+  tiers: z.array(z.string()).default([]),
   description: z.string().trim().max(1000).default(""),
   published: z.boolean().default(false),
   blocks: z.array(worksheetBlockSchema).default([]),
@@ -66,7 +90,12 @@ export type WorksheetInput = z.infer<typeof worksheetSchema>;
 export type Worksheet = {
   id: string;
   title: string;
+  slug: string;
   subject: string;
+  subjects: string[];
+  exam_boards: string[];
+  science_types: string[];
+  tiers: string[];
   description: string;
   published: boolean;
   blocks: WorksheetBlock[];
@@ -79,6 +108,8 @@ export const blockLabels: Record<BlockKind, string> = {
   selfcheck: "Gentle self check",
   flashcards: "Key term flash cards",
   download: "Printable resource",
+  embed: "Custom interactive or embed",
+  rag: "Red, amber, green confidence checklist",
 };
 
 export const newBlock = (kind: BlockKind): WorksheetBlock => {
@@ -103,6 +134,10 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
       return { kind, id, title: "", cards: [{ term: "", definition: "" }] };
     case "download":
       return { kind, id, title: "", description: "", url: "", label: "Download the PDF" };
+    case "embed":
+      return { kind, id, title: "", description: "", code: "", height: "auto" };
+    case "rag":
+      return { kind, id, title: "How confident do you feel?", intro: "", statements: [{ text: "" }] };
   }
 };
 
@@ -110,3 +145,8 @@ export const parseBlocks = (value: unknown): WorksheetBlock[] => {
   const parsed = z.array(worksheetBlockSchema).safeParse(value);
   return parsed.success ? parsed.data : [];
 };
+
+export const cloneBlock = (block: WorksheetBlock): WorksheetBlock => ({
+  ...structuredClone(block),
+  id: Math.random().toString(36).slice(2, 10),
+});
