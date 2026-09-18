@@ -3,7 +3,7 @@ import { ChevronDown, Download, Heart, Lightbulb, RefreshCw, Sparkles } from "lu
 import { Button } from "@/components/ui/button";
 import type { WorksheetBlock } from "@/lib/worksheet-types";
 
-function Shell({ children, dim }: { children: React.ReactNode; dim?: boolean }) {
+function Shell({ children, dim }: { children: React.ReactNode; dim?: boolean | undefined }) {
   return (
     <section
       className={`rounded-lg border border-primary/10 bg-card p-6 transition-opacity sm:p-8 ${dim ? "opacity-25" : "opacity-100"}`}
@@ -142,7 +142,7 @@ function DownloadBlock({ block }: { block: Extract<WorksheetBlock, { kind: "down
   );
 }
 
-export function BlockRenderer({ block, dim }: { block: WorksheetBlock; dim?: boolean }) {
+export function BlockRenderer({ block, dim }: { block: WorksheetBlock; dim?: boolean | undefined }) {
   return (
     <Shell dim={dim}>
       {block.kind === "concept" && <ConceptBlock block={block} />}
