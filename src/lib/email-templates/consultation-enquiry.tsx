@@ -34,7 +34,7 @@ const value: React.CSSProperties = {
   lineHeight: '1.5',
 }
 
-function Row({ title, text }: { title: string; text?: string }) {
+function Row({ title, text }: { title: string; text?: string | undefined }) {
   if (!text) return null
   return (
     <Section>
