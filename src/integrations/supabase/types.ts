@@ -53,6 +53,39 @@ export type Database = {
         }
         Relationships: []
       }
+      worksheets: {
+        Row: {
+          blocks: Json
+          created_at: string
+          description: string
+          id: string
+          published: boolean
+          subject: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          blocks?: Json
+          created_at?: string
+          description?: string
+          id?: string
+          published?: boolean
+          subject?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          blocks?: Json
+          created_at?: string
+          description?: string
+          id?: string
+          published?: boolean
+          subject?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
