@@ -16,8 +16,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-50 border-b border-primary/10 bg-background/95 backdrop-blur">
         <div className="mx-auto grid h-20 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 sm:px-6">
           <Link to="/" className="min-w-0" onClick={() => setOpen(false)}>
-            <span className="block truncate font-display text-xl font-extrabold uppercase leading-none">Clumber Academy</span>
-            <span className="mt-1 block font-mono text-[10px] uppercase text-muted-foreground">Your Path, Your pace.</span>
+            <span className="block truncate font-display text-xl font-extrabold leading-none">Clumber Academy</span>
+            <span className="mt-1 block font-mono text-[10px] text-muted-foreground">Your Path, Your pace.</span>
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
             {links.map((link) => <Link key={link.to} to={link.to} className="text-sm font-medium hover:text-secondary" activeProps={{ className: "text-secondary" }}>{link.label}</Link>)}
@@ -38,7 +38,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <footer className="mt-20 bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-2 md:items-end">
           <div><p className="font-display text-3xl font-extrabold">Your Path, Your pace.</p><p className="mt-3 max-w-md text-primary-foreground/75">Supportive online science tuition built around the individual learner.</p></div>
-          <div className="md:text-right"><p className="font-mono text-xs uppercase text-primary-foreground/60">Booking & enquiries</p><a className="mt-3 inline-block break-all font-display text-xl font-semibold hover:text-secondary" href="mailto:clumberacademy@gmail.com">clumberacademy@gmail.com</a></div>
+          <div className="md:text-right"><p className="font-mono text-xs text-primary-foreground/60">Booking & enquiries</p><a className="mt-3 inline-block break-all font-display text-xl font-semibold hover:text-secondary" href="mailto:clumberacademy@gmail.com">clumberacademy@gmail.com</a></div>
         </div>
       </footer>
     </div>
