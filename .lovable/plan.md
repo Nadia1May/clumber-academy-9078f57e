@@ -9,7 +9,7 @@
 ## Pages and features
 - **Home:** focused introduction, learner support, teaching approach, services, pricing, testimonials, blog previews, and direct consultation booking.
 - **Tuition:** full descriptions and rates for KS3/GCSE Science, A-Level Biology, and study skills support.
-- **Student Hub:** an interactive topic mastery tracker with adjustable progress and a target-grade calculator, saved for the current visit.
+- **Student Hub:** a calm, low-pressure learning space designed to expand with interactive worksheets and supportive activities, without grades or progress tracking.
 - **Blog:** a lightweight local article collection with two sample articles and dedicated article pages, structured so more posts can be added easily.
 - **Contact:** prominent email booking link for clumberacademy@gmail.com and consultation guidance.
 
