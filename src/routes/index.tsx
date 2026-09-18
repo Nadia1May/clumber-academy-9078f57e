@@ -28,7 +28,7 @@ function Index() {
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-16">
         <div className="grid gap-4 md:grid-cols-12">
           <div className="animate-rise flex min-h-[430px] flex-col justify-end rounded-lg bg-primary p-7 text-primary-foreground md:col-span-8 md:p-12">
-            <p className="mb-auto font-mono text-xs uppercase text-primary-foreground/65">Online science tuition · KS3 · GCSE · A-Level Biology</p>
+            <p className="mb-auto font-mono text-xs text-primary-foreground/65">Online science tuition · KS3 · GCSE · A-Level Biology</p>
             <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.02] sm:text-5xl md:text-6xl">Online Biology Tutor & Study Support for <span className="text-secondary">Neurodivergent Learners</span></h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/80">Supportive, personalised biology tuition from an experienced tutor with 5 years' experience supporting neurodivergent learners and students who struggle in mainstream education</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -54,7 +54,7 @@ function Index() {
       <section className="bg-primary py-20 text-primary-foreground">
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr]">
-            <div><p className="font-mono text-xs uppercase text-secondary">Meet Nadia</p><h2 className="mt-3 text-4xl font-extrabold">Support that starts with understanding</h2></div>
+            <div><p className="font-mono text-xs text-secondary">Meet Nadia</p><h2 className="mt-3 text-4xl font-extrabold">Support that starts with understanding</h2></div>
             <div className="max-w-3xl space-y-5 text-lg leading-relaxed text-primary-foreground/80"><p>Hi, I'm Nadia.</p><p>I'm a Biology graduate currently completing an MRes in Cancer Biology. Over the past five years I’ve supported neurodivergent learners and students who have struggled to access mainstream education through both online tutoring and alternative provision settings.</p><p>My goal is to create a supportive learning environment where students feel understood, capable and confident in their abilities.</p></div>
           </div>
         </div>
@@ -88,14 +88,14 @@ function Index() {
             ["My daughter said she learnt more in a 50-minute session with Nadia than she did during the entire time she worked with a previous face-to-face tutor. The level Nadia teaches at is perfect for her.", "Parent of KS3 Student"],
             ["Nadia’s work with my daughter has been superb. Within a matter of weeks she assessed her confidence levels, identified areas where she needed support and encouragement, and made an incredible difference. I wouldn’t hesitate to recommend her services.", "Parent of GCSE Student"],
             ["My son is quite shy, but he really enjoyed his lessons with Nadia. She is engaging, understanding and adapts her teaching to suit each student.", "Parent of Secondary Student"],
-          ].map(([quote, person]) => <blockquote key={person} className="flex flex-col rounded-lg border border-primary/10 bg-card p-7"><p className="text-lg leading-relaxed">“{quote}”</p><footer className="mt-6 font-mono text-xs uppercase text-muted-foreground">— {person}</footer></blockquote>)}
+          ].map(([quote, person]) => <blockquote key={person} className="flex flex-col rounded-lg border border-primary/10 bg-card p-7"><p className="text-lg leading-relaxed">“{quote}”</p><footer className="mt-6 font-mono text-xs text-muted-foreground">— {person}</footer></blockquote>)}
         </div>
       </section>
 
       <section className="bg-muted py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <div className="flex items-end justify-between gap-6"><SectionHeading label="From the blog" title="Ideas for calmer learning" /><Button asChild variant="calm"><Link to="/blog">View all articles</Link></Button></div>
-          <div className="mt-10 grid gap-5 md:grid-cols-2">{posts.map((post) => <Link key={post.slug} to="/blog/$slug" params={{ slug: post.slug }} className="group overflow-hidden rounded-lg bg-card shadow-sm transition hover:-translate-y-1"><img src={post.image} alt={post.alt} width={1200} height={688} loading="lazy" className="aspect-[16/8] w-full object-cover"/><div className="p-6"><p className="font-mono text-xs uppercase text-secondary">{post.category}</p><h3 className="mt-2 text-2xl font-bold group-hover:text-secondary">{post.title}</h3><p className="mt-3 text-muted-foreground">{post.excerpt}</p></div></Link>)}</div>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">{posts.map((post) => <Link key={post.slug} to="/blog/$slug" params={{ slug: post.slug }} className="group overflow-hidden rounded-lg bg-card shadow-sm transition hover:-translate-y-1"><img src={post.image} alt={post.alt} width={1200} height={688} loading="lazy" className="aspect-[16/8] w-full object-cover"/><div className="p-6"><p className="font-mono text-xs text-secondary">{post.category}</p><h3 className="mt-2 text-2xl font-bold group-hover:text-secondary">{post.title}</h3><p className="mt-3 text-muted-foreground">{post.excerpt}</p></div></Link>)}</div>
         </div>
       </section>
     </div>
@@ -103,7 +103,7 @@ function Index() {
 }
 
 function InfoCard({ icon, eyebrow, title, children }: { icon: React.ReactNode; eyebrow: string; title: string; children: React.ReactNode }) {
-  return <div className="rounded-lg bg-card p-7 shadow-sm md:col-span-4"><div className="flex items-center justify-between text-secondary">{icon}<span className="font-mono text-[10px] uppercase">{eyebrow}</span></div><h2 className="mt-8 text-2xl font-bold">{title}</h2><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></div>;
+  return <div className="rounded-lg bg-card p-7 shadow-sm md:col-span-4"><div className="flex items-center justify-between text-secondary">{icon}<span className="font-mono text-[10px]">{eyebrow}</span></div><h2 className="mt-8 text-2xl font-bold">{title}</h2><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></div>;
 }
 
 function Feature({ icon, title, children, wide = false }: { icon: React.ReactNode; title: string; children: React.ReactNode; wide?: boolean }) {
@@ -111,5 +111,5 @@ function Feature({ icon, title, children, wide = false }: { icon: React.ReactNod
 }
 
 function SectionHeading({ label, title }: { label: string; title: string }) {
-  return <div><p className="font-mono text-xs uppercase text-secondary">{label}</p><h2 className="mt-3 max-w-2xl text-3xl font-extrabold sm:text-4xl">{title}</h2></div>;
+  return <div><p className="font-mono text-xs text-secondary">{label}</p><h2 className="mt-3 max-w-2xl text-3xl font-extrabold sm:text-4xl">{title}</h2></div>;
 }
