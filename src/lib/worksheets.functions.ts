@@ -1,22 +1,36 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { DEFAULT_ADMIN_PASSCODE } from "@/lib/admin-config";
+import { slugify } from "@/lib/worksheet-taxonomy";
 import { parseBlocks, worksheetSchema, type Worksheet } from "@/lib/worksheet-types";
 
 type Row = {
   id: string;
   title: string;
+  slug: string | null;
   subject: string;
+  subjects: string[] | null;
+  exam_boards: string[] | null;
+  science_types: string[] | null;
+  tiers: string[] | null;
   description: string;
   published: boolean;
   blocks: unknown;
   updated_at: string;
 };
 
+const COLUMNS =
+  "id, title, slug, subject, subjects, exam_boards, science_types, tiers, description, published, blocks, updated_at";
+
 const toWorksheet = (row: Row): Worksheet => ({
   id: row.id,
   title: row.title,
+  slug: row.slug ?? "",
   subject: row.subject,
+  subjects: row.subjects?.length ? row.subjects : row.subject ? [row.subject] : [],
+  exam_boards: row.exam_boards ?? [],
+  science_types: row.science_types ?? [],
+  tiers: row.tiers ?? [],
   description: row.description,
   published: row.published,
   blocks: parseBlocks(row.blocks),
@@ -48,11 +62,11 @@ export const listPublishedWorksheets = createServerFn({ method: "GET" }).handler
   const supabase = await publicClient();
   const { data, error } = await supabase
     .from("worksheets")
-    .select("id, title, subject, description, published, blocks, updated_at")
+    .select(COLUMNS)
     .eq("published", true)
     .order("updated_at", { ascending: false });
   if (error) throw new Error("Could not load worksheets");
-  return ((data ?? []) as Row[]).map(toWorksheet);
+  return ((data ?? []) as unknown as Row[]).map(toWorksheet);
 });
 
 export const getPublishedWorksheet = createServerFn({ method: "GET" })
@@ -61,11 +75,11 @@ export const getPublishedWorksheet = createServerFn({ method: "GET" })
     const supabase = await publicClient();
     const { data: row } = await supabase
       .from("worksheets")
-      .select("id, title, subject, description, published, blocks, updated_at")
+      .select(COLUMNS)
       .eq("id", data.id)
       .eq("published", true)
       .maybeSingle();
-    return row ? toWorksheet(row as Row) : null;
+    return row ? toWorksheet(row as unknown as Row) : null;
   });
 
 export const adminListWorksheets = createServerFn({ method: "POST" })
@@ -75,10 +89,10 @@ export const adminListWorksheets = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("worksheets")
-      .select("id, title, subject, description, published, blocks, updated_at")
+      .select(COLUMNS)
       .order("updated_at", { ascending: false });
     if (error) throw new Error("Could not load worksheets");
-    return ((rows ?? []) as Row[]).map(toWorksheet);
+    return ((rows ?? []) as unknown as Row[]).map(toWorksheet);
   });
 
 export const saveWorksheet = createServerFn({ method: "POST" })
@@ -88,17 +102,23 @@ export const saveWorksheet = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     checkPasscode(data.passcode);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const sheet = data.worksheet;
     const payload = {
-      title: data.worksheet.title,
-      subject: data.worksheet.subject,
-      description: data.worksheet.description,
-      published: data.worksheet.published,
-      blocks: data.worksheet.blocks,
+      title: sheet.title,
+      slug: sheet.slug.trim() ? slugify(sheet.slug) : slugify(sheet.title),
+      subject: sheet.subjects[0] ?? sheet.subject,
+      subjects: sheet.subjects,
+      exam_boards: sheet.exam_boards,
+      science_types: sheet.science_types,
+      tiers: sheet.tiers,
+      description: sheet.description,
+      published: sheet.published,
+      blocks: sheet.blocks,
     };
-    if (data.worksheet.id) {
-      const { error } = await supabaseAdmin.from("worksheets").update(payload).eq("id", data.worksheet.id);
+    if (sheet.id) {
+      const { error } = await supabaseAdmin.from("worksheets").update(payload).eq("id", sheet.id);
       if (error) throw new Error("Could not save the worksheet");
-      return { id: data.worksheet.id };
+      return { id: sheet.id };
     }
     const { data: row, error } = await supabaseAdmin.from("worksheets").insert(payload).select("id").single();
     if (error) throw new Error("Could not save the worksheet");

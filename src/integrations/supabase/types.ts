@@ -58,9 +58,14 @@ export type Database = {
           blocks: Json
           created_at: string
           description: string
+          exam_boards: string[]
           id: string
           published: boolean
+          science_types: string[]
+          slug: string
           subject: string
+          subjects: string[]
+          tiers: string[]
           title: string
           updated_at: string
         }
@@ -68,9 +73,14 @@ export type Database = {
           blocks?: Json
           created_at?: string
           description?: string
+          exam_boards?: string[]
           id?: string
           published?: boolean
+          science_types?: string[]
+          slug?: string
           subject?: string
+          subjects?: string[]
+          tiers?: string[]
           title: string
           updated_at?: string
         }
@@ -78,9 +88,14 @@ export type Database = {
           blocks?: Json
           created_at?: string
           description?: string
+          exam_boards?: string[]
           id?: string
           published?: boolean
+          science_types?: string[]
+          slug?: string
           subject?: string
+          subjects?: string[]
+          tiers?: string[]
           title?: string
           updated_at?: string
         }

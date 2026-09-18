@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ChevronDown, Download, Heart, Lightbulb, RefreshCw, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Download, Heart, Lightbulb, RefreshCw, Save, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorksheetBlock } from "@/lib/worksheet-types";
 
@@ -142,6 +142,147 @@ function DownloadBlock({ block }: { block: Extract<WorksheetBlock, { kind: "down
   );
 }
 
+function EmbedBlock({ block }: { block: Extract<WorksheetBlock, { kind: "embed" }> }) {
+  const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const [autoHeight, setAutoHeight] = useState(320);
+
+  const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: light; }
+  html, body { margin:0; padding:0; background:#EFE3C2; color:#123524;
+    font-family: Figtree, ui-sans-serif, system-ui, sans-serif; line-height:1.6; }
+  body { padding:16px; }
+  a { color:#BF5600; }
+  button, input, select, textarea { font: inherit; }
+  button { min-height:44px; border-radius:8px; border:1px solid rgba(18,53,36,.2); background:#123524; color:#EFE3C2; padding:0 16px; cursor:pointer; }
+  * { box-sizing: border-box; }
+</style></head><body>
+${block.code}
+<script>
+  function post(){ parent.postMessage({ type:'clumber-embed-height', id:${JSON.stringify(block.id)}, height: document.documentElement.scrollHeight }, '*'); }
+  window.addEventListener('load', post);
+  setInterval(post, 600);
+<\/script>
+</body></html>`;
+
+  useEffect(() => {
+    if (block.height !== "auto") return;
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; id?: string; height?: number } | null;
+      if (!data || data.type !== "clumber-embed-height" || data.id !== block.id) return;
+      const next = Math.min(Math.max(Number(data.height) || 0, 160), 1400);
+      setAutoHeight((current) => (Math.abs(current - next) > 4 ? next : current));
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [block.id, block.height]);
+
+  const height = block.height === "auto" ? autoHeight : Number(block.height);
+
+  return (
+    <>
+      {block.title && <h2 className="font-display text-2xl font-bold">{block.title}</h2>}
+      {block.description && <p className="mt-2 max-w-2xl text-foreground/85">{block.description}</p>}
+      {block.code.trim() ? (
+        <div className="mt-4 overflow-hidden rounded-lg border border-primary/15 bg-[#EFE3C2]">
+          <iframe
+            ref={frameRef}
+            title={block.title || "Interactive activity"}
+            srcDoc={doc}
+            sandbox="allow-scripts allow-popups allow-forms"
+            loading="lazy"
+            style={{ height }}
+            className="w-full border-0 bg-[#EFE3C2]"
+          />
+        </div>
+      ) : (
+        <p className="mt-3 text-sm text-muted-foreground">This activity has not been added yet.</p>
+      )}
+    </>
+  );
+}
+
+const ragChoices = [
+  { key: "red", label: "Not yet", classes: "border-rose-300 bg-rose-100 text-rose-900" },
+  { key: "amber", label: "Getting there", classes: "border-amber-300 bg-amber-100 text-amber-900" },
+  { key: "green", label: "Feeling good", classes: "border-emerald-300 bg-emerald-100 text-emerald-900" },
+] as const;
+
+type RagValue = (typeof ragChoices)[number]["key"];
+
+function RagBlock({ block }: { block: Extract<WorksheetBlock, { kind: "rag" }> }) {
+  const storageKey = `clumber-rag-${block.id}`;
+  const [values, setValues] = useState<Record<number, RagValue>>({});
+  const [note, setNote] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return;
+    try {
+      setValues(JSON.parse(raw) as Record<number, RagValue>);
+    } catch {
+      /* ignore */
+    }
+  }, [storageKey]);
+
+  const save = () => {
+    if (typeof window !== "undefined") window.localStorage.setItem(storageKey, JSON.stringify(values));
+    setNote("Saved on this device, just for you.");
+  };
+  const reset = () => {
+    setValues({});
+    if (typeof window !== "undefined") window.localStorage.removeItem(storageKey);
+    setNote("Cleared, start again whenever you like.");
+  };
+
+  return (
+    <>
+      {block.title && <h2 className="font-display text-2xl font-bold">{block.title}</h2>}
+      <p className="mt-2 max-w-2xl text-foreground/85">
+        {block.intro || "Tap how you feel about each statement. There is no score and nothing is being timed."}
+      </p>
+      <div className="mt-5 grid gap-3">
+        {block.statements.map((statement, index) => (
+          <div key={index} className="rounded-lg border border-primary/10 bg-background p-4">
+            <p className="font-medium">{statement.text}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {ragChoices.map((choice) => {
+                const selected = values[index] === choice.key;
+                return (
+                  <button
+                    key={choice.key}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setValues((current) => ({ ...current, [index]: choice.key }));
+                      setNote("");
+                    }}
+                    className={`min-h-11 rounded-lg border px-4 py-2 text-sm transition-colors ${
+                      selected ? `${choice.classes} font-semibold` : "border-primary/15 bg-card hover:border-primary/40"
+                    }`}
+                  >
+                    {choice.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <Button variant="brand" onClick={save}>
+          <Save /> Save checklist
+        </Button>
+        <Button variant="ghost" onClick={reset}>
+          <RefreshCw /> Reset checklist
+        </Button>
+        {note && <span aria-live="polite" className="text-sm text-muted-foreground">{note}</span>}
+      </div>
+    </>
+  );
+}
+
 export function BlockRenderer({ block, dim }: { block: WorksheetBlock; dim?: boolean | undefined }) {
   return (
     <Shell dim={dim}>
@@ -150,6 +291,8 @@ export function BlockRenderer({ block, dim }: { block: WorksheetBlock; dim?: boo
       {block.kind === "selfcheck" && <SelfCheckBlock block={block} />}
       {block.kind === "flashcards" && <FlashcardBlock block={block} />}
       {block.kind === "download" && <DownloadBlock block={block} />}
+      {block.kind === "embed" && <EmbedBlock block={block} />}
+      {block.kind === "rag" && <RagBlock block={block} />}
     </Shell>
   );
 }
