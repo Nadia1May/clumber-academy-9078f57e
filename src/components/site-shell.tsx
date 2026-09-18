@@ -21,7 +21,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <span className="mt-1 block font-mono text-[10px] text-muted-foreground">Your Path, Your pace.</span>
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
-            {links.map((link) => <Link key={link.to} to={link.to} className="text-sm font-medium hover:text-secondary" activeProps={{ className: "text-secondary" }}>{link.label}</Link>)}
+            {links.map((link) => <Link key={link.to} to={link.to} className="text-sm font-medium hover:text-secondary" activeProps={{ className: "text-secondary" }} activeOptions={link.to === "/" ? { exact: true } : undefined}>{link.label}</Link>)}
             <Button asChild variant="default" size="lg"><Link to="/contact">Book a free consultation</Link></Button>
           </nav>
           <Button variant="ghost" size="icon" className="min-h-11 min-w-11 md:hidden" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
