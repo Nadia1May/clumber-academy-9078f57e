@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { template as consultationEnquiryTemplate } from './consultation-enquiry'
 
 export interface TemplateEntry {
   component: ComponentType<any>
