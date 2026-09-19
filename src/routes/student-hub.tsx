@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, Leaf, Lightbulb, Pause, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EXAM_BOARDS, HUB_SUBJECT_TABS } from "@/lib/worksheet-taxonomy";
 import { listPublishedWorksheets } from "@/lib/worksheets.functions";
 
 export const Route = createFileRoute("/student-hub")({
