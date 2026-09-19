@@ -1,14 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp, Eye, Loader2, Lock, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Eye, Loader2, Lock, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BlockRenderer } from "@/components/worksheet-blocks";
 import { ADMIN_PASSCODE_STORAGE_KEY } from "@/lib/admin-config";
-import { blockLabels, newBlock, type BlockKind, type Worksheet, type WorksheetBlock } from "@/lib/worksheet-types";
+import { EXAM_BOARDS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
+import {
+  blockLabels,
+  cloneBlock,
+  newBlock,
+  type BlockKind,
+  type Worksheet,
+  type WorksheetBlock,
+} from "@/lib/worksheet-types";
 import { adminListWorksheets, deleteWorksheet, saveWorksheet } from "@/lib/worksheets.functions";
 
 export const Route = createFileRoute("/admin/worksheets")({
@@ -25,7 +33,56 @@ export const Route = createFileRoute("/admin/worksheets")({
 
 type Draft = Omit<Worksheet, "id" | "updated_at"> & { id?: string };
 
-const emptyDraft = (): Draft => ({ title: "", subject: "GCSE Biology", description: "", published: false, blocks: [] });
+const emptyDraft = (): Draft => ({
+  title: "",
+  slug: "",
+  subject: "GCSE Biology",
+  subjects: [],
+  exam_boards: [],
+  science_types: [],
+  tiers: [],
+  description: "",
+  published: false,
+  blocks: [],
+});
+
+function TagPicker({
+  label,
+  options,
+  selected,
+  onChange,
+}: {
+  label: string;
+  options: readonly string[];
+  selected: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const toggle = (value: string) =>
+    onChange(selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value]);
+  return (
+    <div className="grid gap-2">
+      <Label>{label}</Label>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => {
+          const on = selected.includes(option);
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(option)}
+              className={`min-h-11 rounded-lg border px-4 py-2 text-sm transition-colors ${
+                on ? "border-primary bg-primary text-primary-foreground" : "border-primary/20 bg-background hover:border-primary/40"
+              }`}
+            >
+              {option}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function AdminWorksheets() {
   const [passcode, setPasscode] = useState("");
@@ -36,6 +93,8 @@ function AdminWorksheets() {
   const [items, setItems] = useState<Worksheet[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [status, setStatus] = useState("");
+  const [filterSubject, setFilterSubject] = useState("All");
+  const [filterBoard, setFilterBoard] = useState("All");
 
   const list = useServerFn(adminListWorksheets);
   const save = useServerFn(saveWorksheet);
@@ -63,6 +122,17 @@ function AdminWorksheets() {
     if (stored) void load(stored);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const filtered = useMemo(
+    () =>
+      items.filter((item) => {
+        const subjectOk = filterSubject === "All" || item.subjects.includes(filterSubject);
+        const boardOk =
+          filterBoard === "All" || item.exam_boards.includes(filterBoard) || item.exam_boards.includes("All Boards");
+        return subjectOk && boardOk;
+      }),
+    [items, filterSubject, filterBoard],
+  );
 
   if (!unlocked) {
     return (
@@ -146,33 +216,91 @@ function AdminWorksheets() {
       {status && <p className="mt-4 rounded-lg border border-primary/15 bg-card px-4 py-3 text-sm">{status}</p>}
 
       {!draft && (
-        <div className="mt-8 grid gap-3">
-          {items.length === 0 && <p className="rounded-lg border border-primary/10 bg-card p-8 text-muted-foreground">No worksheets yet. Add your first one.</p>}
-          {items.map((item) => (
-            <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-primary/10 bg-card p-5">
-              <div>
-                <p className="text-xs text-muted-foreground">
-                  {item.subject} · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
-                </p>
-                <h2 className="mt-1 font-display text-xl font-bold">{item.title}</h2>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="ghost" onClick={() => { setDraft({ ...item }); setStatus(""); }}>Edit</Button>
-                <Button
-                  variant="ghost"
-                  className="text-secondary"
-                  onClick={async () => {
-                    if (!confirm(`Delete "${item.title}"?`)) return;
-                    await remove({ data: { passcode, id: item.id } });
-                    await load(passcode);
-                  }}
-                >
-                  <Trash2 /> Delete
-                </Button>
-              </div>
+        <>
+          <div className="mt-8 grid gap-4 rounded-lg border border-primary/10 bg-card p-5 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor="filter-subject">Filter by subject</Label>
+              <select
+                id="filter-subject"
+                value={filterSubject}
+                onChange={(e) => setFilterSubject(e.target.value)}
+                className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+              >
+                <option value="All">All subjects</option>
+                {SUBJECTS.map((subject) => (
+                  <option key={subject} value={subject}>{subject}</option>
+                ))}
+              </select>
             </div>
-          ))}
-        </div>
+            <div className="grid gap-2">
+              <Label htmlFor="filter-board">Filter by exam board</Label>
+              <select
+                id="filter-board"
+                value={filterBoard}
+                onChange={(e) => setFilterBoard(e.target.value)}
+                className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+              >
+                <option value="All">All boards</option>
+                {EXAM_BOARDS.map((board) => (
+                  <option key={board} value={board}>{board}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-3">
+            {filtered.length === 0 && (
+              <p className="rounded-lg border border-primary/10 bg-card p-8 text-muted-foreground">
+                No worksheets match this view yet.
+              </p>
+            )}
+            {filtered.map((item) => (
+              <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-primary/10 bg-card p-5">
+                <div>
+                  <p className="text-xs text-muted-foreground">
+                    {(item.subjects.length ? item.subjects : [item.subject]).join(", ")} · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
+                  </p>
+                  <h2 className="mt-1 font-display text-xl font-bold">{item.title}</h2>
+                  {(item.exam_boards.length > 0 || item.tiers.length > 0) && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {[...item.exam_boards, ...item.science_types, ...item.tiers].join(" · ")}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="ghost" onClick={() => { setDraft({ ...item }); setStatus(""); }}>Edit</Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      const { id: _id, updated_at: _updated, ...rest } = item;
+                      setDraft({
+                        ...rest,
+                        title: `${item.title} (copy)`,
+                        slug: "",
+                        published: false,
+                        blocks: item.blocks.map(cloneBlock),
+                      });
+                      setStatus("Duplicated. Change the tags, then save.");
+                    }}
+                  >
+                    <Copy /> Duplicate
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="text-secondary"
+                    onClick={async () => {
+                      if (!confirm(`Delete "${item.title}"?`)) return;
+                      await remove({ data: { passcode, id: item.id } });
+                      await load(passcode);
+                    }}
+                  >
+                    <Trash2 /> Delete
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       {draft && (
@@ -184,9 +312,13 @@ function AdminWorksheets() {
                 <Input id="title" value={draft.title} onChange={(e) => update({ title: e.target.value })} />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="subject">Subject</Label>
-                <Input id="subject" value={draft.subject} onChange={(e) => update({ subject: e.target.value })} placeholder="KS3 Science, GCSE Biology" />
+                <Label htmlFor="slug">Web address ending (optional)</Label>
+                <Input id="slug" value={draft.slug} onChange={(e) => update({ slug: e.target.value })} placeholder="cell-structure" />
               </div>
+              <TagPicker label="Subjects" options={SUBJECTS} selected={draft.subjects} onChange={(subjects) => update({ subjects })} />
+              <TagPicker label="Exam boards" options={EXAM_BOARDS} selected={draft.exam_boards} onChange={(exam_boards) => update({ exam_boards })} />
+              <TagPicker label="Combined or triple science" options={SCIENCE_TYPES} selected={draft.science_types} onChange={(science_types) => update({ science_types })} />
+              <TagPicker label="Level or tier" options={TIERS} selected={draft.tiers} onChange={(tiers) => update({ tiers })} />
               <div className="grid gap-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea id="description" value={draft.description} onChange={(e) => update({ description: e.target.value })} />
@@ -200,6 +332,14 @@ function AdminWorksheets() {
                   <div className="flex gap-1">
                     <Button variant="ghost" size="icon" aria-label="Move up" onClick={() => moveBlock(index, -1)}><ArrowUp /></Button>
                     <Button variant="ghost" size="icon" aria-label="Move down" onClick={() => moveBlock(index, 1)}><ArrowDown /></Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Duplicate block"
+                      onClick={() => update({ blocks: [...draft.blocks.slice(0, index + 1), cloneBlock(block), ...draft.blocks.slice(index + 1)] })}
+                    >
+                      <Copy />
+                    </Button>
                     <Button variant="ghost" size="icon" aria-label="Remove block" onClick={() => update({ blocks: draft.blocks.filter((_, i) => i !== index) })}><Trash2 /></Button>
                   </div>
                 </div>
@@ -242,7 +382,7 @@ function AdminWorksheets() {
             <p className="flex items-center gap-2 text-sm text-muted-foreground"><Eye className="size-4" /> Live preview</p>
             <div className="mt-3 grid gap-4">
               <div className="rounded-lg bg-secondary p-6 text-secondary-foreground">
-                <p className="text-xs">{draft.subject}</p>
+                <p className="text-xs">{draft.subjects.join(", ") || draft.subject}</p>
                 <h2 className="mt-2 font-display text-2xl font-extrabold">{draft.title || "Untitled worksheet"}</h2>
                 {draft.description && <p className="mt-2 text-secondary-foreground/85">{draft.description}</p>}
               </div>
@@ -255,12 +395,18 @@ function AdminWorksheets() {
   );
 }
 
-function Field({ label, value, onChange, area }: { label: string; value: string; onChange: (value: string) => void; area?: boolean }) {
+function Field({ label, value, onChange, area, mono, rows }: { label: string; value: string; onChange: (value: string) => void; area?: boolean; mono?: boolean; rows?: number }) {
   return (
     <div className="grid gap-2">
       <Label>{label}</Label>
       {area ? (
-        <Textarea value={value} onChange={(e) => onChange(e.target.value)} />
+        <Textarea
+          value={value}
+          rows={rows ?? 4}
+          spellCheck={mono ? false : undefined}
+          className={mono ? "font-mono text-sm" : undefined}
+          onChange={(e) => onChange(e.target.value)}
+        />
       ) : (
         <Input value={value} onChange={(e) => onChange(e.target.value)} />
       )}
@@ -329,6 +475,59 @@ function BlockEditor({ block, onChange }: { block: WorksheetBlock; onChange: (bl
           </div>
         ))}
         <Button variant="ghost" onClick={() => onChange({ ...block, cards: [...block.cards, { term: "", definition: "" }] })}><Plus /> Add card</Button>
+      </>
+    );
+  }
+  if (block.kind === "embed") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Short introduction (optional)" area value={block.description} onChange={(description) => onChange({ ...block, description })} />
+        <Field
+          label="Your code (HTML, CSS, JavaScript or SVG)"
+          area
+          mono
+          rows={12}
+          value={block.code}
+          onChange={(code) => onChange({ ...block, code })}
+        />
+        <p className="text-sm text-muted-foreground">
+          Paste the whole activity here, including any style or script tags. It runs safely on its own, inside the cream page styling.
+        </p>
+        <div className="grid gap-2">
+          <Label>Height</Label>
+          <select
+            value={block.height}
+            onChange={(e) => onChange({ ...block, height: e.target.value as typeof block.height })}
+            className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+          >
+            <option value="auto">Auto</option>
+            <option value="300">300px</option>
+            <option value="500">500px</option>
+            <option value="700">700px</option>
+          </select>
+        </div>
+      </>
+    );
+  }
+  if (block.kind === "rag") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Introduction (optional)" area value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
+        {block.statements.map((statement, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field
+              label={`Statement ${index + 1}`}
+              area
+              rows={2}
+              value={statement.text}
+              onChange={(text) => onChange({ ...block, statements: block.statements.map((s, i) => (i === index ? { ...s, text } : s)) })}
+            />
+            <Button variant="ghost" onClick={() => onChange({ ...block, statements: block.statements.filter((_, i) => i !== index) })}>Remove statement</Button>
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, statements: [...block.statements, { text: "" }] })}><Plus /> Add statement</Button>
       </>
     );
   }
