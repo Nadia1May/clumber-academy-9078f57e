@@ -42,6 +42,10 @@ const emptyDraft = (): Draft => ({
   science_types: [],
   tiers: [],
   description: "",
+  chapter_title: "General",
+  lesson_number: "",
+  lesson_order: 0,
+  estimated_minutes: 5,
   published: false,
   blocks: [],
 });
@@ -258,7 +262,7 @@ function AdminWorksheets() {
               <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-primary/10 bg-card p-5">
                 <div>
                   <p className="text-xs text-muted-foreground">
-                    {(item.subjects.length ? item.subjects : [item.subject]).join(", ")} · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
+                    {(item.subjects.length ? item.subjects : [item.subject]).join(", ")} · {item.chapter_title || "General"} · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
                   </p>
                   <h2 className="mt-1 font-display text-xl font-bold">{item.title}</h2>
                   {(item.exam_boards.length > 0 || item.tiers.length > 0) && (
@@ -322,6 +326,24 @@ function AdminWorksheets() {
               <div className="grid gap-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea id="description" value={draft.description} onChange={(e) => update({ description: e.target.value })} />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2 sm:col-span-2">
+                  <Label htmlFor="chapter-title">Topic chapter</Label>
+                  <Input id="chapter-title" value={draft.chapter_title} onChange={(e) => update({ chapter_title: e.target.value })} placeholder="Topic 1: Cell Biology" />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="lesson-number">Lesson number</Label>
+                  <Input id="lesson-number" value={draft.lesson_number} onChange={(e) => update({ lesson_number: e.target.value })} placeholder="1.1" />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="lesson-order">Lesson order</Label>
+                  <Input id="lesson-order" type="number" min="0" value={draft.lesson_order} onChange={(e) => update({ lesson_order: Number(e.target.value) || 0 })} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="estimated-minutes">Estimated time in minutes</Label>
+                  <Input id="estimated-minutes" type="number" min="1" max="240" value={draft.estimated_minutes} onChange={(e) => update({ estimated_minutes: Math.max(1, Number(e.target.value) || 5) })} />
+                </div>
               </div>
             </div>
 
