@@ -14,13 +14,17 @@ type Row = {
   science_types: string[] | null;
   tiers: string[] | null;
   description: string;
+  chapter_title: string;
+  lesson_number: string;
+  lesson_order: number;
+  estimated_minutes: number;
   published: boolean;
   blocks: unknown;
   updated_at: string;
 };
 
 const COLUMNS =
-  "id, title, slug, subject, subjects, exam_boards, science_types, tiers, description, published, blocks, updated_at";
+  "id, title, slug, subject, subjects, exam_boards, science_types, tiers, description, chapter_title, lesson_number, lesson_order, estimated_minutes, published, blocks, updated_at";
 
 const toWorksheet = (row: Row): Worksheet => ({
   id: row.id,
@@ -32,6 +36,10 @@ const toWorksheet = (row: Row): Worksheet => ({
   science_types: row.science_types ?? [],
   tiers: row.tiers ?? [],
   description: row.description,
+  chapter_title: row.chapter_title || "General",
+  lesson_number: row.lesson_number || "",
+  lesson_order: row.lesson_order ?? 0,
+  estimated_minutes: row.estimated_minutes ?? 5,
   published: row.published,
   blocks: parseBlocks(row.blocks),
   updated_at: row.updated_at,
@@ -112,6 +120,10 @@ export const saveWorksheet = createServerFn({ method: "POST" })
       science_types: sheet.science_types,
       tiers: sheet.tiers,
       description: sheet.description,
+      chapter_title: sheet.chapter_title,
+      lesson_number: sheet.lesson_number,
+      lesson_order: sheet.lesson_order,
+      estimated_minutes: sheet.estimated_minutes,
       published: sheet.published,
       blocks: sheet.blocks,
     };
