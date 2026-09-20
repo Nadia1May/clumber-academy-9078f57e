@@ -6,7 +6,7 @@ export const SUBJECTS = [
   "A-Level Biology",
 ] as const;
 
-export const EXAM_BOARDS = ["All Boards", "AQA", "Edexcel", "OCR"] as const;
+export const EXAM_BOARDS = ["All Boards", "AQA Trilogy", "AQA Synergy", "Edexcel", "OCR"] as const;
 
 export const SCIENCE_TYPES = ["Combined science", "Triple science"] as const;
 

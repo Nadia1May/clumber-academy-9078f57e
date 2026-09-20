@@ -56,10 +56,14 @@ export type Database = {
       worksheets: {
         Row: {
           blocks: Json
+          chapter_title: string
           created_at: string
           description: string
+          estimated_minutes: number
           exam_boards: string[]
           id: string
+          lesson_number: string
+          lesson_order: number
           published: boolean
           science_types: string[]
           slug: string
@@ -71,10 +75,14 @@ export type Database = {
         }
         Insert: {
           blocks?: Json
+          chapter_title?: string
           created_at?: string
           description?: string
+          estimated_minutes?: number
           exam_boards?: string[]
           id?: string
+          lesson_number?: string
+          lesson_order?: number
           published?: boolean
           science_types?: string[]
           slug?: string
@@ -86,10 +94,14 @@ export type Database = {
         }
         Update: {
           blocks?: Json
+          chapter_title?: string
           created_at?: string
           description?: string
+          estimated_minutes?: number
           exam_boards?: string[]
           id?: string
+          lesson_number?: string
+          lesson_order?: number
           published?: boolean
           science_types?: string[]
           slug?: string
