@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import leafLogo from "@/assets/leaf-logo.png.asset.json";
 
 const links = [
   { to: "/", label: "Home" },
@@ -16,9 +17,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-primary/10 bg-background/95 backdrop-blur">
         <div className="mx-auto grid h-20 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 sm:px-6">
-          <Link to="/" className="min-w-0" onClick={() => setOpen(false)}>
-            <span className="block truncate font-display text-xl font-extrabold leading-none">Clumber Academy</span>
-            <span className="mt-1 block text-xs text-muted-foreground">Your Path, Your pace.</span>
+          <Link to="/" className="flex min-w-0 items-center gap-3" onClick={() => setOpen(false)}>
+            <img src={leafLogo.url} alt="Clumber Academy leaf logo" width={290} height={369} className="h-12 w-auto shrink-0" />
+            <span className="min-w-0">
+              <span className="block truncate font-display text-xl font-extrabold leading-none">Clumber Academy</span>
+              <span className="mt-1 block text-xs text-muted-foreground">Your Path, Your pace.</span>
+            </span>
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
             {links.map((link) => <Link key={link.to} to={link.to} className="text-sm font-medium hover:text-secondary" activeProps={{ className: "text-secondary" }} activeOptions={link.to === "/" ? { exact: true } : {}}>{link.label}</Link>)}
