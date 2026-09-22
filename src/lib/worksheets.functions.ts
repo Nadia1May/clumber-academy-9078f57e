@@ -26,12 +26,14 @@ type Row = {
 const COLUMNS =
   "id, title, slug, subject, subjects, exam_boards, science_types, tiers, description, chapter_title, lesson_number, lesson_order, estimated_minutes, published, blocks, updated_at";
 
+const normaliseSubject = (subject: string) => subject === "KS3 Biology" ? "KS3 Science" : subject;
+
 const toWorksheet = (row: Row): Worksheet => ({
   id: row.id,
   title: row.title,
   slug: row.slug ?? "",
-  subject: row.subject,
-  subjects: row.subjects?.length ? row.subjects : row.subject ? [row.subject] : [],
+  subject: normaliseSubject(row.subject),
+  subjects: (row.subjects?.length ? row.subjects : row.subject ? [row.subject] : []).map(normaliseSubject),
   exam_boards: row.exam_boards ?? [],
   science_types: row.science_types ?? [],
   tiers: row.tiers ?? [],

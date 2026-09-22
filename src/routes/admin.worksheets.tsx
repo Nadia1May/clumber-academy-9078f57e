@@ -132,7 +132,7 @@ function AdminWorksheets() {
       items.filter((item) => {
         const subjectOk = filterSubject === "All" || item.subjects.includes(filterSubject);
         const boardOk =
-          filterBoard === "All" || item.exam_boards.includes(filterBoard) || item.exam_boards.includes("All Boards");
+          filterBoard === "All" || item.exam_boards.includes(filterBoard) || item.exam_boards.includes("All Boards") || (filterBoard.startsWith("AQA ") && item.exam_boards.includes("AQA"));
         return subjectOk && boardOk;
       }),
     [items, filterSubject, filterBoard],
