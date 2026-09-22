@@ -51,7 +51,7 @@ function StudentHub() {
     const subjects = sheet.subjects.length ? sheet.subjects : [sheet.subject];
     const subjectOk = subject === "All" || subjects.includes(subject);
     const boards = sheet.exam_boards;
-    const boardOk = board === "All Boards" || boards.length === 0 || boards.includes("All Boards") || boards.includes(board);
+    const boardOk = board === "All Boards" || boards.length === 0 || boards.includes("All Boards") || boards.includes(board) || (board.startsWith("AQA ") && boards.includes("AQA"));
     return subjectOk && boardOk;
   }), [worksheets, subject, board]);
 
