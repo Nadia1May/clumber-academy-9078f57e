@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import leafLogo from "@/assets/leaf-logo.png.asset.json";
 
 const links = [
   { to: "/", label: "Home" },
