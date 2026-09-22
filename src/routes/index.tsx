@@ -27,10 +27,7 @@ function Index() {
     <div>
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-16">
         <div className="grid gap-4 md:grid-cols-12">
-          <div className="animate-rise order-2 overflow-hidden rounded-lg bg-card md:order-1 md:col-span-4 [animation-delay:100ms]">
-            <img src={nadiaPortrait.url} alt="Nadia, online biology tutor at Clumber Academy" width={512} height={512} className="h-full min-h-[360px] w-full object-cover" />
-          </div>
-          <div className="animate-rise order-1 flex min-h-[430px] flex-col justify-end rounded-lg bg-primary p-7 text-primary-foreground md:order-2 md:col-span-8 md:p-12">
+          <div className="animate-rise flex min-h-[430px] flex-col justify-end rounded-lg bg-primary p-7 text-primary-foreground md:order-2 md:col-span-8 md:p-12">
             <p className="mb-auto text-xs text-primary-foreground/65">Online science tuition · KS3 · GCSE · A-Level Biology</p>
             <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.02] sm:text-5xl md:text-6xl">Online Biology Tutor & Study Support for <span className="text-secondary">Neurodivergent Learners</span></h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/80">Supportive, personalised biology tuition from an experienced tutor with 5 years' experience supporting neurodivergent learners and students who struggle in mainstream education</p>
