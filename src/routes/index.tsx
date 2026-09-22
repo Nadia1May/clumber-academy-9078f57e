@@ -36,6 +36,9 @@ function Index() {
               <Button asChild variant="inverse" size="lg"><Link to="/student-hub">Explore Interactive Tools</Link></Button>
             </div>
           </div>
+          <div className="animate-rise overflow-hidden rounded-lg bg-card md:order-1 md:col-span-4 [animation-delay:100ms]">
+            <img src={nadiaPortrait.url} alt="Nadia, online biology tutor at Clumber Academy" width={512} height={512} className="h-full min-h-[360px] w-full object-cover" />
+          </div>
 
           <InfoCard icon={<Brain />} eyebrow="Primary focus" title="KS3 & GCSE Science">Biology, Chemistry and Physics taught in clear, manageable steps.</InfoCard>
           <InfoCard icon={<FlaskConical />} eyebrow="Specialist support" title="A-Level Biology">Personalised help with challenging topics and exam preparation.</InfoCard>
