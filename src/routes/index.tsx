@@ -27,7 +27,7 @@ function Index() {
     <div>
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-16">
         <div className="grid gap-4 md:grid-cols-12">
-          <div className="animate-rise flex min-h-[430px] flex-col justify-end rounded-lg bg-primary p-7 text-primary-foreground md:order-2 md:col-span-8 md:p-12">
+          <div className="animate-rise flex min-h-[430px] flex-col justify-end rounded-lg bg-primary p-7 text-primary-foreground md:col-span-12 md:p-12">
             <p className="mb-auto text-xs text-primary-foreground/65">Online science tuition · KS3 · GCSE · A-Level Biology</p>
             <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.02] sm:text-5xl md:text-6xl">Online Biology Tutor & Study Support for <span className="text-secondary">Neurodivergent Learners</span></h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/80">Supportive, personalised biology tuition from an experienced tutor with 5 years' experience supporting neurodivergent learners and students who struggle in mainstream education</p>
@@ -36,9 +36,7 @@ function Index() {
               <Button asChild variant="inverse" size="lg"><Link to="/student-hub">Explore Interactive Tools</Link></Button>
             </div>
           </div>
-          <div className="animate-rise overflow-hidden rounded-lg bg-card md:order-1 md:col-span-4 [animation-delay:100ms]">
-            <img src={nadiaPortrait.url} alt="Nadia, online biology tutor at Clumber Academy" width={512} height={512} className="h-full min-h-[360px] w-full object-cover" />
-          </div>
+
 
           <InfoCard icon={<Brain />} eyebrow="Primary focus" title="KS3 & GCSE Science">Biology, Chemistry and Physics taught in clear, manageable steps.</InfoCard>
           <InfoCard icon={<FlaskConical />} eyebrow="Specialist support" title="A-Level Biology">Personalised help with challenging topics and exam preparation.</InfoCard>
@@ -54,7 +52,11 @@ function Index() {
       <section className="bg-primary py-20 text-primary-foreground">
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr]">
+          <div className="flex flex-col items-start gap-8">
             <div><p className="text-xs text-secondary">Meet Nadia</p><h2 className="mt-3 text-4xl font-extrabold">Support that starts with understanding</h2></div>
+            <img src={nadiaPortrait.url} alt="Nadia, online biology tutor at Clumber Academy" width={512} height={512} className="w-40 rounded-lg border border-primary/15 object-cover shadow-sm sm:w-48" />
+          </div>
+
             <div className="max-w-3xl space-y-5 text-lg leading-relaxed text-primary-foreground/80"><p>Hi, I'm Nadia.</p><p>I'm a Biology graduate currently completing an MRes in Cancer Biology. Over the past five years I’ve supported neurodivergent learners and students who have struggled to access mainstream education through both online tutoring and alternative provision settings.</p><p>My goal is to create a supportive learning environment where students feel understood, capable and confident in their abilities.</p></div>
           </div>
         </div>
