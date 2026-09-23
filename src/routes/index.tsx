@@ -106,7 +106,7 @@ function Index() {
 }
 
 function InfoCard({ icon, eyebrow, title, children }: { icon: React.ReactNode; eyebrow: string; title: string; children: React.ReactNode }) {
-  return <div className="rounded-lg bg-card p-7 shadow-sm md:col-span-4"><div className="flex items-center justify-between text-secondary">{icon}<span className="text-[10px]">{eyebrow}</span></div><h2 className="mt-8 text-2xl font-bold">{title}</h2><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></div>;
+  return <div className="rounded-lg bg-card p-7 shadow-sm md:col-span-4"><div className="flex items-center justify-between text-secondary">{icon}<span className="text-xs">{eyebrow}</span></div><h2 className="mt-8 text-2xl font-bold">{title}</h2><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></div>;
 }
 
 function Feature({ icon, title, children, wide = false }: { icon: React.ReactNode; title: string; children: React.ReactNode; wide?: boolean }) {
