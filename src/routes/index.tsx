@@ -66,9 +66,9 @@ function Index() {
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6">
         <SectionHeading label="Who I support" title="Learning shaped around the student" />
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          <Feature icon={<Brain />} title="Neurodivergent Learners">Students with ADHD, Autism, Dyslexia and other learning differences who benefit from a personalised, flexible and supportive approach to learning.</Feature>
-          <Feature icon={<Home />} title="Home-Educated Students">Tailored Biology tuition and study support for home-educated learners preparing for GCSEs and beyond.</Feature>
-          <Feature icon={<HeartHandshake />} title="Students Struggling in Mainstream">Supportive online sessions for learners experiencing anxiety, school avoidance, alternative provision placements, or difficulties accessing traditional classrooms.</Feature>
+          <Feature accent="green" icon={<Brain />} title="Neurodivergent Learners">Students with ADHD, Autism, Dyslexia and other learning differences who benefit from a personalised, flexible and supportive approach to learning.</Feature>
+          <Feature accent="green" icon={<Home />} title="Home-Educated Students">Tailored Biology tuition and study support for home-educated learners preparing for GCSEs and beyond.</Feature>
+          <Feature accent="green" icon={<HeartHandshake />} title="Students Struggling in Mainstream">Supportive online sessions for learners experiencing anxiety, school avoidance, alternative provision placements, or difficulties accessing traditional classrooms.</Feature>
         </div>
       </section>
 
@@ -91,14 +91,14 @@ function Index() {
             ["My daughter said she learnt more in a 50-minute session with Nadia than she did during the entire time she worked with a previous face-to-face tutor. The level Nadia teaches at is perfect for her.", "Parent of KS3 Student"],
             ["Nadia’s work with my daughter has been superb. Within a matter of weeks she assessed her confidence levels, identified areas where she needed support and encouragement, and made an incredible difference. I wouldn’t hesitate to recommend her services.", "Parent of GCSE Student"],
             ["My son is quite shy, but he really enjoyed his lessons with Nadia. She is engaging, understanding and adapts her teaching to suit each student.", "Parent of Secondary Student"],
-          ].map(([quote, person]) => <blockquote key={person} className="flex flex-col rounded-lg border border-primary/10 bg-card p-7"><div className="flex gap-1 text-secondary" aria-label="5 out of 5 stars">{Array.from({ length: 5 }, (_, i) => <Star key={i} className="size-4 fill-current" aria-hidden="true" />)}</div><p className="mt-5 text-lg leading-relaxed">“{quote}”</p><footer className="mt-6 text-xs text-muted-foreground">{person}</footer></blockquote>)}
+          ].map(([quote, person]) => <blockquote key={person} className="flex flex-col rounded-lg border border-primary/10 border-t-2 border-t-secondary bg-card p-7 shadow-sm"><div className="flex gap-1 text-secondary" aria-label="5 out of 5 stars">{Array.from({ length: 5 }, (_, i) => <Star key={i} className="size-4 fill-current" aria-hidden="true" />)}</div><p className="mt-5 text-lg leading-relaxed">“{quote}”</p><footer className="mt-6 text-xs text-muted-foreground">{person}</footer></blockquote>)}
         </div>
       </section>
 
       <section className="bg-muted py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <div className="flex items-end justify-between gap-6"><SectionHeading label="From the blog" title="Ideas for calmer learning" /><Button asChild variant="calm"><Link to="/blog">View all articles</Link></Button></div>
-          <div className="mt-10 grid gap-5 md:grid-cols-2">{posts.map((post) => <Link key={post.slug} to="/blog/$slug" params={{ slug: post.slug }} className="group overflow-hidden rounded-lg bg-card shadow-sm transition hover:-translate-y-1"><img src={post.image} alt={post.alt} width={1200} height={688} loading="lazy" className="aspect-[16/8] w-full object-cover"/><div className="p-6"><p className="text-xs text-secondary">{post.category}</p><h3 className="mt-2 text-2xl font-bold group-hover:text-secondary">{post.title}</h3><p className="mt-3 text-muted-foreground">{post.excerpt}</p></div></Link>)}</div>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">{posts.map((post) => <Link key={post.slug} to="/blog/$slug" params={{ slug: post.slug }} className="group overflow-hidden rounded-lg bg-card shadow-sm transition hover:-translate-y-1"><img src={post.image} alt={post.alt} width={1200} height={688} loading="lazy" className="aspect-[16/8] w-full object-cover"/><div className="p-6"><p className="inline-block rounded-full bg-secondary/15 px-3 py-1 text-xs font-semibold text-secondary">{post.category}</p><h3 className="mt-3 text-2xl font-bold group-hover:text-secondary">{post.title}</h3><p className="mt-3 text-muted-foreground">{post.excerpt}</p></div></Link>)}</div>
         </div>
       </section>
     </div>
@@ -106,13 +106,14 @@ function Index() {
 }
 
 function InfoCard({ icon, eyebrow, title, children }: { icon: React.ReactNode; eyebrow: string; title: string; children: React.ReactNode }) {
-  return <div className="rounded-lg bg-card p-7 shadow-sm md:col-span-4"><div className="flex items-center justify-between text-secondary">{icon}<span className="text-xs">{eyebrow}</span></div><h2 className="mt-8 text-2xl font-bold">{title}</h2><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></div>;
+  return <div className="rounded-lg bg-card p-7 shadow-sm md:col-span-4"><div className="flex items-center justify-between gap-4"><span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-secondary/15 text-secondary">{icon}</span><span className="text-xs text-muted-foreground">{eyebrow}</span></div><h2 className="mt-8 text-2xl font-bold">{title}</h2><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></div>;
 }
 
-function Feature({ icon, title, children, wide = false }: { icon: React.ReactNode; title: string; children: React.ReactNode; wide?: boolean }) {
-  return <article className={`rounded-lg border border-primary/10 bg-background p-7 ${wide ? "md:col-span-4" : ""}`}><div className="text-secondary">{icon}</div><h3 className="mt-6 text-xl font-bold">{title}</h3><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></article>;
+function Feature({ icon, title, children, wide = false, accent = "orange" }: { icon: React.ReactNode; title: string; children: React.ReactNode; wide?: boolean; accent?: "green" | "orange" }) {
+  const chip = accent === "green" ? "bg-primary/10 text-primary" : "bg-secondary/15 text-secondary";
+  return <article className={`rounded-lg border border-primary/10 bg-background p-7 shadow-sm ${wide ? "md:col-span-4" : ""}`}><span className={`flex size-12 items-center justify-center rounded-lg ${chip}`}>{icon}</span><h3 className="mt-6 text-xl font-bold">{title}</h3><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></article>;
 }
 
 function SectionHeading({ label, title }: { label: string; title: string }) {
-  return <div><p className="text-xs text-secondary">{label}</p><h2 className="mt-3 max-w-2xl text-3xl font-extrabold sm:text-4xl">{title}</h2></div>;
+  return <div><p className="flex items-center gap-2 text-xs font-semibold text-secondary"><span className="size-2 rounded-full bg-secondary" aria-hidden="true" />{label}</p><h2 className="mt-3 max-w-2xl text-3xl font-extrabold sm:text-4xl">{title}</h2></div>;
 }
