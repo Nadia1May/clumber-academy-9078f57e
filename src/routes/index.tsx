@@ -51,13 +51,14 @@ function Index() {
 
       <section className="bg-primary py-20 text-primary-foreground">
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
-          <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr]">
-          <div className="flex flex-col items-start gap-8">
-            <div><p className="text-xs text-secondary">Meet Nadia</p><h2 className="mt-3 text-4xl font-extrabold">Support that starts with understanding</h2></div>
-            <img src={nadiaPortrait.url} alt="Nadia, online biology tutor at Clumber Academy" width={512} height={512} className="w-40 rounded-lg border border-primary/15 object-cover shadow-sm sm:w-48" />
+          <div>
+            <p className="text-xs text-secondary">Meet Nadia</p>
+            <h2 className="mt-3 max-w-3xl text-4xl font-extrabold">Support that starts with understanding</h2>
           </div>
 
-            <div className="max-w-3xl space-y-5 text-lg leading-relaxed text-primary-foreground/80"><p>Hi, I'm Nadia.</p><p>I'm a Biology graduate currently completing an MRes in Cancer Biology. Over the past five years I’ve supported neurodivergent learners and students who have struggled to access mainstream education through both online tutoring and alternative provision settings.</p><p>My goal is to create a supportive learning environment where students feel understood, capable and confident in their abilities.</p></div>
+          <div className="mt-10 grid items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <img src={nadiaPortrait.url} alt="Nadia, online biology tutor at Clumber Academy" width={512} height={512} className="w-48 rounded-lg border border-primary/15 object-cover shadow-sm sm:w-56 lg:w-full lg:max-w-xs" />
+            <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-primary-foreground/80"><p>Hi, I'm Nadia.</p><p>I'm a Biology graduate currently completing an MRes in Cancer Biology. Over the past five years I’ve supported neurodivergent learners and students who have struggled to access mainstream education through both online tutoring and alternative provision settings.</p><p>My goal is to create a supportive learning environment where students feel understood, capable and confident in their abilities.</p></div>
           </div>
         </div>
       </section>
