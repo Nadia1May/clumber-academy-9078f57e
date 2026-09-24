@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Check, CheckCircle2, ChevronDown, Clock3, Eye, Leaf, Lightbulb, Pause, RotateCcw } from "lucide-react";
+import { CheckCircle2, ChevronDown, Clock3, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EXAM_BOARDS, HUB_SUBJECT_TABS } from "@/lib/worksheet-taxonomy";
 import { readWorksheetProgress, type LessonState } from "@/lib/worksheet-progress";
@@ -19,11 +19,6 @@ export const Route = createFileRoute("/student-hub")({
   component: StudentHub,
 });
 
-const prompts = [
-  { q: "What is the job of the cell membrane?", hint: "Think about what enters and leaves the cell.", answer: "It controls the movement of substances into and out of the cell." },
-  { q: "Where does aerobic respiration happen?", hint: "Look for the cell structure that releases energy.", answer: "Most aerobic respiration happens in the mitochondria." },
-  { q: "What does the nucleus contain?", hint: "This material carries instructions for the cell.", answer: "The nucleus contains genetic material (DNA)." },
-];
 
 function StudentHub() {
   const worksheets = Route.useLoaderData({ select: (data) => data?.worksheets ?? [] });
@@ -31,10 +26,6 @@ function StudentHub() {
   const [board, setBoard] = useState<string>("All Boards");
   const [openChapters, setOpenChapters] = useState<string[]>([]);
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
-  const [active, setActive] = useState(0);
-  const [showHint, setShowHint] = useState(false);
-  const [showAnswer, setShowAnswer] = useState(false);
-  const [notes, setNotes] = useState("");
 
   useEffect(() => {
     const sync = () => setProgress(readWorksheetProgress());
@@ -71,10 +62,6 @@ function StudentHub() {
     setOpenChapters(chapters.map((chapter) => chapter.title));
   }, [subject, board, chapters.length]);
 
-  const choosePrompt = (index: number) => { setActive(index); setShowHint(false); setShowAnswer(false); setNotes(""); };
-  const prompt = prompts[active] ?? prompts[0];
-  if (!prompt) return null;
-
   return <div>
     <section className="bg-secondary py-14 text-secondary-foreground"><div className="mx-auto max-w-7xl px-5 sm:px-6"><p className="text-xs">Student Hub</p><h1 className="mt-4 max-w-4xl text-4xl font-extrabold sm:text-6xl">Your science curriculum, one calm step at a time.</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-secondary-foreground/85">Choose a subject and exam board, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></div></section>
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
@@ -102,6 +89,5 @@ function StudentHub() {
         </section>;
       })}</div>}
     </section>
-    <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-6"><div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]"><aside className="rounded-lg bg-card p-5"><p className="text-xs text-muted-foreground">Cell biology · quick prompts</p><div className="mt-4 grid gap-2">{prompts.map((item,index) => <Button key={item.q} variant={active === index ? "default" : "ghost"} className="h-auto min-h-14 justify-between whitespace-normal px-4 py-3 text-left" onClick={() => choosePrompt(index)}><span>Prompt {index+1}</span>{active === index && <Check className="shrink-0"/>}</Button>)}</div><div className="mt-6 border-t border-primary/10 pt-5"><p className="flex items-center gap-2 text-sm font-semibold"><Pause className="size-4"/> A pause is always allowed.</p></div></aside><article className="rounded-lg bg-primary p-6 text-primary-foreground sm:p-10"><p className="text-xs text-secondary">Think it through</p><h2 className="mt-5 max-w-2xl text-3xl font-bold">{prompt.q}</h2><label htmlFor="idea" className="mt-8 block font-semibold">Your idea</label><textarea id="idea" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Words, bullet points or a quick explanation…" className="mt-3 min-h-40 w-full resize-y rounded-lg border border-primary-foreground/20 bg-primary-foreground/10 p-4 text-primary-foreground placeholder:text-primary-foreground/55 focus-visible:outline-none"/><div className="mt-4 flex flex-wrap gap-3"><Button variant="inverse" onClick={() => setShowHint(!showHint)}><Lightbulb /> {showHint ? "Hide hint" : "Show a hint"}</Button><Button variant="brand" onClick={() => setShowAnswer(!showAnswer)}><Leaf /> {showAnswer ? "Hide example" : "See an example"}</Button><Button variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => setNotes("")}><RotateCcw /> Clear notes</Button></div>{showHint && <div className="mt-5 rounded-lg border border-primary-foreground/15 bg-primary-foreground/10 p-5"><p>{prompt.hint}</p></div>}{showAnswer && <div className="mt-5 rounded-lg bg-background p-5 text-foreground"><p>{prompt.answer}</p></div>}</article></div></section>
   </div>;
 }
