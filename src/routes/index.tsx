@@ -84,14 +84,16 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6">
-        <SectionHeading label="What parents & students say" title="Thoughtful support that makes a difference" />
+      <section className="bg-secondary/10 py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6">
+          <SectionHeading label="What parents & students say" title="Thoughtful support that makes a difference" />
         <div className="mt-10 grid gap-4 lg:grid-cols-3">
           {[
             ["My daughter said she learnt more in a 50-minute session with Nadia than she did during the entire time she worked with a previous face-to-face tutor. The level Nadia teaches at is perfect for her.", "Parent of KS3 Student"],
             ["Nadia’s work with my daughter has been superb. Within a matter of weeks she assessed her confidence levels, identified areas where she needed support and encouragement, and made an incredible difference. I wouldn’t hesitate to recommend her services.", "Parent of GCSE Student"],
             ["My son is quite shy, but he really enjoyed his lessons with Nadia. She is engaging, understanding and adapts her teaching to suit each student.", "Parent of Secondary Student"],
           ].map(([quote, person]) => <blockquote key={person} className="flex flex-col rounded-lg border border-primary/10 border-t-2 border-t-secondary bg-card p-7 shadow-sm"><div className="flex gap-1 text-secondary" aria-label="5 out of 5 stars">{Array.from({ length: 5 }, (_, i) => <Star key={i} className="size-4 fill-current" aria-hidden="true" />)}</div><p className="mt-5 text-lg leading-relaxed">“{quote}”</p><footer className="mt-6 text-xs text-muted-foreground">{person}</footer></blockquote>)}
+          </div>
         </div>
       </section>
 

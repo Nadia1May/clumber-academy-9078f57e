@@ -12,3 +12,4 @@
 - [x] Add curriculum chapters, lesson ordering, and estimated times to worksheets.
 - [x] Replace the Student Hub grid with a collapsible curriculum roadmap.
 - [x] Add private viewed/completed states and sequential lesson navigation.
+- Remove the quick prompts section from the Student Hub
