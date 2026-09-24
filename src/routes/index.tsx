@@ -84,8 +84,9 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6">
-        <SectionHeading label="What parents & students say" title="Thoughtful support that makes a difference" />
+      <section className="bg-secondary/10 py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6">
+          <SectionHeading label="What parents & students say" title="Thoughtful support that makes a difference" />
         <div className="mt-10 grid gap-4 lg:grid-cols-3">
           {[
             ["My daughter said she learnt more in a 50-minute session with Nadia than she did during the entire time she worked with a previous face-to-face tutor. The level Nadia teaches at is perfect for her.", "Parent of KS3 Student"],
