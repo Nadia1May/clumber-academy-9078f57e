@@ -1,0 +1,271 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ADMIN_PASSCODE_STORAGE_KEY } from "@/lib/admin-config";
+import { adminListPosts, deletePost, savePost, type BlogPost } from "@/lib/blog.functions";
+
+export const Route = createFileRoute("/admin/blog")({
+  head: () => ({
+    meta: [
+      { title: "Blog manager | Clumber Academy admin" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  component: BlogManager,
+});
+
+const passcode = () =>
+  typeof window === "undefined" ? "" : (sessionStorage.getItem(ADMIN_PASSCODE_STORAGE_KEY) ?? "");
+
+const categorySuggestions = ["Revision Tips", "Exam Walkthrough", "Study Support", "GCSE Biology", "Study skills"];
+
+type Draft = {
+  id?: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  contentText: string;
+  category: string;
+  cover_image: string;
+  cover_alt: string;
+  author: string;
+  published: boolean;
+  published_at: string | null;
+};
+
+const emptyDraft = (): Draft => ({
+  title: "",
+  slug: "",
+  excerpt: "",
+  contentText: "",
+  category: "Study Support",
+  cover_image: "",
+  cover_alt: "",
+  author: "Nadia",
+  published: false,
+  published_at: null,
+});
+
+const toDraft = (post: BlogPost): Draft => ({
+  id: post.id,
+  title: post.title,
+  slug: post.slug,
+  excerpt: post.excerpt,
+  contentText: post.content.join("\n\n"),
+  category: post.category,
+  cover_image: post.cover_image,
+  cover_alt: post.cover_alt,
+  author: post.author,
+  published: post.published,
+  published_at: post.published_at,
+});
+
+function BlogManager() {
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+
+  const list = useServerFn(adminListPosts);
+  const save = useServerFn(savePost);
+  const remove = useServerFn(deletePost);
+
+  const load = async () => {
+    setPosts(await list({ data: { passcode: passcode() } }));
+  };
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const update = (patch: Partial<Draft>) => setDraft((current) => (current ? { ...current, ...patch } : current));
+
+  const publish = async (published: boolean) => {
+    if (!draft) return;
+    if (!draft.title.trim()) {
+      setStatus("Please add a title first.");
+      return;
+    }
+    setBusy(true);
+    setStatus("");
+    try {
+      await save({
+        data: {
+          passcode: passcode(),
+          post: {
+            ...draft,
+            published,
+            content: draft.contentText
+              .split(/\n\s*\n/)
+              .map((paragraph) => paragraph.trim())
+              .filter(Boolean),
+          },
+        },
+      });
+      setDraft(null);
+      await load();
+      setStatus(published ? "Article published." : "Draft saved.");
+    } catch {
+      setStatus("Something went wrong saving that article.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (draft) {
+    return (
+      <div className="grid gap-5">
+        <h2 className="font-display text-2xl font-extrabold">{draft.id ? "Edit article" : "New article"}</h2>
+        {status && <p className="rounded-lg border border-primary/15 bg-card px-4 py-3 text-sm">{status}</p>}
+        <div className="grid gap-4 rounded-lg border border-primary/10 bg-card p-6">
+          <div className="grid gap-2">
+            <Label htmlFor="post-title">Title</Label>
+            <Input id="post-title" value={draft.title} onChange={(e) => update({ title: e.target.value })} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor="post-slug">Web address ending (optional)</Label>
+              <Input id="post-slug" value={draft.slug} onChange={(e) => update({ slug: e.target.value })} placeholder="revision-without-overwhelm" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="post-date">Publication date</Label>
+              <Input
+                id="post-date"
+                type="date"
+                value={draft.published_at ?? ""}
+                onChange={(e) => update({ published_at: e.target.value || null })}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="post-author">Author</Label>
+              <Input id="post-author" value={draft.author} onChange={(e) => update({ author: e.target.value })} />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="post-category">Category</Label>
+              <Input
+                id="post-category"
+                list="category-suggestions"
+                value={draft.category}
+                onChange={(e) => update({ category: e.target.value })}
+              />
+              <datalist id="category-suggestions">
+                {categorySuggestions.map((category) => (
+                  <option key={category} value={category} />
+                ))}
+              </datalist>
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="post-excerpt">Excerpt</Label>
+            <Textarea id="post-excerpt" rows={2} value={draft.excerpt} onChange={(e) => update({ excerpt: e.target.value })} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor="post-cover">Cover image URL (optional)</Label>
+              <Input id="post-cover" value={draft.cover_image} onChange={(e) => update({ cover_image: e.target.value })} placeholder="https://…" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="post-cover-alt">Cover image description</Label>
+              <Input id="post-cover-alt" value={draft.cover_alt} onChange={(e) => update({ cover_alt: e.target.value })} />
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="post-content">Article content</Label>
+            <p className="text-xs text-muted-foreground">
+              Write in plain text. Leave a blank line between paragraphs.
+            </p>
+            <Textarea
+              id="post-content"
+              rows={14}
+              value={draft.contentText}
+              onChange={(e) => update({ contentText: e.target.value })}
+            />
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button size="lg" disabled={busy} onClick={() => void publish(true)}>
+            {busy ? <Loader2 className="animate-spin" /> : <Save />} Publish
+          </Button>
+          <Button variant="brand" size="lg" disabled={busy} onClick={() => void publish(false)}>
+            Save draft
+          </Button>
+          <Button variant="ghost" size="lg" onClick={() => setDraft(null)}>
+            Cancel
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl font-extrabold">Blog Manager</h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">
+            Create, edit and publish the articles shown on the public blog.
+          </p>
+        </div>
+        <Button
+          size="lg"
+          onClick={() => {
+            setDraft(emptyDraft());
+            setStatus("");
+          }}
+        >
+          <Plus /> New post
+        </Button>
+      </div>
+
+      {status && <p className="mt-4 rounded-lg border border-primary/15 bg-card px-4 py-3 text-sm">{status}</p>}
+
+      <div className="mt-6 grid gap-3">
+        {posts.length === 0 && (
+          <p className="rounded-lg border border-primary/10 bg-card p-8 text-muted-foreground">No articles yet.</p>
+        )}
+        {posts.map((post) => (
+          <div
+            key={post.id}
+            className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-primary/10 bg-card p-5"
+          >
+            <div>
+              <p className="text-xs text-muted-foreground">
+                {post.category} · {post.published ? "Published" : "Draft"}
+                {post.published_at ? ` · ${post.published_at}` : ""}
+              </p>
+              <h3 className="mt-1 font-display text-xl font-bold">{post.title}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">/blog/{post.slug}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setDraft(toDraft(post));
+                  setStatus("");
+                }}
+              >
+                Edit
+              </Button>
+              <Button
+                variant="ghost"
+                className="text-secondary"
+                onClick={async () => {
+                  if (!confirm(`Delete "${post.title}"?`)) return;
+                  await remove({ data: { passcode: passcode(), id: post.id } });
+                  await load();
+                }}
+              >
+                <Trash2 /> Delete
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
