@@ -374,7 +374,7 @@ function AdminWorksheets() {
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }
 
