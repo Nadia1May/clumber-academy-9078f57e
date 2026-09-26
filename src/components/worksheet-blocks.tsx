@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Download, Heart, Lightbulb, RefreshCw, Save, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { removeSavedRag, writeSavedRag } from "@/lib/rag-saved";
 import type { WorksheetBlock } from "@/lib/worksheet-types";
+
+export type WorksheetRef = { id: string; title: string };
 
 function Shell({ children, dim }: { children: React.ReactNode; dim?: boolean | undefined }) {
   return (
@@ -210,7 +213,7 @@ const ragChoices = [
 
 type RagValue = (typeof ragChoices)[number]["key"];
 
-function RagBlock({ block }: { block: Extract<WorksheetBlock, { kind: "rag" }> }) {
+function RagBlock({ block, worksheet }: { block: Extract<WorksheetBlock, { kind: "rag" }>; worksheet?: WorksheetRef | undefined }) {
   const storageKey = `clumber-rag-${block.id}`;
   const [values, setValues] = useState<Record<number, RagValue>>({});
   const [note, setNote] = useState("");
@@ -228,11 +231,28 @@ function RagBlock({ block }: { block: Extract<WorksheetBlock, { kind: "rag" }> }
 
   const save = () => {
     if (typeof window !== "undefined") window.localStorage.setItem(storageKey, JSON.stringify(values));
-    setNote("Saved on this device, just for you.");
+    if (worksheet) {
+      const counts = { red: 0, amber: 0, green: 0 };
+      Object.values(values).forEach((value) => {
+        counts[value] += 1;
+      });
+      writeSavedRag({
+        blockId: block.id,
+        worksheetId: worksheet.id,
+        worksheetTitle: worksheet.title,
+        blockTitle: block.title || "Confidence checklist",
+        savedAt: new Date().toISOString(),
+        counts,
+      });
+      setNote("Saved on this device, and added to your saved checklists in the Student Hub.");
+    } else {
+      setNote("Saved on this device, just for you.");
+    }
   };
   const reset = () => {
     setValues({});
     if (typeof window !== "undefined") window.localStorage.removeItem(storageKey);
+    removeSavedRag(block.id);
     setNote("Cleared, start again whenever you like.");
   };
 
@@ -283,7 +303,7 @@ function RagBlock({ block }: { block: Extract<WorksheetBlock, { kind: "rag" }> }
   );
 }
 
-export function BlockRenderer({ block, dim }: { block: WorksheetBlock; dim?: boolean | undefined }) {
+export function BlockRenderer({ block, dim, worksheet }: { block: WorksheetBlock; dim?: boolean | undefined; worksheet?: WorksheetRef | undefined }) {
   return (
     <Shell dim={dim}>
       {block.kind === "concept" && <ConceptBlock block={block} />}
@@ -292,18 +312,18 @@ export function BlockRenderer({ block, dim }: { block: WorksheetBlock; dim?: boo
       {block.kind === "flashcards" && <FlashcardBlock block={block} />}
       {block.kind === "download" && <DownloadBlock block={block} />}
       {block.kind === "embed" && <EmbedBlock block={block} />}
-      {block.kind === "rag" && <RagBlock block={block} />}
+      {block.kind === "rag" && <RagBlock block={block} worksheet={worksheet} />}
     </Shell>
   );
 }
 
-export function WorksheetBlocks({ blocks, focusMode }: { blocks: WorksheetBlock[]; focusMode: boolean }) {
+export function WorksheetBlocks({ blocks, focusMode, worksheet }: { blocks: WorksheetBlock[]; focusMode: boolean; worksheet?: WorksheetRef | undefined }) {
   const [active, setActive] = useState(0);
   return (
     <div className="grid gap-5">
       {blocks.map((block, index) => (
         <div key={block.id} onMouseEnter={() => focusMode && setActive(index)} onFocusCapture={() => focusMode && setActive(index)}>
-          <BlockRenderer block={block} dim={focusMode && index !== active} />
+          <BlockRenderer block={block} dim={focusMode && index !== active} worksheet={worksheet} />
         </div>
       ))}
     </div>

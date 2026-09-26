@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp, Copy, Eye, Loader2, Lock, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Eye, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BlockRenderer } from "@/components/worksheet-blocks";
-import { ADMIN_PASSCODE_STORAGE_KEY } from "@/lib/admin-config";
+import { getStoredAdminPasscode } from "@/lib/admin-config";
 import { EXAM_BOARDS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
 import {
   blockLabels,
@@ -89,10 +89,6 @@ function TagPicker({
 }
 
 function AdminWorksheets() {
-  const [passcode, setPasscode] = useState("");
-  const [unlocked, setUnlocked] = useState(false);
-  const [entry, setEntry] = useState("");
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<Worksheet[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -104,26 +100,18 @@ function AdminWorksheets() {
   const save = useServerFn(saveWorksheet);
   const remove = useServerFn(deleteWorksheet);
 
-  const load = async (code: string) => {
+  const load = async () => {
     setBusy(true);
     try {
-      const rows = await list({ data: { passcode: code } });
+      const rows = await list({ data: { passcode: getStoredAdminPasscode() } });
       setItems(rows);
-      setUnlocked(true);
-      setPasscode(code);
-      setError("");
-      if (typeof window !== "undefined") sessionStorage.setItem(ADMIN_PASSCODE_STORAGE_KEY, code);
-    } catch {
-      setError("That passcode was not recognised.");
-      setUnlocked(false);
     } finally {
       setBusy(false);
     }
   };
 
   useEffect(() => {
-    const stored = typeof window === "undefined" ? null : sessionStorage.getItem(ADMIN_PASSCODE_STORAGE_KEY);
-    if (stored) void load(stored);
+    void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -137,32 +125,6 @@ function AdminWorksheets() {
       }),
     [items, filterSubject, filterBoard],
   );
-
-  if (!unlocked) {
-    return (
-      <section className="mx-auto flex max-w-md flex-col px-5 py-24 sm:px-6">
-        <div className="rounded-lg border border-primary/10 bg-card p-8">
-          <Lock className="size-6 text-secondary" />
-          <h1 className="mt-4 font-display text-2xl font-extrabold">Worksheet admin</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Enter the passcode to manage Student Hub worksheets.</p>
-          <form
-            className="mt-6 grid gap-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void load(entry.trim());
-            }}
-          >
-            <Label htmlFor="passcode">Passcode</Label>
-            <Input id="passcode" type="password" value={entry} onChange={(e) => setEntry(e.target.value)} autoComplete="off" />
-            {error && <p className="text-sm text-secondary">{error}</p>}
-            <Button type="submit" size="lg" disabled={busy}>
-              {busy ? <Loader2 className="animate-spin" /> : <Lock />} Unlock
-            </Button>
-          </form>
-        </div>
-      </section>
-    );
-  }
 
   const update = (patch: Partial<Draft>) => setDraft((current) => (current ? { ...current, ...patch } : current));
   const updateBlock = (index: number, block: WorksheetBlock) =>
@@ -191,9 +153,9 @@ function AdminWorksheets() {
     setBusy(true);
     setStatus("");
     try {
-      await save({ data: { passcode, worksheet: { ...draft, published } } });
+      await save({ data: { passcode: getStoredAdminPasscode(), worksheet: { ...draft, published } } });
       setDraft(null);
-      await load(passcode);
+      await load();
       setStatus(published ? "Worksheet published." : "Draft saved.");
     } catch {
       setStatus("Something went wrong saving that worksheet.");
@@ -203,12 +165,11 @@ function AdminWorksheets() {
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6">
+    <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs text-secondary">Private area</p>
-          <h1 className="mt-2 font-display text-3xl font-extrabold">Worksheets</h1>
-          <p className="mt-2 text-muted-foreground">Create and manage the interactive worksheets shown in the Student Hub.</p>
+          <h2 className="font-display text-2xl font-extrabold">Worksheets</h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">Create and manage the interactive worksheets shown in the Student Hub.</p>
         </div>
         {!draft && (
           <Button size="lg" onClick={() => { setDraft(emptyDraft()); setStatus(""); }}>
@@ -294,8 +255,8 @@ function AdminWorksheets() {
                     className="text-secondary"
                     onClick={async () => {
                       if (!confirm(`Delete "${item.title}"?`)) return;
-                      await remove({ data: { passcode, id: item.id } });
-                      await load(passcode);
+                      await remove({ data: { passcode: getStoredAdminPasscode(), id: item.id } });
+                      await load();
                     }}
                   >
                     <Trash2 /> Delete
@@ -413,7 +374,7 @@ function AdminWorksheets() {
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }
 
