@@ -255,8 +255,8 @@ function AdminWorksheets() {
                     className="text-secondary"
                     onClick={async () => {
                       if (!confirm(`Delete "${item.title}"?`)) return;
-                      await remove({ data: { passcode, id: item.id } });
-                      await load(passcode);
+                      await remove({ data: { passcode: getStoredAdminPasscode(), id: item.id } });
+                      await load();
                     }}
                   >
                     <Trash2 /> Delete
