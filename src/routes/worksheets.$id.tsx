@@ -98,9 +98,14 @@ function WorksheetPage() {
           <p className="mt-3 text-sm text-muted-foreground">Focus mode softens the other sections, hover or tab to a section to bring it forward.</p>
         )}
         <div className="mt-6">
-          <WorksheetBlocks key={resetKey} blocks={worksheet.blocks} focusMode={focusMode} />
+          <WorksheetBlocks key={resetKey} blocks={worksheet.blocks} focusMode={focusMode} worksheet={{ id: worksheet.id, title: worksheet.title }} />
         </div>
         <nav aria-label="Lesson navigation" className="mt-8 border-y border-primary/15 py-5">
+          {currentIndex >= 0 && sequence.length > 1 && (
+            <p className="mb-3 text-sm text-muted-foreground">
+              Step {currentIndex + 1} of {sequence.length} in {worksheet.chapter_title || "General"}
+            </p>
+          )}
           <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg bg-card px-4 py-3 text-sm font-semibold">
             <input type="checkbox" checked={completed} onChange={(event) => { setCompleted(event.target.checked); writeWorksheetState(worksheet.id, event.target.checked ? "completed" : "viewed"); }} className="size-5 accent-primary" />
             <CheckCircle2 className="size-5 text-primary" /> Mark as completed
