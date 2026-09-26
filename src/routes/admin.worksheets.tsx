@@ -126,32 +126,6 @@ function AdminWorksheets() {
     [items, filterSubject, filterBoard],
   );
 
-  if (!unlocked) {
-    return (
-      <section className="mx-auto flex max-w-md flex-col px-5 py-24 sm:px-6">
-        <div className="rounded-lg border border-primary/10 bg-card p-8">
-          <Lock className="size-6 text-secondary" />
-          <h1 className="mt-4 font-display text-2xl font-extrabold">Worksheet admin</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Enter the passcode to manage Student Hub worksheets.</p>
-          <form
-            className="mt-6 grid gap-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void load(entry.trim());
-            }}
-          >
-            <Label htmlFor="passcode">Passcode</Label>
-            <Input id="passcode" type="password" value={entry} onChange={(e) => setEntry(e.target.value)} autoComplete="off" />
-            {error && <p className="text-sm text-secondary">{error}</p>}
-            <Button type="submit" size="lg" disabled={busy}>
-              {busy ? <Loader2 className="animate-spin" /> : <Lock />} Unlock
-            </Button>
-          </form>
-        </div>
-      </section>
-    );
-  }
-
   const update = (patch: Partial<Draft>) => setDraft((current) => (current ? { ...current, ...patch } : current));
   const updateBlock = (index: number, block: WorksheetBlock) =>
     setDraft((current) =>
@@ -179,9 +153,9 @@ function AdminWorksheets() {
     setBusy(true);
     setStatus("");
     try {
-      await save({ data: { passcode, worksheet: { ...draft, published } } });
+      await save({ data: { passcode: getStoredAdminPasscode(), worksheet: { ...draft, published } } });
       setDraft(null);
-      await load(passcode);
+      await load();
       setStatus(published ? "Worksheet published." : "Draft saved.");
     } catch {
       setStatus("Something went wrong saving that worksheet.");
@@ -191,12 +165,11 @@ function AdminWorksheets() {
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6">
+    <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs text-secondary">Private area</p>
-          <h1 className="mt-2 font-display text-3xl font-extrabold">Worksheets</h1>
-          <p className="mt-2 text-muted-foreground">Create and manage the interactive worksheets shown in the Student Hub.</p>
+          <h2 className="font-display text-2xl font-extrabold">Worksheets</h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">Create and manage the interactive worksheets shown in the Student Hub.</p>
         </div>
         {!draft && (
           <Button size="lg" onClick={() => { setDraft(emptyDraft()); setStatus(""); }}>
