@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp, Copy, Eye, Loader2, Lock, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Eye, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BlockRenderer } from "@/components/worksheet-blocks";
-import { ADMIN_PASSCODE_STORAGE_KEY } from "@/lib/admin-config";
+import { getStoredAdminPasscode } from "@/lib/admin-config";
 import { EXAM_BOARDS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
 import {
   blockLabels,
@@ -89,10 +89,6 @@ function TagPicker({
 }
 
 function AdminWorksheets() {
-  const [passcode, setPasscode] = useState("");
-  const [unlocked, setUnlocked] = useState(false);
-  const [entry, setEntry] = useState("");
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<Worksheet[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -104,26 +100,18 @@ function AdminWorksheets() {
   const save = useServerFn(saveWorksheet);
   const remove = useServerFn(deleteWorksheet);
 
-  const load = async (code: string) => {
+  const load = async () => {
     setBusy(true);
     try {
-      const rows = await list({ data: { passcode: code } });
+      const rows = await list({ data: { passcode: getStoredAdminPasscode() } });
       setItems(rows);
-      setUnlocked(true);
-      setPasscode(code);
-      setError("");
-      if (typeof window !== "undefined") sessionStorage.setItem(ADMIN_PASSCODE_STORAGE_KEY, code);
-    } catch {
-      setError("That passcode was not recognised.");
-      setUnlocked(false);
     } finally {
       setBusy(false);
     }
   };
 
   useEffect(() => {
-    const stored = typeof window === "undefined" ? null : sessionStorage.getItem(ADMIN_PASSCODE_STORAGE_KEY);
-    if (stored) void load(stored);
+    void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
