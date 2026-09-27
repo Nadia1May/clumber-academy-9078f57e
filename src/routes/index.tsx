@@ -3,7 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Brain, Check, FlaskConical, HeartHandshake, Home, Sparkles, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import nadiaPortrait from "@/assets/nadia-portrait.jpg.asset.json";
-import { posts } from "@/lib/blog-data";
+import { coverFor } from "@/lib/blog-fallbacks";
+import { listPublishedPosts } from "@/lib/blog.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,11 +19,13 @@ export const Route = createFileRoute("/")({
     ],
     links: [{ rel: "canonical", href: "/" }],
   }),
+  loader: async () => ({ posts: await listPublishedPosts() }),
+  errorComponent: Index,
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const posts = Route.useLoaderData({ select: (data) => data?.posts ?? [] });
   return (
     <div>
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-16">
@@ -100,7 +103,7 @@ function Index() {
       <section className="bg-muted py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <div className="flex items-end justify-between gap-6"><SectionHeading label="From the blog" title="Ideas for calmer learning" /><Button asChild variant="calm"><Link to="/blog">View all articles</Link></Button></div>
-          <div className="mt-10 grid gap-5 md:grid-cols-2">{posts.map((post) => <Link key={post.slug} to="/blog/$slug" params={{ slug: post.slug }} className="group overflow-hidden rounded-lg bg-card shadow-sm transition hover:-translate-y-1"><img src={post.image} alt={post.alt} width={1200} height={688} loading="lazy" className="aspect-[16/8] w-full object-cover"/><div className="p-6"><p className="inline-block rounded-full bg-secondary/15 px-3 py-1 text-xs font-semibold text-secondary">{post.category}</p><h3 className="mt-3 text-2xl font-bold group-hover:text-secondary">{post.title}</h3><p className="mt-3 text-muted-foreground">{post.excerpt}</p></div></Link>)}</div>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">{posts.map((post) => { const cover = coverFor(post.slug, post.cover_image, post.cover_alt); return <Link key={post.slug} to="/blog/$slug" params={{ slug: post.slug }} className="group overflow-hidden rounded-lg bg-card shadow-sm transition hover:-translate-y-1">{cover && <img src={cover.src} alt={cover.alt} width={1200} height={688} loading="lazy" className="aspect-[16/8] w-full object-cover"/>}<div className="p-6"><p className="inline-block rounded-full bg-secondary/15 px-3 py-1 text-xs font-semibold text-secondary">{post.category}</p><h3 className="mt-3 text-2xl font-bold group-hover:text-secondary">{post.title}</h3><p className="mt-3 text-muted-foreground">{post.excerpt}</p></div></Link>; })}</div>
         </div>
       </section>
     </div>

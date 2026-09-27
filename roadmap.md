@@ -12,4 +12,8 @@
 - [x] Add curriculum chapters, lesson ordering, and estimated times to worksheets.
 - [x] Replace the Student Hub grid with a collapsible curriculum roadmap.
 - [x] Add private viewed/completed states and sequential lesson navigation.
-- Remove the quick prompts section from the Student Hub
+- [x] Remove the quick prompts section from the Student Hub.
+- [x] Admin portal at /admin with passcode gate and three tabs (Roadmaps, Worksheets, Blog Manager).
+- [x] Roadmap builder: chapters, lesson ordering, move up/down, attach worksheets.
+- [x] Blog manager with drafts, publishing, and public blog pages from the database.
+- [x] Worksheet step indicator and saved confidence checklists in the Student Hub.
