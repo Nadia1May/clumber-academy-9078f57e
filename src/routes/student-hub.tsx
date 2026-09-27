@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ChevronDown, Clock3, Eye } from "lucide-react";
+import { CheckCircle2, ChevronDown, Clock3, Eye, ListChecks, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RAG_SAVED_EVENT, readSavedRag, removeSavedRag, type SavedRag } from "@/lib/rag-saved";
 import { EXAM_BOARDS, HUB_SUBJECT_TABS } from "@/lib/worksheet-taxonomy";
 import { readWorksheetProgress, type LessonState } from "@/lib/worksheet-progress";
 import { listPublishedWorksheets } from "@/lib/worksheets.functions";
@@ -26,15 +27,22 @@ function StudentHub() {
   const [board, setBoard] = useState<string>("All Boards");
   const [openChapters, setOpenChapters] = useState<string[]>([]);
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
+  const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
 
   useEffect(() => {
     const sync = () => setProgress(readWorksheetProgress());
+    const syncRag = () => setSavedChecklists(readSavedRag());
     sync();
+    syncRag();
     window.addEventListener("storage", sync);
     window.addEventListener("clumber-worksheet-progress", sync);
+    window.addEventListener("storage", syncRag);
+    window.addEventListener(RAG_SAVED_EVENT, syncRag);
     return () => {
       window.removeEventListener("storage", sync);
       window.removeEventListener("clumber-worksheet-progress", sync);
+      window.removeEventListener("storage", syncRag);
+      window.removeEventListener(RAG_SAVED_EVENT, syncRag);
     };
   }, []);
 
