@@ -96,6 +96,41 @@ function StudentHub() {
           })}</div></div>}
         </section>;
       })}</div>}
+
+      {savedChecklists.length > 0 && (
+        <section aria-labelledby="saved-checklists" className="mt-12">
+          <div className="flex items-center gap-3">
+            <ListChecks className="size-5 text-secondary" />
+            <h2 id="saved-checklists" className="font-display text-2xl font-extrabold">Your saved checklists</h2>
+          </div>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Confidence checklists you saved from worksheets, kept privately on this device. Open one to see it again or update it.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {savedChecklists.map((entry) => (
+              <div key={entry.blockId} className="flex flex-col gap-3 rounded-lg border border-primary/10 bg-card p-5">
+                <div>
+                  <p className="text-xs text-muted-foreground">{entry.worksheetTitle}</p>
+                  <h3 className="mt-1 font-display text-lg font-bold">{entry.blockTitle}</h3>
+                  <p className="mt-2 flex flex-wrap gap-2 text-xs">
+                    <span className="rounded-full border border-emerald-300 bg-emerald-100 px-2 py-1 text-emerald-900">{entry.counts.green} feeling good</span>
+                    <span className="rounded-full border border-amber-300 bg-amber-100 px-2 py-1 text-amber-900">{entry.counts.amber} getting there</span>
+                    <span className="rounded-full border border-rose-300 bg-rose-100 px-2 py-1 text-rose-900">{entry.counts.red} not yet</span>
+                  </p>
+                </div>
+                <div className="mt-auto flex flex-wrap gap-2">
+                  <Button asChild variant="brand" size="sm">
+                    <Link to="/worksheets/$id" params={{ id: entry.worksheetId }}>Open worksheet</Link>
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => removeSavedRag(entry.blockId)}>
+                    <Trash2 /> Remove
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </section>
   </div>;
 }
