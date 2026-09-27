@@ -3,7 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Brain, Check, FlaskConical, HeartHandshake, Home, Sparkles, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import nadiaPortrait from "@/assets/nadia-portrait.jpg.asset.json";
-import { posts } from "@/lib/blog-data";
+import { coverFor } from "@/lib/blog-fallbacks";
+import { listPublishedPosts } from "@/lib/blog.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/")({
     ],
     links: [{ rel: "canonical", href: "/" }],
   }),
+  loader: async () => ({ posts: await listPublishedPosts() }),
+  errorComponent: Index,
   component: Index,
 });
 
