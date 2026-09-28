@@ -21,7 +21,6 @@ export const Route = createFileRoute("/admin")({
 });
 
 const tabs = [
-  { to: "/admin", label: "Student Hub & Roadmaps", exact: true },
   { to: "/admin/worksheets", label: "Worksheets", exact: false },
   { to: "/admin/blog", label: "Blog Manager", exact: false },
 ] as const;

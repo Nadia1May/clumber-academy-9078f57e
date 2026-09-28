@@ -12,13 +12,16 @@ export const SCIENCE_TYPES = ["Combined science", "Triple science"] as const;
 
 export const TIERS = ["KS3", "GCSE Foundation", "GCSE Higher"] as const;
 
-export const HUB_SUBJECT_TABS = [
-  "All",
-  "GCSE Biology",
-  "GCSE Chemistry",
-  "GCSE Physics",
-  "KS3 Science",
-] as const;
+export const HUB_LEVELS = ["KS3 Science", "GCSE Science", "A-Level Biology"] as const;
+export type HubLevel = (typeof HUB_LEVELS)[number];
+
+export const LEVEL_SUBJECTS: Record<HubLevel, readonly string[]> = {
+  "KS3 Science": ["KS3 Science"],
+  "GCSE Science": ["GCSE Biology", "GCSE Chemistry", "GCSE Physics"],
+  "A-Level Biology": ["A-Level Biology"],
+};
+
+export const GCSE_SCIENCE_FILTERS = ["All sciences", "Biology", "Chemistry", "Physics"] as const;
 
 export const slugify = (value: string) =>
   value
@@ -27,3 +30,22 @@ export const slugify = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
+
+type LessonOrder = { lesson_number: string; lesson_order: number; title: string };
+
+const numberParts = (value: string) =>
+  value
+    .split(/[^0-9]+/)
+    .filter(Boolean)
+    .map(Number);
+
+/** Orders lessons by their dotted lesson number (1.2 before 1.10), then lesson order, then title. */
+export const compareLessons = (a: LessonOrder, b: LessonOrder) => {
+  const an = numberParts(a.lesson_number);
+  const bn = numberParts(b.lesson_number);
+  for (let i = 0; i < Math.max(an.length, bn.length); i += 1) {
+    const diff = (an[i] ?? -1) - (bn[i] ?? -1);
+    if (diff !== 0) return diff;
+  }
+  return a.lesson_order - b.lesson_order || a.title.localeCompare(b.title);
+};
