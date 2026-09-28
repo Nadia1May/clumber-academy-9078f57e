@@ -41,6 +41,8 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-chapter: var(--chapter);
+  --color-chapter-foreground: var(--chapter-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -78,6 +80,9 @@
   --foreground: oklch(0.29 0.075 152.4);
   --card: oklch(0.95 0.045 86);
   --card-foreground: oklch(0.29 0.075 152.4);
+  /* Warm cream for curriculum chapter cards (#FAF7EE) */
+  --chapter: oklch(0.972 0.013 96);
+  --chapter-foreground: oklch(0.29 0.075 152.4);
   --popover: oklch(0.95 0.045 86);
   --popover-foreground: oklch(0.29 0.075 152.4);
   --primary: oklch(0.29 0.075 152.4);

@@ -280,18 +280,19 @@ function AdminWorksheets() {
                 <Label htmlFor="slug">Web address ending (optional)</Label>
                 <Input id="slug" value={draft.slug} onChange={(e) => update({ slug: e.target.value })} placeholder="cell-structure" />
               </div>
-              <TagPicker label="Subjects" options={SUBJECTS} selected={draft.subjects} onChange={(subjects) => update({ subjects })} />
+              <TagPicker label="Subject (choose all that apply)" options={SUBJECTS} selected={draft.subjects} onChange={(subjects) => update({ subjects })} />
               <TagPicker label="Exam boards" options={EXAM_BOARDS} selected={draft.exam_boards} onChange={(exam_boards) => update({ exam_boards })} />
               <TagPicker label="Combined or triple science" options={SCIENCE_TYPES} selected={draft.science_types} onChange={(science_types) => update({ science_types })} />
-              <TagPicker label="Level or tier" options={TIERS} selected={draft.tiers} onChange={(tiers) => update({ tiers })} />
+              <TagPicker label="Level" options={TIERS} selected={draft.tiers} onChange={(tiers) => update({ tiers })} />
               <div className="grid gap-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea id="description" value={draft.description} onChange={(e) => update({ description: e.target.value })} />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2 sm:col-span-2">
-                  <Label htmlFor="chapter-title">Topic chapter</Label>
+                  <Label htmlFor="chapter-title">Chapter / topic name</Label>
                   <Input id="chapter-title" value={draft.chapter_title} onChange={(e) => update({ chapter_title: e.target.value })} placeholder="Topic 1: Cell Biology" />
+                  <p className="text-sm text-muted-foreground">Published lessons with the same chapter name are grouped together on the Student Hub roadmap.</p>
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="lesson-number">Lesson number</Label>
@@ -302,7 +303,7 @@ function AdminWorksheets() {
                   <Input id="lesson-order" type="number" min="0" value={draft.lesson_order} onChange={(e) => update({ lesson_order: Number(e.target.value) || 0 })} />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="estimated-minutes">Estimated time in minutes</Label>
+                  <Label htmlFor="estimated-minutes">Estimated time (minutes)</Label>
                   <Input id="estimated-minutes" type="number" min="1" max="240" value={draft.estimated_minutes} onChange={(e) => update({ estimated_minutes: Math.max(1, Number(e.target.value) || 5) })} />
                 </div>
               </div>

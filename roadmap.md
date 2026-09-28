@@ -17,3 +17,6 @@
 - [x] Roadmap builder: chapters, lesson ordering, move up/down, attach worksheets.
 - [x] Blog manager with drafts, publishing, and public blog pages from the database.
 - [x] Worksheet step indicator and saved confidence checklists in the Student Hub.
+- [x] Unify the admin portal: remove the manual roadmap tab, keep Worksheets and Blog Manager.
+- [x] Student Hub level-first navigation: level tabs, science filter, optional exam board pills.
+- [x] Warm cream chapter cards with lesson rows ordered by lesson number, calm empty state.

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResetButton, WorksheetBlocks } from "@/components/worksheet-blocks";
 import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-progress";
+import { compareLessons } from "@/lib/worksheet-taxonomy";
 import { getPublishedWorksheet, listPublishedWorksheets } from "@/lib/worksheets.functions";
 
 export const Route = createFileRoute("/worksheets/$id")({
@@ -60,7 +61,7 @@ function WorksheetPage() {
       const itemSubjects = item.subjects.length ? item.subjects : [item.subject];
       return sameChapter && itemSubjects.some((subject) => worksheetSubjects.includes(subject));
     })
-    .sort((a, b) => a.lesson_order - b.lesson_order || a.title.localeCompare(b.title)), [worksheet, worksheets]);
+    .sort(compareLessons), [worksheet, worksheets]);
   const currentIndex = sequence.findIndex((item) => item.id === worksheet.id);
   const previous = currentIndex > 0 ? sequence[currentIndex - 1] : undefined;
   const next = currentIndex >= 0 && currentIndex < sequence.length - 1 ? sequence[currentIndex + 1] : undefined;
