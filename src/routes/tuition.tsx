@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/tuition")({
   head: () => ({ meta: [
     { title: "Online Science Tuition & Pricing | Clumber Academy" },
-    { name: "description", content: "KS3 and GCSE Science tuition, A-Level Biology tuition, and supportive study skills sessions with Nadia." },
+    { name: "description", content: "KS3 and GCSE Science tuition, and A-Level Biology tuition with Nadia, tailored for neurodivergent and home-educated learners." },
     { property: "og:title", content: "Tuition & Pricing | Clumber Academy" },
-    { property: "og:description", content: "Personalised online science tuition from £30 per hour." },
+    { property: "og:description", content: "Personalised online science tuition from £40 per hour." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: "/tuition" }] }),
   component: TuitionPage,
