@@ -78,13 +78,11 @@ function Index() {
               <figcaption className="mt-3 text-sm leading-relaxed text-primary-foreground/80">Nadia May (MRes)<span className="mt-1 block">Online Science &amp; Biology Specialist | Enhanced DBS Checked</span></figcaption>
             </figure>
 
-             <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-primary-foreground/80"><p>{"\n"}</p><p>Science belongs to everyone. It shouldn't be gatekept behind confusing language, crowded classrooms, or high-pressure environments. I provide calm, supportive online tutoring built on the belief that every learner deserves access to science in a way that genuinely works for their brain. My tutoring is designed to help learners rediscover their confidence and learn at their own pace. 
-
-
-I have a Master's degree (MRes) in Cancer Biology and have been tutoring online since 2021. Additional to one-to-one tutoring, I have worked across both mainstream secondary schools and alternative provisions. That experience showed me how easily bright learners, especially those with additional needs such as ADHD, autism, dyslexia, or school anxiety get shut out by traditional teaching settings. 
-
-
-My sessions break down KS3 and GCSE Science, along with A-Level Biology into clear, visual, bite-sized steps. Sessions are low simulation with no pressure and no shame in getting things wrong or not knowing. Just a patient and encouraging space where learners can actually enjoy learning and feel ready for their exams. </p><p>{"\n"}</p></div>
+            <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-primary-foreground/80">
+              <p>Science belongs to everyone. It shouldn't be gatekept behind confusing language, crowded classrooms, or high-pressure environments. I provide calm, supportive online tutoring built on the belief that every learner deserves access to science in a way that genuinely works for their brain. My tutoring is designed to help learners rediscover their confidence and learn at their own pace.</p>
+              <p>I have a Master's degree (MRes) in Cancer Biology and have been tutoring online since 2021. Additional to one-to-one tutoring, I have worked across both mainstream secondary schools and alternative provisions. That experience showed me how easily bright learners, especially those with additional needs such as ADHD, autism, dyslexia, or school anxiety get shut out by traditional teaching settings.</p>
+              <p>My sessions break down KS3 and GCSE Science, along with A-Level Biology into clear, visual, bite-sized steps. Sessions are low simulation with no pressure and no shame in getting things wrong or not knowing. Just a patient and encouraging space where learners can actually enjoy learning and feel ready for their exams.</p>
+            </div>
           </div>
         </div>
       </section>
