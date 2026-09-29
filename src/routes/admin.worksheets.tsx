@@ -10,7 +10,7 @@ import { WorksheetBlocks } from "@/components/worksheet-blocks";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { BlockDrawer, BlockEditor } from "@/components/admin-block-editors";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
-import { compareLessons, EXAM_BOARDS, isKs3Subject, KS3_YEARS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
+import { compareLessons, EXAM_BOARDS, GENERAL_TOPIC_BOARD, isKs3Subject, KS3_YEARS, SCIENCE_TYPES, SUBJECTS, TIERS, TOPIC_BOARDS } from "@/lib/worksheet-taxonomy";
 import {
   blockLabels,
   cloneBlock,
@@ -111,6 +111,7 @@ function AdminWorksheets() {
   const [filterBoard, setFilterBoard] = useState("All");
   const [managingTopics, setManagingTopics] = useState(false);
   const [topicSubject, setTopicSubject] = useState<string>(SUBJECTS[0]);
+  const [topicBoard, setTopicBoard] = useState<string>("Edexcel");
   const [topicYear, setTopicYear] = useState<string>(KS3_YEARS[0]);
   const [newTopicTitle, setNewTopicTitle] = useState("");
   const [editingTopicId, setEditingTopicId] = useState<string | null>(null);
@@ -146,21 +147,26 @@ function AdminWorksheets() {
   const subjectTopics = useMemo(
     () =>
       topics
-        .filter((topic) => topic.subject === topicSubject && (!isKs3Subject(topicSubject) || topic.year_group === topicYear))
+        .filter(
+          (topic) =>
+            topic.subject === topicSubject &&
+            topic.exam_board === topicBoard &&
+            (!isKs3Subject(topicSubject) || topic.year_group === topicYear),
+        )
         .sort((a, b) => a.topic_order - b.topic_order),
-    [topics, topicSubject, topicYear],
+    [topics, topicSubject, topicBoard, topicYear],
   );
 
-  const addTopic = async (subject: string, title: string, yearGroup = "") => {
+  const addTopic = async (subject: string, title: string, yearGroup = "", board = GENERAL_TOPIC_BOARD) => {
     const trimmed = title.trim();
     if (!trimmed) return;
     setBusy(true);
     try {
-      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title: trimmed, year_group: yearGroup } });
+      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title: trimmed, year_group: yearGroup, exam_board: board } });
       setNewTopicTitle("");
       const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
       setTopics(topicRows);
-      setStatus(`Topic "${trimmed}" added to ${yearGroup ? `${yearGroup} ` : ""}${subject}.`);
+      setStatus(`Topic "${trimmed}" added to ${yearGroup ? `${yearGroup} ` : ""}${subject} (${board}).`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not add that topic.");
     } finally {
@@ -193,12 +199,20 @@ function AdminWorksheets() {
     next[target] = a;
     setTopics((current) => {
       const others = current.filter(
-        (topic) => !(topic.subject === topicSubject && (!isKs3Subject(topicSubject) || topic.year_group === topicYear)),
+        (topic) =>
+          !(
+            topic.subject === topicSubject &&
+            topic.exam_board === topicBoard &&
+            (!isKs3Subject(topicSubject) || topic.year_group === topicYear)
+          ),
       );
       return [...others, ...next.map((topic, i) => ({ ...topic, topic_order: i }))];
     });
     await reorderTopics({ data: { passcode: getStoredAdminPasscode(), orderedIds: next.map((topic) => topic.id) } });
   };
+
+  const draftTopicBoard = (sheet: Draft) =>
+    sheet.exam_boards.find((board) => board !== "All Boards") ?? GENERAL_TOPIC_BOARD;
 
   const addTopicFromDraft = async () => {
     if (!draft) return;
@@ -208,7 +222,13 @@ function AdminWorksheets() {
     setBusy(true);
     try {
       await createTopic({
-        data: { passcode: getStoredAdminPasscode(), subject, title, year_group: draft.year_group },
+        data: {
+          passcode: getStoredAdminPasscode(),
+          subject,
+          title,
+          year_group: draft.year_group,
+          exam_board: draftTopicBoard(draft),
+        },
       });
       const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
       setTopics(topicRows);
@@ -371,18 +391,33 @@ function AdminWorksheets() {
               These are the topic lists that appear in the lesson editor dropdown. Add your exam board's topics in your own wording and order, nothing is pre-filled.
             </p>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="topic-subject">Subject</Label>
-            <select
-              id="topic-subject"
-              value={topicSubject}
-              onChange={(e) => { setTopicSubject(e.target.value); setEditingTopicId(null); }}
-              className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3 sm:max-w-sm"
-            >
-              {SUBJECTS.map((subject) => (
-                <option key={subject} value={subject}>{subject}</option>
-              ))}
-            </select>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor="topic-subject">Subject</Label>
+              <select
+                id="topic-subject"
+                value={topicSubject}
+                onChange={(e) => { setTopicSubject(e.target.value); setEditingTopicId(null); }}
+                className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+              >
+                {SUBJECTS.map((subject) => (
+                  <option key={subject} value={subject}>{subject}</option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="topic-board">Exam board</Label>
+              <select
+                id="topic-board"
+                value={topicBoard}
+                onChange={(e) => { setTopicBoard(e.target.value); setEditingTopicId(null); }}
+                className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+              >
+                {TOPIC_BOARDS.map((board) => (
+                  <option key={board} value={board}>{board}</option>
+                ))}
+              </select>
+            </div>
           </div>
           {isKs3Subject(topicSubject) && (
             <div className="grid gap-2">
@@ -409,7 +444,7 @@ function AdminWorksheets() {
           <div className="grid gap-2">
             {subjectTopics.length === 0 && (
               <p className="rounded-lg border border-dashed border-primary/25 p-4 text-sm text-muted-foreground">
-                No topics for {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject} yet. Add your first one below.
+                No topics for {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject} ({topicBoard}) yet. Add your first one below.
               </p>
             )}
             {subjectTopics.map((topic, index) => (
@@ -446,17 +481,17 @@ function AdminWorksheets() {
           <div className="flex flex-wrap items-end gap-3">
             <div className="grid min-w-0 flex-1 gap-2">
               <Label htmlFor="new-topic">
-                Add a topic to {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject}
+                Add a topic to {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject} ({topicBoard})
               </Label>
               <Input
                 id="new-topic"
                 value={newTopicTitle}
                 onChange={(e) => setNewTopicTitle(e.target.value)}
                 placeholder="e.g. B1: Cell structure and transport"
-                onKeyDown={(e) => { if (e.key === "Enter") void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : ""); }}
+                onKeyDown={(e) => { if (e.key === "Enter") void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : "", topicBoard); }}
               />
             </div>
-            <Button variant="brand" disabled={busy || !newTopicTitle.trim()} onClick={() => void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : "")}>
+            <Button variant="brand" disabled={busy || !newTopicTitle.trim()} onClick={() => void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : "", topicBoard)}>
               <Plus /> Add topic
             </Button>
           </div>
@@ -657,10 +692,16 @@ function AdminWorksheets() {
                   <Label htmlFor="chapter-title">Chapter / topic</Label>
                   {(() => {
                     const draftSubject = draft.subjects[0] ?? draft.subject;
+                    const boardOk = (topic: CurriculumTopic) =>
+                      topic.exam_board === GENERAL_TOPIC_BOARD ||
+                      draft.exam_boards.length === 0 ||
+                      draft.exam_boards.includes("All Boards") ||
+                      draft.exam_boards.includes(topic.exam_board);
                     const options = topics
                       .filter(
                         (topic) =>
                           topic.subject === draftSubject &&
+                          boardOk(topic) &&
                           (!isKs3Subject(draftSubject) || topic.year_group === draft.year_group),
                       )
                       .sort((a, b) => a.topic_order - b.topic_order);
@@ -702,7 +743,7 @@ function AdminWorksheets() {
                         {newTopicForDraft && (
                           <div className="flex flex-wrap items-end gap-2">
                             <div className="grid min-w-0 flex-1 gap-2">
-                              <Label htmlFor="draft-new-topic">New topic name for {draftSubject}</Label>
+                              <Label htmlFor="draft-new-topic">New topic name for {draftSubject} ({draftTopicBoard(draft)})</Label>
                               <Input
                                 id="draft-new-topic"
                                 value={draftTopicTitle}
@@ -718,7 +759,7 @@ function AdminWorksheets() {
                           </div>
                         )}
                         <p className="text-sm text-muted-foreground">
-                          Lessons in the same topic are grouped together on the Student Hub roadmap. Manage the list any time with the "Manage topics" button.
+                          Only topics for this lesson's exam board (plus General / All Boards) are listed. Lessons in the same topic are grouped together on the Student Hub roadmap. Manage the list any time with the "Manage topics" button.
                         </p>
                       </>
                     );

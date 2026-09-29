@@ -8,6 +8,10 @@ export const SUBJECTS = [
 
 export const EXAM_BOARDS = ["All Boards", "AQA Trilogy", "AQA Synergy", "Edexcel", "OCR"] as const;
 
+/** Boards a curriculum topic can belong to. "General / All Boards" topics show for every board. */
+export const TOPIC_BOARDS = ["General / All Boards", "Edexcel", "AQA Trilogy", "AQA Synergy", "OCR"] as const;
+export const GENERAL_TOPIC_BOARD = "General / All Boards";
+
 export const SCIENCE_TYPES = ["Combined science", "Triple science"] as const;
 
 export const TIERS = ["KS3", "GCSE Foundation", "GCSE Higher"] as const;
