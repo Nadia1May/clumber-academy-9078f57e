@@ -112,6 +112,13 @@
   --chart-3: oklch(0.43 0.125 46);
   --chart-4: oklch(0.88 0.06 91);
   --chart-5: oklch(0.78 0.115 65);
+  /* Lesson task bar colour progression, forest green through sage, deep gold,
+     terracotta and bronze. Every step keeps cream text at WCAG AA or better. */
+  --task-1: var(--primary);
+  --task-2: oklch(0.45 0.07 150);
+  --task-3: oklch(0.44 0.11 75);
+  --task-4: var(--secondary);
+  --task-5: oklch(0.33 0.08 70);
   --sidebar: oklch(0.94 0.045 88);
   --sidebar-foreground: oklch(0.29 0.075 152.4);
   --sidebar-primary: oklch(0.29 0.075 152.4);

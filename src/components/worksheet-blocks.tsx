@@ -1,18 +1,61 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Download, Heart, Lightbulb, RefreshCw, Save, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ChevronDown,
+  Download,
+  Heart,
+  Lightbulb,
+  RefreshCw,
+  Save,
+  Search,
+  Sparkles,
+  Wind,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { removeSavedRag, writeSavedRag } from "@/lib/rag-saved";
-import type { WorksheetBlock } from "@/lib/worksheet-types";
+import { blockMinutes, type WorksheetBlock } from "@/lib/worksheet-types";
 
 export type WorksheetRef = { id: string; title: string };
 
-function Shell({ children, dim }: { children: React.ReactNode; dim?: boolean | undefined }) {
+function Shell({
+  children,
+  dim,
+  active,
+  onSelect,
+}: {
+  children: React.ReactNode;
+  dim?: boolean | undefined;
+  active?: boolean | undefined;
+  onSelect?: (() => void) | undefined;
+}) {
   return (
     <section
-      className={`card-surface rounded-lg p-6 transition-opacity sm:p-8 ${dim ? "opacity-25" : "opacity-100"}`}
+      onClick={onSelect}
+      className={`card-surface rounded-lg p-6 transition-opacity sm:p-8 ${
+        dim ? "opacity-25" : "opacity-100"
+      } ${active ? "ring-2 ring-primary/50" : ""} ${onSelect ? "cursor-pointer" : ""}`}
     >
       {children}
     </section>
+  );
+}
+
+function TaskBadge({ number, minutes }: { number: number; minutes: number }) {
+  const label = minutes < 1 ? `${Math.round(minutes * 60)} seconds` : `${minutes} min`;
+  return (
+    <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-secondary/10 px-3 py-1 text-xs font-semibold text-secondary">
+      Task {number} · {label}
+    </p>
+  );
+}
+
+function BlockImage({ src, alt, className }: { src: string; alt?: string; className?: string }) {
+  if (!src) return null;
+  return (
+    <img
+      src={src}
+      alt={alt ?? ""}
+      className={`max-h-48 w-auto rounded-lg border border-primary/10 object-contain ${className ?? ""}`}
+    />
   );
 }
 
@@ -118,8 +161,389 @@ function FlashcardBlock({ block }: { block: Extract<WorksheetBlock, { kind: "fla
             }`}
           >
             <span className="block text-xs opacity-70">{flipped.includes(index) ? "Meaning" : "Key term"}</span>
-            <span className="mt-2 block font-semibold">{flipped.includes(index) ? card.definition : card.term}</span>
+            {flipped.includes(index) ? (
+              <span className="mt-2 block font-semibold">{card.definition}</span>
+            ) : card.image ? (
+              <BlockImage src={card.image} alt={card.term || "Card image"} className="mt-2" />
+            ) : (
+              <span className="mt-2 block font-semibold">{card.term}</span>
+            )}
           </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function ScavengerBlock({ block }: { block: Extract<WorksheetBlock, { kind: "scavenger" }> }) {
+  const [found, setFound] = useState<number[]>([]);
+  const [hints, setHints] = useState<number[]>([]);
+  const toggleFound = (index: number) =>
+    setFound((current) => (current.includes(index) ? current.filter((i) => i !== index) : [...current, index]));
+  const toggleHint = (index: number) =>
+    setHints((current) => (current.includes(index) ? current.filter((i) => i !== index) : [...current, index]));
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      {block.intro && <p className="mt-3 max-w-2xl whitespace-pre-line leading-relaxed text-foreground/85">{block.intro}</p>}
+      {block.sources.length > 0 && (
+        <div className="mt-5 rounded-lg border border-primary/10 bg-background p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <Search className="size-4 text-secondary" /> Where to look
+          </p>
+          <ul className="mt-2 grid gap-1 text-sm text-foreground/85">
+            {block.sources.map((source, index) => (
+              <li key={index}>
+                {source.label}
+                {source.detail ? `, ${source.detail}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="mt-5 grid gap-3">
+        {block.items.map((item, index) => {
+          const isFound = found.includes(index);
+          return (
+            <div
+              key={index}
+              className={`rounded-lg border p-4 transition-colors ${
+                isFound ? "border-primary/40 bg-primary/10" : "border-primary/10 bg-background"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className={isFound ? "font-medium" : ""}>{item.text}</p>
+                <div className="flex gap-2">
+                  {item.hint && (
+                    <Button variant="ghost" size="sm" onClick={() => toggleHint(index)}>
+                      <Lightbulb /> {hints.includes(index) ? "Hide hint" : "Hint"}
+                    </Button>
+                  )}
+                  <Button variant={isFound ? "brand" : "ghost"} size="sm" aria-pressed={isFound} onClick={() => toggleFound(index)}>
+                    {isFound ? "Found it" : "Mark as found"}
+                  </Button>
+                </div>
+              </div>
+              {item.hint && hints.includes(index) && (
+                <p className="mt-2 border-t border-primary/10 pt-2 text-sm text-muted-foreground">{item.hint}</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {found.length === block.items.length && block.items.length > 0 && (
+        <p aria-live="polite" className="mt-4 rounded-lg border border-primary/20 bg-primary/10 p-4 font-medium">
+          Everything found, brilliant hunting. Take a breath before the next task.
+        </p>
+      )}
+    </>
+  );
+}
+
+function BreatherBlock({ block }: { block: Extract<WorksheetBlock, { kind: "breather" }> }) {
+  return (
+    <div className="py-4 text-center">
+      <span className="mx-auto flex size-14 items-center justify-center rounded-full border border-primary/20 bg-primary/10">
+        <Wind className="size-6 text-primary motion-safe:animate-pulse" />
+      </span>
+      <h2 className="mt-4 font-display font-bold">{block.title || "A short breather"}</h2>
+      {block.text && <p className="mx-auto mt-3 max-w-md whitespace-pre-line leading-relaxed text-foreground/85">{block.text}</p>}
+    </div>
+  );
+}
+
+function OddOneOutBlock({ block }: { block: Extract<WorksheetBlock, { kind: "oddoneout" }> }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const chosen = picked === null ? null : block.items[picked];
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      {block.question && <p className="mt-3 max-w-2xl leading-relaxed text-foreground/85">{block.question}</p>}
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {block.items.map((item, index) => (
+          <button
+            key={index}
+            type="button"
+            onClick={() => setPicked(index)}
+            className={`flex min-h-14 items-center justify-center rounded-lg border px-4 py-3 text-center font-semibold transition-colors ${
+              picked === index
+                ? item.odd
+                  ? "border-primary bg-primary/10"
+                  : "border-secondary bg-secondary/10"
+                : "border-primary/15 bg-background hover:border-primary/40"
+            }`}
+          >
+            {item.image ? <BlockImage src={item.image} alt={item.text || "Option image"} /> : item.text}
+          </button>
+        ))}
+      </div>
+      {chosen && (
+        <div aria-live="polite" className="mt-5 flex gap-3 rounded-lg border border-primary/15 bg-background p-4">
+          {chosen.odd ? <Heart className="mt-0.5 size-5 shrink-0 text-primary" /> : <Lightbulb className="mt-0.5 size-5 shrink-0 text-secondary" />}
+          <p className="whitespace-pre-line text-foreground/85">
+            {chosen.odd
+              ? block.note || "Yes, that is the odd one out."
+              : "Not quite, that one belongs with the group. Try another whenever you are ready."}
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function TrueFalseBlock({ block }: { block: Extract<WorksheetBlock, { kind: "truefalse" }> }) {
+  const [answers, setAnswers] = useState<Record<number, boolean>>({});
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      <p className="mt-2 text-sm text-muted-foreground">Answer each one, there is no score and nothing is timed by anyone but you.</p>
+      <div className="mt-5 grid gap-3">
+        {block.statements.map((statement, index) => {
+          const answered = index in answers;
+          const correct = answered && answers[index] === statement.answer;
+          return (
+            <div
+              key={index}
+              className={`rounded-lg border p-4 transition-colors ${
+                answered ? (correct ? "border-primary/40 bg-primary/10" : "border-secondary/40 bg-secondary/10") : "border-primary/10 bg-background"
+              }`}
+            >
+              <p className="font-medium">{statement.text}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {([true, false] as const).map((value) => (
+                  <button
+                    key={String(value)}
+                    type="button"
+                    onClick={() => setAnswers((current) => ({ ...current, [index]: value }))}
+                    className={`min-h-11 rounded-lg border px-5 py-2 text-sm font-semibold transition-colors ${
+                      answered && answers[index] === value
+                        ? correct
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-secondary bg-secondary text-secondary-foreground"
+                        : "border-primary/15 bg-card hover:border-primary/40"
+                    }`}
+                  >
+                    {value ? "True" : "False"}
+                  </button>
+                ))}
+                {answered && (
+                  <span aria-live="polite" className="text-sm text-foreground/85">
+                    {correct ? "Yes, exactly." : "Actually, it is the other way."} {statement.note}
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function McqBlock({ block }: { block: Extract<WorksheetBlock, { kind: "mcq" }> }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const chosen = picked === null ? null : block.options[picked];
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      {block.question && <p className="mt-3 max-w-2xl leading-relaxed">{block.question}</p>}
+      {block.image && <BlockImage src={block.image} alt="Question diagram" className="mt-4" />}
+      <div className="mt-5 grid gap-3">
+        {block.options.map((option, index) => (
+          <button
+            key={index}
+            type="button"
+            onClick={() => setPicked(index)}
+            className={`min-h-14 rounded-lg border px-4 py-3 text-left transition-colors ${
+              picked === index
+                ? option.correct
+                  ? "border-primary bg-primary/10"
+                  : "border-secondary bg-secondary/10"
+                : "border-primary/15 bg-background hover:border-primary/40"
+            }`}
+          >
+            {option.text}
+          </button>
+        ))}
+      </div>
+      {chosen && (
+        <div aria-live="polite" className="mt-5 flex gap-3 rounded-lg border border-primary/15 bg-background p-4">
+          {chosen.correct ? <Heart className="mt-0.5 size-5 shrink-0 text-primary" /> : <Lightbulb className="mt-0.5 size-5 shrink-0 text-secondary" />}
+          <div>
+            <p className="font-semibold">{chosen.correct ? "Yes, that is the idea." : "Good thinking, let us look again."}</p>
+            <p className="mt-1 text-foreground/85">{chosen.feedback || block.support || "There is no penalty here, try another option whenever you are ready."}</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Deterministic shuffle so server and client render the same order. */
+const seededOrder = (seed: string, length: number) => {
+  let h = 2166136261;
+  for (const char of seed) h = (h ^ char.charCodeAt(0)) * 16777619;
+  const order = Array.from({ length }, (_, i) => i);
+  for (let i = order.length - 1; i > 0; i -= 1) {
+    h = (h * 1103515245 + 12345) % 2147483648;
+    const j = h % (i + 1);
+    [order[i], order[j]] = [order[j]!, order[i]!];
+  }
+  return order;
+};
+
+function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matching" }> }) {
+  const [selectedLeft, setSelectedLeft] = useState<number | null>(null);
+  const [matched, setMatched] = useState<Record<number, number>>({});
+  const [missed, setMissed] = useState(false);
+  const rightOrder = useMemo(() => seededOrder(block.id, block.pairs.length), [block.id, block.pairs.length]);
+  const allDone = block.pairs.length > 0 && Object.keys(matched).length === block.pairs.length;
+
+  const pickRight = (rightIndex: number) => {
+    if (selectedLeft === null) return;
+    if (rightIndex === selectedLeft) {
+      setMatched((current) => ({ ...current, [selectedLeft]: rightIndex }));
+      setMissed(false);
+    } else {
+      setMissed(true);
+    }
+    setSelectedLeft(null);
+  };
+
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      <p className="mt-2 text-sm text-muted-foreground">
+        {block.intro || "Tap an item on the left, then tap its partner on the right. Correct pairs lock in gently."}
+      </p>
+      <div className="mt-5 grid gap-6 sm:grid-cols-2">
+        <div className="grid content-start gap-3">
+          {block.pairs.map((pair, index) => {
+            const isMatched = index in matched;
+            return (
+              <button
+                key={index}
+                type="button"
+                disabled={isMatched}
+                onClick={() => setSelectedLeft(index)}
+                className={`flex min-h-14 items-center justify-center rounded-lg border px-4 py-3 text-center font-semibold transition-colors ${
+                  isMatched
+                    ? "border-primary/40 bg-primary/10 opacity-60"
+                    : selectedLeft === index
+                      ? "border-secondary bg-secondary/15"
+                      : "border-primary/15 bg-background hover:border-primary/40"
+                }`}
+              >
+                {pair.leftImage ? <BlockImage src={pair.leftImage} alt={pair.left || "Match item"} /> : pair.left}
+              </button>
+            );
+          })}
+        </div>
+        <div className="grid content-start gap-3">
+          {rightOrder.map((pairIndex) => {
+            const pair = block.pairs[pairIndex]!;
+            const isMatched = Object.values(matched).includes(pairIndex);
+            return (
+              <button
+                key={pairIndex}
+                type="button"
+                disabled={isMatched}
+                onClick={() => pickRight(pairIndex)}
+                className={`min-h-14 rounded-lg border px-4 py-3 text-center transition-colors ${
+                  isMatched
+                    ? "border-primary/40 bg-primary/10 opacity-60"
+                    : "border-primary/15 bg-background hover:border-primary/40"
+                }`}
+              >
+                {pair.right}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {missed && (
+        <p aria-live="polite" className="mt-4 rounded-lg border border-secondary/30 bg-secondary/10 p-3 text-sm">
+          Not a pair, no penalty. Try another combination.
+        </p>
+      )}
+      {allDone && (
+        <p aria-live="polite" className="mt-4 rounded-lg border border-primary/20 bg-primary/10 p-4 font-medium">
+          Every pair matched, lovely work.
+        </p>
+      )}
+    </>
+  );
+}
+
+function ErrorReasoningBlock({ block }: { block: Extract<WorksheetBlock, { kind: "errormath" }> }) {
+  const [hints, setHints] = useState<number[]>([]);
+  const [answers, setAnswers] = useState<number[]>([]);
+  const toggle = (list: number[], setter: (next: number[]) => void, index: number) =>
+    setter(list.includes(index) ? list.filter((i) => i !== index) : [...list, index]);
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      {block.scenario && (
+        <div className="mt-5 rounded-lg border border-dashed border-secondary/50 bg-secondary/5 p-5">
+          <p className="text-xs font-semibold text-secondary">A student's working</p>
+          <p className="mt-2 whitespace-pre-line leading-relaxed">{block.scenario}</p>
+        </div>
+      )}
+      <div className="mt-5 grid gap-3">
+        {block.questions.map((question, index) => (
+          <div key={index} className="rounded-lg border border-primary/10 bg-background p-4">
+            <p className="font-medium">{question.text}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {question.hint && (
+                <Button variant="ghost" size="sm" onClick={() => toggle(hints, setHints, index)}>
+                  <Lightbulb /> {hints.includes(index) ? "Hide hint" : "Need a hint?"}
+                </Button>
+              )}
+              {question.answer && (
+                <Button variant="ghost" size="sm" onClick={() => toggle(answers, setAnswers, index)}>
+                  <ChevronDown /> {answers.includes(index) ? "Hide the answer" : "Reveal the answer"}
+                </Button>
+              )}
+            </div>
+            {question.hint && hints.includes(index) && (
+              <p className="mt-3 border-t border-primary/10 pt-3 text-sm text-muted-foreground">{question.hint}</p>
+            )}
+            {question.answer && answers.includes(index) && (
+              <p className="mt-3 whitespace-pre-line border-t border-primary/10 pt-3 text-sm leading-relaxed">{question.answer}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function SolutionsBlock({ block }: { block: Extract<WorksheetBlock, { kind: "solutions" }> }) {
+  const [open, setOpen] = useState<number[]>([]);
+  const toggle = (index: number) =>
+    setOpen((current) => (current.includes(index) ? current.filter((i) => i !== index) : [...current, index]));
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      <p className="mt-2 text-sm text-muted-foreground">
+        {block.intro || "Only open these after you have tried each task yourself, checking early robs your brain of the practice."}
+      </p>
+      <div className="mt-5 grid gap-3">
+        {block.items.map((item, index) => (
+          <div key={index} className="rounded-lg border border-primary/10 bg-background">
+            <button
+              type="button"
+              onClick={() => toggle(index)}
+              aria-expanded={open.includes(index)}
+              className="flex min-h-14 w-full items-center justify-between gap-4 px-4 py-3 text-left font-semibold"
+            >
+              <span>{item.label || `Answer ${index + 1}`}</span>
+              <ChevronDown className={`size-5 shrink-0 transition-transform ${open.includes(index) ? "rotate-180" : ""}`} />
+            </button>
+            {open.includes(index) && (
+              <p className="whitespace-pre-line border-t border-primary/10 px-4 py-4 leading-relaxed">{item.text}</p>
+            )}
+          </div>
         ))}
       </div>
     </>
@@ -303,9 +727,25 @@ function RagBlock({ block, worksheet }: { block: Extract<WorksheetBlock, { kind:
   );
 }
 
-export function BlockRenderer({ block, dim, worksheet }: { block: WorksheetBlock; dim?: boolean | undefined; worksheet?: WorksheetRef | undefined }) {
+export function BlockRenderer({
+  block,
+  dim,
+  active,
+  taskNumber,
+  onSelect,
+  worksheet,
+}: {
+  block: WorksheetBlock;
+  dim?: boolean | undefined;
+  active?: boolean | undefined;
+  taskNumber?: number | undefined;
+  onSelect?: (() => void) | undefined;
+  worksheet?: WorksheetRef | undefined;
+}) {
+  const minutes = blockMinutes(block);
   return (
-    <Shell dim={dim}>
+    <Shell dim={dim} active={active} onSelect={onSelect}>
+      {taskNumber !== undefined && minutes > 0 && <TaskBadge number={taskNumber} minutes={minutes} />}
       {block.kind === "concept" && <ConceptBlock block={block} />}
       {block.kind === "reveal" && <RevealBlock block={block} />}
       {block.kind === "selfcheck" && <SelfCheckBlock block={block} />}
@@ -313,19 +753,64 @@ export function BlockRenderer({ block, dim, worksheet }: { block: WorksheetBlock
       {block.kind === "download" && <DownloadBlock block={block} />}
       {block.kind === "embed" && <EmbedBlock block={block} />}
       {block.kind === "rag" && <RagBlock block={block} worksheet={worksheet} />}
+      {block.kind === "scavenger" && <ScavengerBlock block={block} />}
+      {block.kind === "breather" && <BreatherBlock block={block} />}
+      {block.kind === "oddoneout" && <OddOneOutBlock block={block} />}
+      {block.kind === "truefalse" && <TrueFalseBlock block={block} />}
+      {block.kind === "mcq" && <McqBlock block={block} />}
+      {block.kind === "matching" && <MatchingBlock block={block} />}
+      {block.kind === "errormath" && <ErrorReasoningBlock block={block} />}
+      {block.kind === "solutions" && <SolutionsBlock block={block} />}
     </Shell>
   );
 }
 
-export function WorksheetBlocks({ blocks, focusMode, worksheet }: { blocks: WorksheetBlock[]; focusMode: boolean; worksheet?: WorksheetRef | undefined }) {
+export function WorksheetBlocks({
+  blocks,
+  focusMode,
+  worksheet,
+  activeTaskId,
+  onTaskClick,
+}: {
+  blocks: WorksheetBlock[];
+  focusMode: boolean;
+  worksheet?: WorksheetRef | undefined;
+  activeTaskId?: string | null | undefined;
+  onTaskClick?: ((id: string) => void) | undefined;
+}) {
   const [active, setActive] = useState(0);
+  const taskNumbers = useMemo(() => {
+    const map = new Map<string, number>();
+    let next = 1;
+    blocks.forEach((block) => {
+      if (blockMinutes(block) > 0) {
+        map.set(block.id, next);
+        next += 1;
+      }
+    });
+    return map;
+  }, [blocks]);
+
   return (
     <div className="grid gap-5">
-      {blocks.map((block, index) => (
-        <div key={block.id} onMouseEnter={() => focusMode && setActive(index)} onFocusCapture={() => focusMode && setActive(index)}>
-          <BlockRenderer block={block} dim={focusMode && index !== active} worksheet={worksheet} />
-        </div>
-      ))}
+      {blocks.map((block, index) => {
+        const taskNumber = taskNumbers.get(block.id);
+        const isTask = taskNumber !== undefined;
+        const taskActive = activeTaskId !== null && activeTaskId !== undefined && block.id === activeTaskId;
+        const taskDimmed = activeTaskId != null && isTask && !taskActive;
+        return (
+          <div key={block.id} onMouseEnter={() => focusMode && setActive(index)} onFocusCapture={() => focusMode && setActive(index)}>
+            <BlockRenderer
+              block={block}
+              dim={(focusMode && index !== active) || taskDimmed}
+              active={taskActive}
+              taskNumber={taskNumber}
+              onSelect={isTask && onTaskClick ? () => onTaskClick(block.id) : undefined}
+              worksheet={worksheet}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }

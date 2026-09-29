@@ -1,19 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp, Check, Copy, Eye, FolderCog, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Copy, FolderCog, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { BlockRenderer } from "@/components/worksheet-blocks";
+import { WorksheetBlocks } from "@/components/worksheet-blocks";
+import { TaskTimerBar } from "@/components/task-timer-bar";
+import { BlockDrawer, BlockEditor } from "@/components/admin-block-editors";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
 import { compareLessons, EXAM_BOARDS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
 import {
   blockLabels,
   cloneBlock,
   newBlock,
-  type BlockKind,
+  timedTasks,
   type Worksheet,
   type WorksheetBlock,
 } from "@/lib/worksheet-types";
@@ -113,6 +115,7 @@ function AdminWorksheets() {
   const [editingTopicTitle, setEditingTopicTitle] = useState("");
   const [newTopicForDraft, setNewTopicForDraft] = useState(false);
   const [draftTopicTitle, setDraftTopicTitle] = useState("");
+  const [editorTab, setEditorTab] = useState<"edit" | "preview">("edit");
 
   const list = useServerFn(adminListWorksheets);
   const save = useServerFn(saveWorksheet);
@@ -266,8 +269,14 @@ function AdminWorksheets() {
     return parts.join(".");
   };
 
+  const openDraft = (next: Draft) => {
+    setDraft(next);
+    setEditorTab("edit");
+    setStatus("");
+  };
+
   const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[]) => {
-    setDraft({
+    openDraft({
       ...emptyDraft(),
       subject,
       subjects: [subject],
@@ -275,7 +284,6 @@ function AdminWorksheets() {
       lesson_number: suggestLessonNumber(lessons),
       lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
     });
-    setStatus("");
   };
 
   const update = (patch: Partial<Draft>) => setDraft((current) => (current ? { ...current, ...patch } : current));
@@ -332,7 +340,7 @@ function AdminWorksheets() {
             >
               <FolderCog /> Manage topics
             </Button>
-            <Button size="lg" onClick={() => { setDraft(emptyDraft()); setManagingTopics(false); setStatus(""); }}>
+            <Button size="lg" onClick={() => { openDraft(emptyDraft()); setManagingTopics(false); }}>
               <Plus /> Add new worksheet
             </Button>
           </div>
@@ -487,12 +495,12 @@ function AdminWorksheets() {
                               </div>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                              <Button variant="ghost" onClick={() => { setDraft({ ...item }); setStatus(""); }}>Edit</Button>
+                              <Button variant="ghost" onClick={() => openDraft({ ...item })}>Edit</Button>
                               <Button
                                 variant="ghost"
                                 onClick={() => {
                                   const { id: _id, updated_at: _updated, ...rest } = item;
-                                  setDraft({
+                                  openDraft({
                                     ...rest,
                                     title: `${item.title} (copy)`,
                                     slug: "",
@@ -536,8 +544,33 @@ function AdminWorksheets() {
       )}
 
       {draft && (
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="grid gap-5">
+        <div className="mt-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex rounded-lg border border-primary/15 bg-card p-1" role="tablist" aria-label="Editor view">
+              {(["edit", "preview"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={editorTab === tab}
+                  onClick={() => setEditorTab(tab)}
+                  className={`min-h-11 rounded-md px-5 text-sm font-semibold transition-colors ${
+                    editorTab === tab ? "bg-primary text-primary-foreground" : "hover:bg-primary/5"
+                  }`}
+                >
+                  {tab === "edit" ? "Edit mode" : "Preview as student"}
+                </button>
+              ))}
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Task time total: {timedTasks(draft.blocks).reduce((sum, task) => sum + task.minutes, 0)} minutes
+            </p>
+          </div>
+
+          {editorTab === "preview" ? (
+            <DraftPreview draft={draft} />
+          ) : (
+          <div className="mt-6 grid max-w-3xl gap-5">
             <div className="grid gap-4 rounded-lg border border-primary/10 bg-card p-6">
               <div className="grid gap-2">
                 <Label htmlFor="title">Title</Label>
@@ -659,25 +692,7 @@ function AdminWorksheets() {
               </div>
             ))}
 
-            <div className="rounded-lg border border-dashed border-primary/25 p-5">
-              <Label htmlFor="add-block">Add block</Label>
-              <select
-                id="add-block"
-                value=""
-                className="mt-2 h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
-                onChange={(event) => {
-                  const kind = event.target.value as BlockKind;
-                  if (!kind) return;
-                  update({ blocks: [...draft.blocks, newBlock(kind)] });
-                  event.target.value = "";
-                }}
-              >
-                <option value="">Choose a block type…</option>
-                {Object.entries(blockLabels).map(([kind, label]) => (
-                  <option key={kind} value={kind}>{label}</option>
-                ))}
-              </select>
-            </div>
+            <BlockDrawer onAdd={(kind) => update({ blocks: [...draft.blocks, newBlock(kind)] })} />
 
             <div className="flex flex-wrap gap-3">
               <Button size="lg" disabled={busy} onClick={() => void publish(true)}>
@@ -687,166 +702,39 @@ function AdminWorksheets() {
               <Button variant="ghost" size="lg" onClick={() => setDraft(null)}>Cancel</Button>
             </div>
           </div>
-
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <p className="flex items-center gap-2 text-sm text-muted-foreground"><Eye className="size-4" /> Live preview</p>
-            <div className="mt-3 grid gap-4">
-              <div className="rounded-lg bg-secondary p-6 text-secondary-foreground">
-                <p className="text-xs">{draft.subjects.join(", ") || draft.subject}</p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold">{draft.title || "Untitled worksheet"}</h2>
-                {draft.description && <p className="mt-2 text-secondary-foreground/85">{draft.description}</p>}
-              </div>
-              {draft.blocks.map((block) => <BlockRenderer key={block.id} block={block} />)}
-            </div>
-          </div>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function Field({ label, value, onChange, area, mono, rows }: { label: string; value: string; onChange: (value: string) => void; area?: boolean; mono?: boolean; rows?: number }) {
+function DraftPreview({ draft }: { draft: Draft }) {
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const tasks = timedTasks(draft.blocks);
   return (
-    <div className="grid gap-2">
-      <Label>{label}</Label>
-      {area ? (
-        <Textarea
-          value={value}
-          rows={rows ?? 4}
-          spellCheck={mono ? false : undefined}
-          className={mono ? "font-mono text-sm" : undefined}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      ) : (
-        <Input value={value} onChange={(e) => onChange(e.target.value)} />
-      )}
-    </div>
-  );
-}
-
-function BlockEditor({ block, onChange }: { block: WorksheetBlock; onChange: (block: WorksheetBlock) => void }) {
-  if (block.kind === "concept") {
-    return (
-      <>
-        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
-        <Field label="Explanation" area value={block.text} onChange={(text) => onChange({ ...block, text })} />
-        <Field label="Callout (optional)" area value={block.callout} onChange={(callout) => onChange({ ...block, callout })} />
-      </>
-    );
-  }
-  if (block.kind === "reveal") {
-    return (
-      <>
-        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
-        {block.steps.map((step, index) => (
-          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
-            <Field label={`Step ${index + 1} label`} value={step.label} onChange={(label) => onChange({ ...block, steps: block.steps.map((s, i) => (i === index ? { ...s, label } : s)) })} />
-            <Field label="Step text" area value={step.text} onChange={(text) => onChange({ ...block, steps: block.steps.map((s, i) => (i === index ? { ...s, text } : s)) })} />
-            <Button variant="ghost" onClick={() => onChange({ ...block, steps: block.steps.filter((_, i) => i !== index) })}>Remove step</Button>
-          </div>
-        ))}
-        <Button variant="ghost" onClick={() => onChange({ ...block, steps: [...block.steps, { label: `Step ${block.steps.length + 1}`, text: "" }] })}><Plus /> Add step</Button>
-      </>
-    );
-  }
-  if (block.kind === "selfcheck") {
-    return (
-      <>
-        <Field label="Question" area value={block.question} onChange={(question) => onChange({ ...block, question })} />
-        {block.options.map((option, index) => (
-          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
-            <Field label={`Option ${index + 1}`} value={option.text} onChange={(text) => onChange({ ...block, options: block.options.map((o, i) => (i === index ? { ...o, text } : o)) })} />
-            <Field label="Supportive feedback" area value={option.feedback} onChange={(feedback) => onChange({ ...block, options: block.options.map((o, i) => (i === index ? { ...o, feedback } : o)) })} />
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={option.correct}
-                onChange={(e) => onChange({ ...block, options: block.options.map((o, i) => (i === index ? { ...o, correct: e.target.checked } : o)) })}
-              />
-              This is the answer we are guiding towards
-            </label>
-            <Button variant="ghost" onClick={() => onChange({ ...block, options: block.options.filter((_, i) => i !== index) })}>Remove option</Button>
-          </div>
-        ))}
-        <Button variant="ghost" onClick={() => onChange({ ...block, options: [...block.options, { text: "", correct: false, feedback: "" }] })}><Plus /> Add option</Button>
-        <Field label="General encouragement (optional)" area value={block.support} onChange={(support) => onChange({ ...block, support })} />
-      </>
-    );
-  }
-  if (block.kind === "flashcards") {
-    return (
-      <>
-        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
-        {block.cards.map((card, index) => (
-          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
-            <Field label="Key term" value={card.term} onChange={(term) => onChange({ ...block, cards: block.cards.map((c, i) => (i === index ? { ...c, term } : c)) })} />
-            <Field label="Definition" area value={card.definition} onChange={(definition) => onChange({ ...block, cards: block.cards.map((c, i) => (i === index ? { ...c, definition } : c)) })} />
-            <Button variant="ghost" onClick={() => onChange({ ...block, cards: block.cards.filter((_, i) => i !== index) })}>Remove card</Button>
-          </div>
-        ))}
-        <Button variant="ghost" onClick={() => onChange({ ...block, cards: [...block.cards, { term: "", definition: "" }] })}><Plus /> Add card</Button>
-      </>
-    );
-  }
-  if (block.kind === "embed") {
-    return (
-      <>
-        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
-        <Field label="Short introduction (optional)" area value={block.description} onChange={(description) => onChange({ ...block, description })} />
-        <Field
-          label="Your code (HTML, CSS, JavaScript or SVG)"
-          area
-          mono
-          rows={12}
-          value={block.code}
-          onChange={(code) => onChange({ ...block, code })}
-        />
-        <p className="text-sm text-muted-foreground">
-          Paste the whole activity here, including any style or script tags. It runs safely on its own, inside the cream page styling.
-        </p>
-        <div className="grid gap-2">
-          <Label>Height</Label>
-          <select
-            value={block.height}
-            onChange={(e) => onChange({ ...block, height: e.target.value as typeof block.height })}
-            className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
-          >
-            <option value="auto">Auto</option>
-            <option value="300">300px</option>
-            <option value="500">500px</option>
-            <option value="700">700px</option>
-          </select>
+    <div className="mx-auto mt-6 max-w-4xl">
+      <div className="rounded-lg bg-secondary p-6 text-secondary-foreground">
+        <p className="text-xs">{draft.subjects.join(", ") || draft.subject}</p>
+        <h2 className="mt-2 font-display text-2xl font-extrabold">{draft.title || "Untitled worksheet"}</h2>
+        {draft.description && <p className="mt-2 text-secondary-foreground/85">{draft.description}</p>}
+      </div>
+      {tasks.length > 0 && (
+        <div className="sticky top-20 z-40 mt-4">
+          <TaskTimerBar tasks={tasks} activeId={activeTaskId} onStartTask={setActiveTaskId} />
         </div>
-      </>
-    );
-  }
-  if (block.kind === "rag") {
-    return (
-      <>
-        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
-        <Field label="Introduction (optional)" area value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
-        {block.statements.map((statement, index) => (
-          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
-            <Field
-              label={`Statement ${index + 1}`}
-              area
-              rows={2}
-              value={statement.text}
-              onChange={(text) => onChange({ ...block, statements: block.statements.map((s, i) => (i === index ? { ...s, text } : s)) })}
-            />
-            <Button variant="ghost" onClick={() => onChange({ ...block, statements: block.statements.filter((_, i) => i !== index) })}>Remove statement</Button>
-          </div>
-        ))}
-        <Button variant="ghost" onClick={() => onChange({ ...block, statements: [...block.statements, { text: "" }] })}><Plus /> Add statement</Button>
-      </>
-    );
-  }
-  return (
-    <>
-      <Field label="Title" value={block.title} onChange={(title) => onChange({ ...block, title })} />
-      <Field label="Description" area value={block.description} onChange={(description) => onChange({ ...block, description })} />
-      <Field label="File link (PDF)" value={block.url} onChange={(url) => onChange({ ...block, url })} />
-      <Field label="Button label" value={block.label} onChange={(label) => onChange({ ...block, label })} />
-    </>
+      )}
+      <div className="mt-6">
+        <WorksheetBlocks
+          blocks={draft.blocks}
+          focusMode={false}
+          activeTaskId={activeTaskId}
+          onTaskClick={setActiveTaskId}
+        />
+      </div>
+      <p className="mt-6 text-sm text-muted-foreground">
+        This is exactly what your students will see, including the task bar, timers, chimes and focus dimming.
+      </p>
+    </div>
   );
 }

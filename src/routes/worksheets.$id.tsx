@@ -1,122 +1,149 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Eye } from "lucide-react";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResetButton, WorksheetBlocks } from "@/components/worksheet-blocks";
+import { TaskTimerBar } from "@/components/task-timer-bar";
+import { getWorksheetBySlug } from "@/lib/worksheets.functions";
 import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-progress";
-import { compareLessons } from "@/lib/worksheet-taxonomy";
-import { getPublishedWorksheet, listPublishedWorksheets } from "@/lib/worksheets.functions";
+import { timedTasks } from "@/lib/worksheet-types";
+
+const worksheetQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["worksheet", id],
+    queryFn: () => getWorksheetBySlug({ data: { slug: id } }),
+  });
 
 export const Route = createFileRoute("/worksheets/$id")({
-  loader: async ({ params }) => {
-    const worksheet = await getPublishedWorksheet({ data: { id: params.id } });
+  loader: async ({ params, context }) => {
+    const worksheet = await context.queryClient.ensureQueryData(worksheetQuery(params.id));
     if (!worksheet) throw notFound();
-    const worksheets = await listPublishedWorksheets();
-    return { worksheet, worksheets };
+    return worksheet;
   },
-  head: ({ loaderData }) => {
-    if (!loaderData) {
-      return { meta: [{ title: "Worksheet unavailable | Clumber Academy" }, { name: "robots", content: "noindex" }] };
-    }
-    const { title, subject, description } = loaderData.worksheet;
-    const full = `${title} | ${subject} worksheet | Clumber Academy`;
-    const text = description || `A calm, step by step ${subject} worksheet from Clumber Academy.`;
-    return {
-      meta: [
-        { title: full },
-        { name: "description", content: text },
-        { property: "og:title", content: full },
-        { property: "og:description", content: text },
-        { property: "og:type", content: "article" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
-  },
-  notFoundComponent: WorksheetMissing,
-  errorComponent: WorksheetMissing,
+  head: ({ loaderData }) => ({
+    meta: loaderData
+      ? [
+          { title: `${loaderData.title} | Clumber Academy` },
+          { name: "description", content: loaderData.description || `Interactive worksheet: ${loaderData.title}` },
+        ]
+      : [{ title: "Worksheet not found | Clumber Academy" }, { name: "robots", content: "noindex" }],
+  }),
   component: WorksheetPage,
-});
-
-function WorksheetMissing() {
-  return (
-    <section className="mx-auto max-w-3xl px-5 py-24 text-center sm:px-6">
-      <h1 className="font-display font-extrabold">This worksheet is not available</h1>
-      <p className="mt-3 text-muted-foreground">It may have been unpublished. You can browse the others in the Student Hub.</p>
-      <Button asChild variant="default" size="lg" className="mt-8">
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-2xl px-6 py-24 text-center">
+      <h1>Worksheet not found</h1>
+      <p className="mt-3 text-muted-foreground">It may have been unpublished or the link has changed.</p>
+      <Button asChild variant="brand" className="mt-6">
         <Link to="/student-hub">Back to the Student Hub</Link>
       </Button>
-    </section>
-  );
-}
+    </div>
+  ),
+});
 
 function WorksheetPage() {
-  const { worksheet, worksheets } = Route.useLoaderData();
+  const { data: worksheet } = useSuspenseQuery(worksheetQuery(Route.useParams().id));
   const [focusMode, setFocusMode] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [completed, setCompleted] = useState(false);
-  const sequence = useMemo(() => worksheets
-    .filter((item) => {
-      const sameChapter = (item.chapter_title || "General") === (worksheet.chapter_title || "General");
-      const worksheetSubjects = worksheet.subjects.length ? worksheet.subjects : [worksheet.subject];
-      const itemSubjects = item.subjects.length ? item.subjects : [item.subject];
-      return sameChapter && itemSubjects.some((subject) => worksheetSubjects.includes(subject));
-    })
-    .sort(compareLessons), [worksheet, worksheets]);
-  const currentIndex = sequence.findIndex((item) => item.id === worksheet.id);
-  const previous = currentIndex > 0 ? sequence[currentIndex - 1] : undefined;
-  const next = currentIndex >= 0 && currentIndex < sequence.length - 1 ? sequence[currentIndex + 1] : undefined;
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
 
   useEffect(() => {
-    const state = readWorksheetProgress()[worksheet.id];
-    setCompleted(state === "completed");
-    if (!state) writeWorksheetState(worksheet.id, "viewed");
+    if (readWorksheetProgress()[worksheet.id] !== "completed") {
+      writeWorksheetState(worksheet.id, "viewed");
+    }
+    setCompleted(readWorksheetProgress()[worksheet.id] === "completed");
   }, [worksheet.id]);
+
+  const tasks = useMemo(() => timedTasks(worksheet.blocks), [worksheet.blocks]);
+  const sequence = worksheet.sequence ?? [];
+  const index = sequence.findIndex((item) => item.id === worksheet.id);
+  const prev = index > 0 ? sequence[index - 1] : undefined;
+  const next = index >= 0 && index < sequence.length - 1 ? sequence[index + 1] : undefined;
+
+  const markCompleted = (checked: boolean) => {
+    writeWorksheetState(worksheet.id, checked ? "completed" : "viewed");
+    setCompleted(checked);
+  };
+
   return (
-    <div>
-      <section className="bg-secondary py-14 text-secondary-foreground">
-        <div className="mx-auto max-w-4xl px-5 sm:px-6">
-          <Link to="/student-hub" className="inline-flex items-center gap-2 text-sm hover:underline">
-            <ArrowLeft className="size-4" /> Student Hub
+    <div className="pb-20">
+      <section className="bg-primary text-primary-foreground">
+        <div className="mx-auto max-w-4xl px-6 py-12">
+          <Link to="/student-hub" className="inline-flex items-center gap-2 text-sm text-primary-foreground/80 hover:text-primary-foreground">
+            <ArrowLeft className="size-4" /> Back to the Student Hub
           </Link>
-          <p className="mt-6 text-xs">{worksheet.chapter_title || worksheet.subject}{worksheet.lesson_number ? ` · Lesson ${worksheet.lesson_number}` : ""}</p>
-          <h1 className="mt-3 font-display font-extrabold">{worksheet.title}</h1>
-          {worksheet.description && (
-            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-secondary-foreground/85">{worksheet.description}</p>
-          )}
+          <h1 className="mt-4 font-display font-extrabold">{worksheet.title}</h1>
+          {worksheet.description && <p className="mt-3 max-w-2xl text-primary-foreground/85">{worksheet.description}</p>}
+          <p className="mt-4 text-sm text-primary-foreground/75">
+            About {worksheet.estimated_minutes} minutes · take it entirely at your own pace
+          </p>
         </div>
       </section>
-      <section className="mx-auto max-w-4xl px-5 py-12 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/10 bg-card px-4 py-3">
-          <p className="text-sm text-muted-foreground">Work through this at whatever pace suits you today.</p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant={focusMode ? "default" : "ghost"} onClick={() => setFocusMode(!focusMode)}>
-              <Eye /> {focusMode ? "Focus mode on" : "Focus mode"}
-            </Button>
-            <ResetButton onReset={() => { setResetKey((n) => n + 1); setFocusMode(false); }} />
+
+      <div className="mx-auto max-w-4xl px-6">
+        {tasks.length > 0 && (
+          <div className="sticky top-20 z-40 -mx-2 px-2 pt-4">
+            <TaskTimerBar tasks={tasks} activeId={activeTaskId} onStartTask={setActiveTaskId} />
           </div>
-        </div>
-        {focusMode && (
-          <p className="mt-3 text-sm text-muted-foreground">Focus mode softens the other sections, hover or tab to a section to bring it forward.</p>
         )}
-        <div className="mt-6">
-          <WorksheetBlocks key={resetKey} blocks={worksheet.blocks} focusMode={focusMode} worksheet={{ id: worksheet.id, title: worksheet.title }} />
-        </div>
-        <nav aria-label="Lesson navigation" className="mt-8 border-y border-primary/15 py-5">
-          {currentIndex >= 0 && sequence.length > 1 && (
-            <p className="mb-3 text-sm text-muted-foreground">
-              Step {currentIndex + 1} of {sequence.length} in {worksheet.chapter_title || "General"}
-            </p>
-          )}
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg bg-card px-4 py-3 text-sm font-semibold">
-            <input type="checkbox" checked={completed} onChange={(event) => { setCompleted(event.target.checked); writeWorksheetState(worksheet.id, event.target.checked ? "completed" : "viewed"); }} className="size-5 accent-primary" />
-            <CheckCircle2 className="size-5 text-primary" /> Mark as completed
-          </label>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div>{previous && <Button asChild variant="ghost" className="h-auto min-h-12 w-full justify-start whitespace-normal text-left"><Link to="/worksheets/$id" params={{ id: previous.id }}><ArrowLeft /> <span><span className="block text-xs text-muted-foreground">Previous lesson</span>{previous.title}</span></Link></Button>}</div>
-            <div>{next && <Button asChild variant="brand" className="h-auto min-h-12 w-full justify-end whitespace-normal text-right"><Link to="/worksheets/$id" params={{ id: next.id }}><span><span className="block text-xs opacity-80">Next lesson</span>{next.title}</span> <ArrowRight /></Link></Button>}</div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            {sequence.length > 0 && index >= 0
+              ? `Step ${index + 1} of ${sequence.length} in ${worksheet.chapter_title || "this chapter"}`
+              : "A standalone worksheet"}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={() => setFocusMode(!focusMode)}>
+              {focusMode ? <EyeOff /> : <Eye />} {focusMode ? "Show everything" : "Focus mode"}
+            </Button>
+            <ResetButton onReset={() => { setResetKey((k) => k + 1); setActiveTaskId(null); }} />
           </div>
+        </div>
+
+        <div className="mt-6" key={resetKey}>
+          <WorksheetBlocks
+            blocks={worksheet.blocks}
+            focusMode={focusMode}
+            worksheet={{ id: worksheet.id, title: worksheet.title }}
+            activeTaskId={activeTaskId}
+            onTaskClick={setActiveTaskId}
+          />
+        </div>
+
+        <label className="mt-10 flex cursor-pointer items-center gap-3 rounded-lg border border-primary/15 bg-card p-5">
+          <input
+            type="checkbox"
+            checked={completed}
+            onChange={(e) => markCompleted(e.target.checked)}
+            className="size-5 accent-[#123524]"
+          />
+          <span>
+            <span className="font-semibold">Mark as completed</span>
+            <span className="block text-sm text-muted-foreground">Only tick this when it genuinely feels done. It is saved on this device.</span>
+          </span>
+        </label>
+
+        <nav className="mt-8 flex flex-wrap items-center justify-between gap-3" aria-label="Lesson navigation">
+          {prev ? (
+            <Button asChild variant="ghost">
+              <Link to="/worksheets/$id" params={{ id: prev.slug || prev.id }}>
+                <ArrowLeft /> Previous lesson
+              </Link>
+            </Button>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <Button asChild variant="brand">
+              <Link to="/worksheets/$id" params={{ id: next.slug || next.id }}>
+                Next lesson <ArrowRight />
+              </Link>
+            </Button>
+          )}
         </nav>
-      </section>
+      </div>
     </div>
   );
 }
