@@ -13,7 +13,11 @@ import { timedTasks } from "@/lib/worksheet-types";
 const worksheetQuery = (id: string) =>
   queryOptions({
     queryKey: ["worksheet", id],
-    queryFn: () => getPublishedWorksheet({ data: { id } }),
+    queryFn: async () => {
+      const worksheet = await getPublishedWorksheet({ data: { id } });
+      if (!worksheet) throw notFound();
+      return worksheet;
+    },
   });
 
 const publishedQuery = queryOptions({
@@ -24,7 +28,6 @@ const publishedQuery = queryOptions({
 export const Route = createFileRoute("/worksheets/$id")({
   loader: async ({ params, context }) => {
     const worksheet = await context.queryClient.ensureQueryData(worksheetQuery(params.id));
-    if (!worksheet) throw notFound();
     await context.queryClient.ensureQueryData(publishedQuery);
     return worksheet;
   },
