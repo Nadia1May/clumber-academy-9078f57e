@@ -14,8 +14,8 @@ export const Route = createFileRoute("/tuition")({
 });
 
 const services = [
-  { icon: FlaskConical, title: "KS3 and GCSE Tuition", price: "£40/hour", text: "Personalised online Biology tuition tailored to individual learning style, confidence level and goals. Sessions can support school learning, GCSE preparation, home education and students who benefit from a more flexible approach to learning. Full combined science (including Chemistry and Physics) tuition also included." },
-  { icon: BookOpen, title: "A-Level Biology Tuition", price: "£55/hour", text: "Support with challenging Biology topics, exam preparation and developing a deeper understanding of the subject. Sessions are tailored to the individual learner and their academic goals." },
+  { icon: FlaskConical, title: "KS3 and GCSE Science", price: "£40/hour", text: "Specialist 1-on-1 tuition covering Biology, Chemistry, and Physics. Designed for neurodivergent and home-educated learners who thrive with visual explanations, calm pacing, and zero pressure. Includes practical executive function support: revision schedules, note organisation, and gentle study routines tailored to how your brain works." },
+  { icon: BookOpen, title: "A-Level Biology Tuition", price: "£55/hour", text: "Targeted support with complex biochemical pathways, required practicals, and mark-scheme essay technique, led by Nadia May (MRes in Cancer Biology). Includes advanced study mentoring: active recall systems, time management, and anxiety-free exam preparation." },
   { icon: ListChecks, title: "Study Skills & Academic Support", price: "£30/hour", text: "Support with organisation, revision planning, time management, exam preparation and building confidence in learning. Particularly suitable for neurodivergent learners and students who feel overwhelmed by traditional approaches to studying." },
 ];
 

@@ -21,7 +21,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <img src={leafLogo.url} alt="Clumber Academy leaf logo" width={290} height={369} className="h-12 w-auto shrink-0" />
             <span className="min-w-0">
               <span className="block truncate font-display text-xl font-extrabold leading-none">Clumber Academy</span>
-              <span className="mt-1 block text-xs text-muted-foreground">Your Path, Your pace.</span>
+              <span className="mt-1 block text-xs text-muted-foreground">Your Path, Your Pace.</span>
             </span>
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
@@ -42,7 +42,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main>{children}</main>
       <footer className="mt-20 bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-2 md:items-end">
-          <div><p className="font-display text-3xl font-extrabold">Your Path, Your pace.</p><p className="mt-3 max-w-md text-primary-foreground/75">Supportive online science tuition built around the individual learner.</p></div>
+          <div><p className="font-display text-3xl font-extrabold">Your Path, Your Pace.</p><p className="mt-3 max-w-md text-primary-foreground/75">Supportive online science tuition built around the individual learner.</p></div>
           <div className="md:text-right"><p className="text-xs text-primary-foreground/60">Booking & enquiries</p><a className="mt-3 inline-block break-all font-display text-xl font-semibold hover:text-secondary-tint" href="mailto:clumberacademy@gmail.com">clumberacademy@gmail.com</a></div>
         </div>
       </footer>
