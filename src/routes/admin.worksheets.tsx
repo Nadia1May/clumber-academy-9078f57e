@@ -384,10 +384,32 @@ function AdminWorksheets() {
               ))}
             </select>
           </div>
+          {isKs3Subject(topicSubject) && (
+            <div className="grid gap-2">
+              <Label>Year group</Label>
+              <div className="flex flex-wrap gap-2">
+                {KS3_YEARS.map((year) => (
+                  <button
+                    key={year}
+                    type="button"
+                    aria-pressed={topicYear === year}
+                    onClick={() => { setTopicYear(year); setEditingTopicId(null); }}
+                    className={`min-h-11 rounded-lg border px-4 py-2 text-sm transition-colors ${
+                      topicYear === year
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-primary/20 bg-background hover:border-primary/40"
+                    }`}
+                  >
+                    {year}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="grid gap-2">
             {subjectTopics.length === 0 && (
               <p className="rounded-lg border border-dashed border-primary/25 p-4 text-sm text-muted-foreground">
-                No topics for {topicSubject} yet. Add your first one below.
+                No topics for {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject} yet. Add your first one below.
               </p>
             )}
             {subjectTopics.map((topic, index) => (
@@ -423,16 +445,18 @@ function AdminWorksheets() {
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <div className="grid min-w-0 flex-1 gap-2">
-              <Label htmlFor="new-topic">Add a topic to {topicSubject}</Label>
+              <Label htmlFor="new-topic">
+                Add a topic to {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject}
+              </Label>
               <Input
                 id="new-topic"
                 value={newTopicTitle}
                 onChange={(e) => setNewTopicTitle(e.target.value)}
                 placeholder="e.g. B1: Cell structure and transport"
-                onKeyDown={(e) => { if (e.key === "Enter") void addTopic(topicSubject, newTopicTitle); }}
+                onKeyDown={(e) => { if (e.key === "Enter") void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : ""); }}
               />
             </div>
-            <Button variant="brand" disabled={busy || !newTopicTitle.trim()} onClick={() => void addTopic(topicSubject, newTopicTitle)}>
+            <Button variant="brand" disabled={busy || !newTopicTitle.trim()} onClick={() => void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : "")}>
               <Plus /> Add topic
             </Button>
           </div>
@@ -485,9 +509,11 @@ function AdminWorksheets() {
                 <h3 className="font-display text-xl font-extrabold">{group.subject}</h3>
                 <div className="grid gap-4">
                   {group.chapters.map((chapterGroup) => (
-                    <div key={chapterGroup.chapter} className="card-surface p-5">
+                    <div key={`${chapterGroup.year}||${chapterGroup.chapter}`} className="card-surface p-5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h4 className="font-display text-lg font-bold">{chapterGroup.chapter}</h4>
+                        <h4 className="font-display text-lg font-bold">
+                          {chapterGroup.year ? `${chapterGroup.year} · ` : ""}{chapterGroup.chapter}
+                        </h4>
                         <p className="text-xs text-muted-foreground">
                           {chapterGroup.lessons.length} {chapterGroup.lessons.length === 1 ? "lesson" : "lessons"}
                         </p>
@@ -546,7 +572,7 @@ function AdminWorksheets() {
                       <Button
                         variant="brand"
                         className="mt-4"
-                        onClick={() => addLessonToTopic(group.subject, chapterGroup.chapter, chapterGroup.lessons)}
+                        onClick={() => addLessonToTopic(group.subject, chapterGroup.chapter, chapterGroup.lessons, chapterGroup.year)}
                       >
                         <Plus /> Add lesson to this topic
                       </Button>
