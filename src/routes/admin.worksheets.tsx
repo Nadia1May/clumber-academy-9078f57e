@@ -101,20 +101,99 @@ function TagPicker({
 function AdminWorksheets() {
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<Worksheet[]>([]);
+  const [topics, setTopics] = useState<CurriculumTopic[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [status, setStatus] = useState("");
   const [filterSubject, setFilterSubject] = useState("All");
   const [filterBoard, setFilterBoard] = useState("All");
+  const [managingTopics, setManagingTopics] = useState(false);
+  const [topicSubject, setTopicSubject] = useState<string>(SUBJECTS[0]);
+  const [newTopicTitle, setNewTopicTitle] = useState("");
+  const [editingTopicId, setEditingTopicId] = useState<string | null>(null);
+  const [editingTopicTitle, setEditingTopicTitle] = useState("");
 
   const list = useServerFn(adminListWorksheets);
   const save = useServerFn(saveWorksheet);
   const remove = useServerFn(deleteWorksheet);
+  const listTopics = useServerFn(adminListTopics);
+  const createTopic = useServerFn(adminCreateTopic);
+  const renameTopic = useServerFn(adminRenameTopic);
+  const removeTopic = useServerFn(adminDeleteTopic);
+  const reorderTopics = useServerFn(adminReorderTopics);
 
   const load = async () => {
     setBusy(true);
     try {
-      const rows = await list({ data: { passcode: getStoredAdminPasscode() } });
+      const passcode = getStoredAdminPasscode();
+      const [rows, topicRows] = await Promise.all([
+        list({ data: { passcode } }),
+        listTopics({ data: { passcode } }),
+      ]);
       setItems(rows);
+      setTopics(topicRows);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const subjectTopics = useMemo(
+    () => topics.filter((topic) => topic.subject === topicSubject).sort((a, b) => a.topic_order - b.topic_order),
+    [topics, topicSubject],
+  );
+
+  const addTopic = async (subject: string, title: string) => {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    setBusy(true);
+    try {
+      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title: trimmed } });
+      setNewTopicTitle("");
+      const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
+      setTopics(topicRows);
+      setStatus(`Topic "${trimmed}" added to ${subject}.`);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not add that topic.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveTopicRename = async () => {
+    if (!editingTopicId) return;
+    setBusy(true);
+    try {
+      await renameTopic({ data: { passcode: getStoredAdminPasscode(), id: editingTopicId, title: editingTopicTitle } });
+      setEditingTopicId(null);
+      await load();
+      setStatus("Topic renamed, and every lesson using it has been updated.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not rename that topic.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const moveTopic = async (index: number, delta: number) => {
+    const target = index + delta;
+    if (target < 0 || target >= subjectTopics.length) return;
+    const next = [...subjectTopics];
+    const a = next[index]!;
+    const b = next[target]!;
+    next[index] = b;
+    next[target] = a;
+    setTopics((current) => {
+      const others = current.filter((topic) => topic.subject !== topicSubject);
+      return [...others, ...next.map((topic, i) => ({ ...topic, topic_order: i }))];
+    });
+    await reorderTopics({ data: { passcode: getStoredAdminPasscode(), orderedIds: next.map((topic) => topic.id) } });
+  };
+
+  const deleteTopic = async (topic: CurriculumTopic) => {
+    if (!confirm(`Remove the topic "${topic.title}" from the dropdown list? Lessons already in it will keep their topic name.`)) return;
+    setBusy(true);
+    try {
+      await removeTopic({ data: { passcode: getStoredAdminPasscode(), id: topic.id } });
+      setTopics((current) => current.filter((item) => item.id !== topic.id));
     } finally {
       setBusy(false);
     }
