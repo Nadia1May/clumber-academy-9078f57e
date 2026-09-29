@@ -234,7 +234,7 @@ export const adminReorderTopics = createServerFn({ method: "POST" })
     checkPasscode(data.passcode);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     for (let i = 0; i < data.orderedIds.length; i += 1) {
-      await supabaseAdmin.from("curriculum_topics").update({ topic_order: i }).eq("id", data.orderedIds[i]);
+      await supabaseAdmin.from("curriculum_topics").update({ topic_order: i }).eq("id", data.orderedIds[i]!);
     }
     return { ok: true };
   });
