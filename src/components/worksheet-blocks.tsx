@@ -1157,6 +1157,10 @@ export function BlockRenderer({
       {block.kind === "matching" && <MatchingBlock block={block} />}
       {block.kind === "errormath" && <ErrorReasoningBlock block={block} />}
       {block.kind === "solutions" && <SolutionsBlock block={block} />}
+      {block.kind === "annotator" && <AnnotatorBlock block={block} />}
+      {block.kind === "categorysort" && <CategorySortBlock block={block} />}
+      {block.kind === "sequence" && <SequenceBlock block={block} />}
+      {block.kind === "wordtap" && <WordTapBlock block={block} />}
     </Shell>
   );
 }
