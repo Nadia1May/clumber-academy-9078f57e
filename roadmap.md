@@ -20,3 +20,5 @@
 - [x] Unify the admin portal: remove the manual roadmap tab, keep Worksheets and Blog Manager.
 - [x] Student Hub level-first navigation: level tabs, science filter, optional exam board pills.
 - [x] Warm cream chapter cards with lesson rows ordered by lesson number, calm empty state.
+- [x] Admin curriculum tree: lessons grouped by subject and topic, "Add lesson to this topic" pre-fills chapter and next lesson number.
+- [ ] Step 3: flipped learning engine (task blocks, sticky task bar with timers, Lesson 1.1 seed).

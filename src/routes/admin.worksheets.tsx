@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BlockRenderer } from "@/components/worksheet-blocks";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
-import { EXAM_BOARDS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
+import { compareLessons, EXAM_BOARDS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
 import {
   blockLabels,
   cloneBlock,
@@ -126,6 +126,46 @@ function AdminWorksheets() {
     [items, filterSubject, filterBoard],
   );
 
+  const tree = useMemo(() => {
+    const bySubject = new Map<string, Map<string, Worksheet[]>>();
+    for (const item of filtered) {
+      const subject = item.subjects[0] ?? item.subject ?? "General";
+      const chapter = item.chapter_title || "General";
+      if (!bySubject.has(subject)) bySubject.set(subject, new Map());
+      const chapters = bySubject.get(subject)!;
+      if (!chapters.has(chapter)) chapters.set(chapter, []);
+      chapters.get(chapter)!.push(item);
+    }
+    return [...bySubject.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([subject, chapters]) => ({
+        subject,
+        chapters: [...chapters.entries()]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([chapter, lessons]) => ({ chapter, lessons: [...lessons].sort(compareLessons) })),
+      }));
+  }, [filtered]);
+
+  const suggestLessonNumber = (lessons: Worksheet[]) => {
+    const last = lessons[lessons.length - 1];
+    const parts = (last?.lesson_number ?? "").split(/[^0-9]+/).filter(Boolean).map(Number);
+    if (!parts.length) return `${lessons.length + 1}`;
+    parts[parts.length - 1] = (parts[parts.length - 1] ?? 0) + 1;
+    return parts.join(".");
+  };
+
+  const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[]) => {
+    setDraft({
+      ...emptyDraft(),
+      subject,
+      subjects: [subject],
+      chapter_title: chapter,
+      lesson_number: suggestLessonNumber(lessons),
+      lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
+    });
+    setStatus("");
+  };
+
   const update = (patch: Partial<Draft>) => setDraft((current) => (current ? { ...current, ...patch } : current));
   const updateBlock = (index: number, block: WorksheetBlock) =>
     setDraft((current) =>
@@ -168,8 +208,8 @@ function AdminWorksheets() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-extrabold">Worksheets</h2>
-          <p className="mt-2 max-w-2xl text-muted-foreground">Create and manage the interactive worksheets shown in the Student Hub.</p>
+          <h2 className="font-display text-2xl font-extrabold">Worksheets & Lessons</h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">Your curriculum at a glance. Lessons are grouped by subject and topic, exactly as students see them in the Student Hub. Use "Add lesson to this topic" to grow a topic, and the chapter and lesson number are filled in for you.</p>
         </div>
         {!draft && (
           <Button size="lg" onClick={() => { setDraft(emptyDraft()); setStatus(""); }}>
@@ -213,56 +253,86 @@ function AdminWorksheets() {
             </div>
           </div>
 
-          <div className="mt-6 grid gap-3">
-            {filtered.length === 0 && (
+          <div className="mt-6 grid gap-8">
+            {tree.length === 0 && (
               <p className="rounded-lg border border-primary/10 bg-card p-8 text-muted-foreground">
                 No worksheets match this view yet.
               </p>
             )}
-            {filtered.map((item) => (
-              <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-primary/10 bg-card p-5">
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    {(item.subjects.length ? item.subjects : [item.subject]).join(", ")} · {item.chapter_title || "General"} · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
-                  </p>
-                  <h2 className="mt-1 font-display text-xl font-bold">{item.title}</h2>
-                  {(item.exam_boards.length > 0 || item.tiers.length > 0) && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {[...item.exam_boards, ...item.science_types, ...item.tiers].join(" · ")}
-                    </p>
-                  )}
+            {tree.map((group) => (
+              <section key={group.subject} className="grid gap-4">
+                <h3 className="font-display text-xl font-extrabold">{group.subject}</h3>
+                <div className="grid gap-4">
+                  {group.chapters.map((chapterGroup) => (
+                    <div key={chapterGroup.chapter} className="card-surface p-5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h4 className="font-display text-lg font-bold">{chapterGroup.chapter}</h4>
+                        <p className="text-xs text-muted-foreground">
+                          {chapterGroup.lessons.length} {chapterGroup.lessons.length === 1 ? "lesson" : "lessons"}
+                        </p>
+                      </div>
+                      <div className="mt-4 grid gap-2">
+                        {chapterGroup.lessons.map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/10 bg-background px-4 py-3"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span className="inline-flex min-w-12 justify-center rounded-lg border border-primary/20 bg-primary/5 px-2 py-1 text-sm font-semibold text-primary">
+                                {item.lesson_number || "—"}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="font-semibold">{item.title}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {item.estimated_minutes} min · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
+                                  {item.exam_boards.length > 0 ? ` · ${item.exam_boards.join(", ")}` : ""}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <Button variant="ghost" onClick={() => { setDraft({ ...item }); setStatus(""); }}>Edit</Button>
+                              <Button
+                                variant="ghost"
+                                onClick={() => {
+                                  const { id: _id, updated_at: _updated, ...rest } = item;
+                                  setDraft({
+                                    ...rest,
+                                    title: `${item.title} (copy)`,
+                                    slug: "",
+                                    published: false,
+                                    blocks: item.blocks.map(cloneBlock),
+                                  });
+                                  setStatus("Duplicated. Change the tags, then save.");
+                                }}
+                              >
+                                <Copy /> Duplicate
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                className="text-secondary"
+                                onClick={async () => {
+                                  if (!confirm(`Delete "${item.title}"?`)) return;
+                                  await remove({ data: { passcode: getStoredAdminPasscode(), id: item.id } });
+                                  await load();
+                                }}
+                              >
+                                <Trash2 /> Delete
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <Button
+                        variant="brand"
+                        className="mt-4"
+                        onClick={() => addLessonToTopic(group.subject, chapterGroup.chapter, chapterGroup.lessons)}
+                      >
+                        <Plus /> Add lesson to this topic
+                      </Button>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="ghost" onClick={() => { setDraft({ ...item }); setStatus(""); }}>Edit</Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      const { id: _id, updated_at: _updated, ...rest } = item;
-                      setDraft({
-                        ...rest,
-                        title: `${item.title} (copy)`,
-                        slug: "",
-                        published: false,
-                        blocks: item.blocks.map(cloneBlock),
-                      });
-                      setStatus("Duplicated. Change the tags, then save.");
-                    }}
-                  >
-                    <Copy /> Duplicate
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="text-secondary"
-                    onClick={async () => {
-                      if (!confirm(`Delete "${item.title}"?`)) return;
-                      await remove({ data: { passcode: getStoredAdminPasscode(), id: item.id } });
-                      await load();
-                    }}
-                  >
-                    <Trash2 /> Delete
-                  </Button>
-                </div>
-              </div>
+              </section>
             ))}
           </div>
         </>

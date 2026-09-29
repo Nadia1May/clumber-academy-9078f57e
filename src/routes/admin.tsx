@@ -21,8 +21,8 @@ export const Route = createFileRoute("/admin")({
 });
 
 const tabs = [
-  { to: "/admin/worksheets", label: "Worksheets", exact: false },
-  { to: "/admin/blog", label: "Blog Manager", exact: false },
+  { to: "/admin/worksheets", label: "Worksheets & Lessons", exact: false },
+  { to: "/admin/blog", label: "Blog Articles", exact: false },
 ] as const;
 
 function AdminLayout() {
