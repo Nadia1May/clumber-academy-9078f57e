@@ -10,7 +10,7 @@ import { WorksheetBlocks } from "@/components/worksheet-blocks";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { BlockDrawer, BlockEditor } from "@/components/admin-block-editors";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
-import { compareLessons, EXAM_BOARDS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
+import { compareLessons, EXAM_BOARDS, isKs3Subject, KS3_YEARS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
 import {
   blockLabels,
   cloneBlock,
@@ -50,6 +50,7 @@ const emptyDraft = (): Draft => ({
   slug: "",
   subject: "GCSE Biology",
   subjects: [],
+  year_group: "",
   exam_boards: [],
   science_types: [],
   tiers: [],
@@ -110,6 +111,7 @@ function AdminWorksheets() {
   const [filterBoard, setFilterBoard] = useState("All");
   const [managingTopics, setManagingTopics] = useState(false);
   const [topicSubject, setTopicSubject] = useState<string>(SUBJECTS[0]);
+  const [topicYear, setTopicYear] = useState<string>(KS3_YEARS[0]);
   const [newTopicTitle, setNewTopicTitle] = useState("");
   const [editingTopicId, setEditingTopicId] = useState<string | null>(null);
   const [editingTopicTitle, setEditingTopicTitle] = useState("");
@@ -142,20 +144,23 @@ function AdminWorksheets() {
   };
 
   const subjectTopics = useMemo(
-    () => topics.filter((topic) => topic.subject === topicSubject).sort((a, b) => a.topic_order - b.topic_order),
-    [topics, topicSubject],
+    () =>
+      topics
+        .filter((topic) => topic.subject === topicSubject && (!isKs3Subject(topicSubject) || topic.year_group === topicYear))
+        .sort((a, b) => a.topic_order - b.topic_order),
+    [topics, topicSubject, topicYear],
   );
 
-  const addTopic = async (subject: string, title: string) => {
+  const addTopic = async (subject: string, title: string, yearGroup = "") => {
     const trimmed = title.trim();
     if (!trimmed) return;
     setBusy(true);
     try {
-      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title: trimmed } });
+      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title: trimmed, year_group: yearGroup } });
       setNewTopicTitle("");
       const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
       setTopics(topicRows);
-      setStatus(`Topic "${trimmed}" added to ${subject}.`);
+      setStatus(`Topic "${trimmed}" added to ${yearGroup ? `${yearGroup} ` : ""}${subject}.`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not add that topic.");
     } finally {
@@ -187,7 +192,9 @@ function AdminWorksheets() {
     next[index] = b;
     next[target] = a;
     setTopics((current) => {
-      const others = current.filter((topic) => topic.subject !== topicSubject);
+      const others = current.filter(
+        (topic) => !(topic.subject === topicSubject && (!isKs3Subject(topicSubject) || topic.year_group === topicYear)),
+      );
       return [...others, ...next.map((topic, i) => ({ ...topic, topic_order: i }))];
     });
     await reorderTopics({ data: { passcode: getStoredAdminPasscode(), orderedIds: next.map((topic) => topic.id) } });
@@ -200,7 +207,9 @@ function AdminWorksheets() {
     if (!title) return;
     setBusy(true);
     try {
-      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title } });
+      await createTopic({
+        data: { passcode: getStoredAdminPasscode(), subject, title, year_group: draft.year_group },
+      });
       const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
       setTopics(topicRows);
       update({ chapter_title: title });
