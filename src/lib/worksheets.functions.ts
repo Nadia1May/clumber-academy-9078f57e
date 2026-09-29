@@ -10,6 +10,7 @@ type Row = {
   slug: string | null;
   subject: string;
   subjects: string[] | null;
+  year_group: string | null;
   exam_boards: string[] | null;
   science_types: string[] | null;
   tiers: string[] | null;
@@ -24,7 +25,7 @@ type Row = {
 };
 
 const COLUMNS =
-  "id, title, slug, subject, subjects, exam_boards, science_types, tiers, description, chapter_title, lesson_number, lesson_order, estimated_minutes, published, blocks, updated_at";
+  "id, title, slug, subject, subjects, year_group, exam_boards, science_types, tiers, description, chapter_title, lesson_number, lesson_order, estimated_minutes, published, blocks, updated_at";
 
 const normaliseSubject = (subject: string) => subject === "KS3 Biology" ? "KS3 Science" : subject;
 
@@ -34,6 +35,7 @@ const toWorksheet = (row: Row): Worksheet => ({
   slug: row.slug ?? "",
   subject: normaliseSubject(row.subject),
   subjects: (row.subjects?.length ? row.subjects : row.subject ? [row.subject] : []).map(normaliseSubject),
+  year_group: row.year_group ?? "",
   exam_boards: row.exam_boards ?? [],
   science_types: row.science_types ?? [],
   tiers: row.tiers ?? [],
@@ -116,8 +118,9 @@ export const saveWorksheet = createServerFn({ method: "POST" })
     const payload = {
       title: sheet.title,
       slug: sheet.slug.trim() ? slugify(sheet.slug) : slugify(sheet.title),
-      subject: sheet.subjects[0] ?? sheet.subject,
+    subject: sheet.subjects[0] ?? sheet.subject,
       subjects: sheet.subjects,
+      year_group: sheet.year_group,
       exam_boards: sheet.exam_boards,
       science_types: sheet.science_types,
       tiers: sheet.tiers,
@@ -149,7 +152,7 @@ export const deleteWorksheet = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export type CurriculumTopic = { id: string; subject: string; title: string; topic_order: number };
+export type CurriculumTopic = { id: string; subject: string; year_group: string; title: string; topic_order: number };
 
 export const adminListTopics = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => z.object({ passcode: z.string() }).parse(data))
