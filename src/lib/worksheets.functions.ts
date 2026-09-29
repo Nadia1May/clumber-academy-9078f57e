@@ -148,3 +148,93 @@ export const deleteWorksheet = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not delete the worksheet");
     return { ok: true };
   });
+
+export type CurriculumTopic = { id: string; subject: string; title: string; topic_order: number };
+
+export const adminListTopics = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => z.object({ passcode: z.string() }).parse(data))
+  .handler(async ({ data }): Promise<CurriculumTopic[]> => {
+    checkPasscode(data.passcode);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("curriculum_topics")
+      .select("id, subject, title, topic_order")
+      .order("subject")
+      .order("topic_order");
+    if (error) throw new Error("Could not load topics");
+    return (rows ?? []) as CurriculumTopic[];
+  });
+
+export const adminCreateTopic = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    z.object({ passcode: z.string(), subject: z.string(), title: z.string() }).parse(data),
+  )
+  .handler(async ({ data }): Promise<CurriculumTopic> => {
+    checkPasscode(data.passcode);
+    const title = data.title.trim();
+    if (!title) throw new Error("Please add a topic name.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing } = await supabaseAdmin
+      .from("curriculum_topics")
+      .select("topic_order")
+      .eq("subject", data.subject)
+      .order("topic_order", { ascending: false })
+      .limit(1);
+    const last = (existing?.[0] as { topic_order: number } | undefined)?.topic_order ?? -1;
+    const { data: row, error } = await supabaseAdmin
+      .from("curriculum_topics")
+      .insert({ subject: data.subject, title, topic_order: last + 1 })
+      .select("id, subject, title, topic_order")
+      .single();
+    if (error) throw new Error("That topic could not be added, it may already exist for this subject.");
+    return row as CurriculumTopic;
+  });
+
+export const adminRenameTopic = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    z.object({ passcode: z.string(), id: z.string(), title: z.string() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    checkPasscode(data.passcode);
+    const title = data.title.trim();
+    if (!title) throw new Error("Please add a topic name.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: topic } = await supabaseAdmin
+      .from("curriculum_topics")
+      .select("subject, title")
+      .eq("id", data.id)
+      .single();
+    if (!topic) throw new Error("That topic was not found.");
+    const old = topic as { subject: string; title: string };
+    const { error } = await supabaseAdmin.from("curriculum_topics").update({ title }).eq("id", data.id);
+    if (error) throw new Error("Could not rename the topic, the new name may already exist for this subject.");
+    await supabaseAdmin
+      .from("worksheets")
+      .update({ chapter_title: title })
+      .eq("subject", old.subject)
+      .eq("chapter_title", old.title);
+    return { ok: true };
+  });
+
+export const adminDeleteTopic = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => z.object({ passcode: z.string(), id: z.string() }).parse(data))
+  .handler(async ({ data }) => {
+    checkPasscode(data.passcode);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("curriculum_topics").delete().eq("id", data.id);
+    if (error) throw new Error("Could not delete the topic");
+    return { ok: true };
+  });
+
+export const adminReorderTopics = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    z.object({ passcode: z.string(), orderedIds: z.array(z.string()) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    checkPasscode(data.passcode);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    for (let i = 0; i < data.orderedIds.length; i += 1) {
+      await supabaseAdmin.from("curriculum_topics").update({ topic_order: i }).eq("id", data.orderedIds[i]);
+    }
+    return { ok: true };
+  });
