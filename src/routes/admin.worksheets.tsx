@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp, Copy, Eye, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Copy, Eye, FolderCog, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +17,17 @@ import {
   type Worksheet,
   type WorksheetBlock,
 } from "@/lib/worksheet-types";
-import { adminListWorksheets, deleteWorksheet, saveWorksheet } from "@/lib/worksheets.functions";
+import {
+  adminCreateTopic,
+  adminDeleteTopic,
+  adminListTopics,
+  adminListWorksheets,
+  adminRenameTopic,
+  adminReorderTopics,
+  deleteWorksheet,
+  saveWorksheet,
+  type CurriculumTopic,
+} from "@/lib/worksheets.functions";
 
 export const Route = createFileRoute("/admin/worksheets")({
   ssr: false,
@@ -91,20 +101,122 @@ function TagPicker({
 function AdminWorksheets() {
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<Worksheet[]>([]);
+  const [topics, setTopics] = useState<CurriculumTopic[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [status, setStatus] = useState("");
   const [filterSubject, setFilterSubject] = useState("All");
   const [filterBoard, setFilterBoard] = useState("All");
+  const [managingTopics, setManagingTopics] = useState(false);
+  const [topicSubject, setTopicSubject] = useState<string>(SUBJECTS[0]);
+  const [newTopicTitle, setNewTopicTitle] = useState("");
+  const [editingTopicId, setEditingTopicId] = useState<string | null>(null);
+  const [editingTopicTitle, setEditingTopicTitle] = useState("");
+  const [newTopicForDraft, setNewTopicForDraft] = useState(false);
+  const [draftTopicTitle, setDraftTopicTitle] = useState("");
 
   const list = useServerFn(adminListWorksheets);
   const save = useServerFn(saveWorksheet);
   const remove = useServerFn(deleteWorksheet);
+  const listTopics = useServerFn(adminListTopics);
+  const createTopic = useServerFn(adminCreateTopic);
+  const renameTopic = useServerFn(adminRenameTopic);
+  const removeTopic = useServerFn(adminDeleteTopic);
+  const reorderTopics = useServerFn(adminReorderTopics);
 
   const load = async () => {
     setBusy(true);
     try {
-      const rows = await list({ data: { passcode: getStoredAdminPasscode() } });
+      const passcode = getStoredAdminPasscode();
+      const [rows, topicRows] = await Promise.all([
+        list({ data: { passcode } }),
+        listTopics({ data: { passcode } }),
+      ]);
       setItems(rows);
+      setTopics(topicRows);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const subjectTopics = useMemo(
+    () => topics.filter((topic) => topic.subject === topicSubject).sort((a, b) => a.topic_order - b.topic_order),
+    [topics, topicSubject],
+  );
+
+  const addTopic = async (subject: string, title: string) => {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    setBusy(true);
+    try {
+      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title: trimmed } });
+      setNewTopicTitle("");
+      const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
+      setTopics(topicRows);
+      setStatus(`Topic "${trimmed}" added to ${subject}.`);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not add that topic.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveTopicRename = async () => {
+    if (!editingTopicId) return;
+    setBusy(true);
+    try {
+      await renameTopic({ data: { passcode: getStoredAdminPasscode(), id: editingTopicId, title: editingTopicTitle } });
+      setEditingTopicId(null);
+      await load();
+      setStatus("Topic renamed, and every lesson using it has been updated.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not rename that topic.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const moveTopic = async (index: number, delta: number) => {
+    const target = index + delta;
+    if (target < 0 || target >= subjectTopics.length) return;
+    const next = [...subjectTopics];
+    const a = next[index]!;
+    const b = next[target]!;
+    next[index] = b;
+    next[target] = a;
+    setTopics((current) => {
+      const others = current.filter((topic) => topic.subject !== topicSubject);
+      return [...others, ...next.map((topic, i) => ({ ...topic, topic_order: i }))];
+    });
+    await reorderTopics({ data: { passcode: getStoredAdminPasscode(), orderedIds: next.map((topic) => topic.id) } });
+  };
+
+  const addTopicFromDraft = async () => {
+    if (!draft) return;
+    const subject = draft.subjects[0] ?? draft.subject;
+    const title = draftTopicTitle.trim();
+    if (!title) return;
+    setBusy(true);
+    try {
+      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title } });
+      const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
+      setTopics(topicRows);
+      update({ chapter_title: title });
+      setNewTopicForDraft(false);
+      setDraftTopicTitle("");
+      setStatus(`Topic "${title}" added to ${subject} and selected for this lesson.`);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not add that topic.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteTopic = async (topic: CurriculumTopic) => {
+    if (!confirm(`Remove the topic "${topic.title}" from the dropdown list? Lessons already in it will keep their topic name.`)) return;
+    setBusy(true);
+    try {
+      await removeTopic({ data: { passcode: getStoredAdminPasscode(), id: topic.id } });
+      setTopics((current) => current.filter((item) => item.id !== topic.id));
     } finally {
       setBusy(false);
     }
@@ -212,11 +324,96 @@ function AdminWorksheets() {
           <p className="mt-2 max-w-2xl text-muted-foreground">Your curriculum at a glance. Lessons are grouped by subject and topic, exactly as students see them in the Student Hub. Use "Add lesson to this topic" to grow a topic, and the chapter and lesson number are filled in for you.</p>
         </div>
         {!draft && (
-          <Button size="lg" onClick={() => { setDraft(emptyDraft()); setStatus(""); }}>
-            <Plus /> Add new worksheet
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              size="lg"
+              variant={managingTopics ? "default" : "brand"}
+              onClick={() => { setManagingTopics((current) => !current); setStatus(""); }}
+            >
+              <FolderCog /> Manage topics
+            </Button>
+            <Button size="lg" onClick={() => { setDraft(emptyDraft()); setManagingTopics(false); setStatus(""); }}>
+              <Plus /> Add new worksheet
+            </Button>
+          </div>
         )}
       </div>
+
+      {managingTopics && !draft && (
+        <div className="mt-8 grid gap-5 rounded-lg border border-primary/10 bg-card p-6">
+          <div>
+            <h3 className="font-display text-xl font-extrabold">Curriculum topics</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              These are the topic lists that appear in the lesson editor dropdown. Add your exam board's topics in your own wording and order, nothing is pre-filled.
+            </p>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="topic-subject">Subject</Label>
+            <select
+              id="topic-subject"
+              value={topicSubject}
+              onChange={(e) => { setTopicSubject(e.target.value); setEditingTopicId(null); }}
+              className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3 sm:max-w-sm"
+            >
+              {SUBJECTS.map((subject) => (
+                <option key={subject} value={subject}>{subject}</option>
+              ))}
+            </select>
+          </div>
+          <div className="grid gap-2">
+            {subjectTopics.length === 0 && (
+              <p className="rounded-lg border border-dashed border-primary/25 p-4 text-sm text-muted-foreground">
+                No topics for {topicSubject} yet. Add your first one below.
+              </p>
+            )}
+            {subjectTopics.map((topic, index) => (
+              <div key={topic.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/10 bg-background px-4 py-3">
+                <span className="inline-flex min-w-8 justify-center rounded-lg border border-primary/20 bg-primary/5 px-2 py-1 text-sm font-semibold text-primary">
+                  {index + 1}
+                </span>
+                {editingTopicId === topic.id ? (
+                  <>
+                    <Input
+                      value={editingTopicTitle}
+                      onChange={(e) => setEditingTopicTitle(e.target.value)}
+                      className="min-w-0 flex-1"
+                      autoFocus
+                      onKeyDown={(e) => { if (e.key === "Enter") void saveTopicRename(); if (e.key === "Escape") setEditingTopicId(null); }}
+                    />
+                    <Button variant="ghost" size="icon" aria-label="Save topic name" disabled={busy} onClick={() => void saveTopicRename()}><Check /></Button>
+                    <Button variant="ghost" size="icon" aria-label="Cancel rename" onClick={() => setEditingTopicId(null)}><X /></Button>
+                  </>
+                ) : (
+                  <>
+                    <p className="min-w-0 flex-1 font-semibold">{topic.title}</p>
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="icon" aria-label="Move topic up" disabled={index === 0} onClick={() => void moveTopic(index, -1)}><ArrowUp /></Button>
+                      <Button variant="ghost" size="icon" aria-label="Move topic down" disabled={index === subjectTopics.length - 1} onClick={() => void moveTopic(index, 1)}><ArrowDown /></Button>
+                      <Button variant="ghost" size="icon" aria-label="Rename topic" onClick={() => { setEditingTopicId(topic.id); setEditingTopicTitle(topic.title); }}><Pencil /></Button>
+                      <Button variant="ghost" size="icon" aria-label="Remove topic" className="text-secondary" onClick={() => void deleteTopic(topic)}><Trash2 /></Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="grid min-w-0 flex-1 gap-2">
+              <Label htmlFor="new-topic">Add a topic to {topicSubject}</Label>
+              <Input
+                id="new-topic"
+                value={newTopicTitle}
+                onChange={(e) => setNewTopicTitle(e.target.value)}
+                placeholder="e.g. B1: Cell structure and transport"
+                onKeyDown={(e) => { if (e.key === "Enter") void addTopic(topicSubject, newTopicTitle); }}
+              />
+            </div>
+            <Button variant="brand" disabled={busy || !newTopicTitle.trim()} onClick={() => void addTopic(topicSubject, newTopicTitle)}>
+              <Plus /> Add topic
+            </Button>
+          </div>
+        </div>
+      )}
 
       {status && <p className="mt-4 rounded-lg border border-primary/15 bg-card px-4 py-3 text-sm">{status}</p>}
 
@@ -360,9 +557,68 @@ function AdminWorksheets() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2 sm:col-span-2">
-                  <Label htmlFor="chapter-title">Chapter / topic name</Label>
-                  <Input id="chapter-title" value={draft.chapter_title} onChange={(e) => update({ chapter_title: e.target.value })} placeholder="Topic 1: Cell Biology" />
-                  <p className="text-sm text-muted-foreground">Published lessons with the same chapter name are grouped together on the Student Hub roadmap.</p>
+                  <Label htmlFor="chapter-title">Chapter / topic</Label>
+                  {(() => {
+                    const draftSubject = draft.subjects[0] ?? draft.subject;
+                    const options = topics
+                      .filter((topic) => topic.subject === draftSubject)
+                      .sort((a, b) => a.topic_order - b.topic_order);
+                    const known = draft.chapter_title === "General" || options.some((topic) => topic.title === draft.chapter_title);
+                    return (
+                      <>
+                        <select
+                          id="chapter-title"
+                          value={known ? draft.chapter_title : "__custom__"}
+                          className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === "__custom__") return;
+                            if (value === "__new__") {
+                              setNewTopicForDraft(true);
+                              return;
+                            }
+                            setNewTopicForDraft(false);
+                            const lessons = items.filter(
+                              (item) => (item.subjects[0] ?? item.subject) === draftSubject && item.chapter_title === value,
+                            );
+                            update({
+                              chapter_title: value,
+                              lesson_number: suggestLessonNumber(lessons),
+                              lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
+                            });
+                          }}
+                        >
+                          <option value="General">General (no topic)</option>
+                          {options.map((topic) => (
+                            <option key={topic.id} value={topic.title}>{topic.title}</option>
+                          ))}
+                          {!known && <option value="__custom__">{draft.chapter_title} (current, not in topic list)</option>}
+                          <option value="__new__">＋ Add a new topic…</option>
+                        </select>
+                        {newTopicForDraft && (
+                          <div className="flex flex-wrap items-end gap-2">
+                            <div className="grid min-w-0 flex-1 gap-2">
+                              <Label htmlFor="draft-new-topic">New topic name for {draftSubject}</Label>
+                              <Input
+                                id="draft-new-topic"
+                                value={draftTopicTitle}
+                                onChange={(e) => setDraftTopicTitle(e.target.value)}
+                                placeholder="e.g. P1: Energy stores and transfers"
+                                onKeyDown={(e) => { if (e.key === "Enter") void addTopicFromDraft(); }}
+                              />
+                            </div>
+                            <Button variant="brand" disabled={busy || !draftTopicTitle.trim()} onClick={() => void addTopicFromDraft()}>
+                              <Plus /> Add topic
+                            </Button>
+                            <Button variant="ghost" onClick={() => { setNewTopicForDraft(false); setDraftTopicTitle(""); }}>Cancel</Button>
+                          </div>
+                        )}
+                        <p className="text-sm text-muted-foreground">
+                          Lessons in the same topic are grouped together on the Student Hub roadmap. Manage the list any time with the "Manage topics" button.
+                        </p>
+                      </>
+                    );
+                  })()}
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="lesson-number">Lesson number</Label>

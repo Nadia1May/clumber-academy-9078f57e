@@ -21,4 +21,5 @@
 - [x] Student Hub level-first navigation: level tabs, science filter, optional exam board pills.
 - [x] Warm cream chapter cards with lesson rows ordered by lesson number, calm empty state.
 - [x] Admin curriculum tree: lessons grouped by subject and topic, "Add lesson to this topic" pre-fills chapter and next lesson number.
+- [x] Editable curriculum topics: Manage topics panel per subject (add, rename, reorder, delete), topic dropdown in the lesson editor with inline add and lesson number suggestion.
 - [ ] Step 3: flipped learning engine (task blocks, sticky task bar with timers, Lesson 1.1 seed).
