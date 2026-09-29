@@ -109,6 +109,7 @@ export type Database = {
           title: string
           topic_order: number
           updated_at: string
+          year_group: string
         }
         Insert: {
           created_at?: string
@@ -117,6 +118,7 @@ export type Database = {
           title: string
           topic_order?: number
           updated_at?: string
+          year_group?: string
         }
         Update: {
           created_at?: string
@@ -125,6 +127,7 @@ export type Database = {
           title?: string
           topic_order?: number
           updated_at?: string
+          year_group?: string
         }
         Relationships: []
       }
@@ -147,6 +150,7 @@ export type Database = {
           tiers: string[]
           title: string
           updated_at: string
+          year_group: string
         }
         Insert: {
           blocks?: Json
@@ -166,6 +170,7 @@ export type Database = {
           tiers?: string[]
           title: string
           updated_at?: string
+          year_group?: string
         }
         Update: {
           blocks?: Json
@@ -185,6 +190,7 @@ export type Database = {
           tiers?: string[]
           title?: string
           updated_at?: string
+          year_group?: string
         }
         Relationships: []
       }

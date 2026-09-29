@@ -411,6 +411,168 @@ export function BlockEditor({ block, onChange }: { block: WorksheetBlock; onChan
       </>
     );
   }
+  if (block.kind === "annotator") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Introduction (optional)" area rows={2} value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        <ImageField label="Diagram image" value={block.image} onChange={(image) => onChange({ ...block, image })} />
+        {block.image && (
+          <div className="grid gap-2">
+            <Label>Tap the diagram to place a pin</Label>
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label="Tap to place a pin on the diagram"
+              className="relative inline-block max-w-full cursor-crosshair"
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                const x = Math.round(((event.clientX - rect.left) / rect.width) * 100);
+                const y = Math.round(((event.clientY - rect.top) / rect.height) * 100);
+                onChange({ ...block, pins: [...block.pins, { x, y, label: "", note: "" }] });
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onChange({ ...block, pins: [...block.pins, { x: 50, y: 50, label: "", note: "" }] });
+                }
+              }}
+            >
+              <img src={block.image} alt="Diagram with pins" className="w-full rounded-lg border border-primary/10" />
+              {block.pins.map((pin, pinIndex) => (
+                <span
+                  key={pinIndex}
+                  style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+                  className="absolute flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-secondary bg-secondary text-xs font-bold text-secondary-foreground"
+                >
+                  {pinIndex + 1}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+        {block.pins.map((pin, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Pin ${index + 1} label`} value={pin.label} onChange={(label) => onChange({ ...block, pins: block.pins.map((p, i) => (i === index ? { ...p, label } : p)) })} />
+            <Field label="Gentle note (optional)" area rows={2} value={pin.note} onChange={(note) => onChange({ ...block, pins: block.pins.map((p, i) => (i === index ? { ...p, note } : p)) })} />
+            <RemoveButton label="Remove pin" onClick={() => onChange({ ...block, pins: block.pins.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+      </>
+    );
+  }
+  if (block.kind === "categorysort") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Introduction (optional)" area rows={2} value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        <p className="text-sm text-muted-foreground">Groups, two or three work best.</p>
+        {block.bins.map((bin, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Group ${index + 1} name`} value={bin.name} onChange={(name) => onChange({ ...block, bins: block.bins.map((b, i) => (i === index ? { ...b, name } : b)) })} />
+            <RemoveButton label="Remove group" onClick={() => onChange({ ...block, bins: block.bins.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        {block.bins.length < 3 && (
+          <Button variant="ghost" onClick={() => onChange({ ...block, bins: [...block.bins, { name: "" }] })}><Plus /> Add group</Button>
+        )}
+        <p className="mt-2 text-sm text-muted-foreground">Items to sort. Pick which group each one belongs to.</p>
+        {block.items.map((item, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Item ${index + 1} text`} value={item.text} onChange={(text) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, text } : it)) })} />
+            <ImageField label="Or an image (optional, replaces the text)" value={item.image} onChange={(image) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, image } : it)) })} />
+            <div className="grid gap-2">
+              <Label>Belongs in</Label>
+              <select
+                value={item.bin}
+                onChange={(e) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, bin: Number(e.target.value) } : it)) })}
+                className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+              >
+                {block.bins.map((bin, binIndex) => (
+                  <option key={binIndex} value={binIndex}>
+                    {bin.name || `Group ${binIndex + 1}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <RemoveButton label="Remove item" onClick={() => onChange({ ...block, items: block.items.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, items: [...block.items, { text: "", image: "", bin: 0 }] })}><Plus /> Add item</Button>
+      </>
+    );
+  }
+  if (block.kind === "sequence") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Introduction (optional)" area rows={2} value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        <p className="text-sm text-muted-foreground">Write the steps in their correct order. Students always see them shuffled.</p>
+        {block.items.map((item, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Step ${index + 1}`} area rows={2} value={item.text} onChange={(text) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, text } : it)) })} />
+            <RemoveButton label="Remove step" onClick={() => onChange({ ...block, items: block.items.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, items: [...block.items, { text: "" }] })}><Plus /> Add step</Button>
+      </>
+    );
+  }
+  if (block.kind === "wordtap") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Introduction (optional)" area rows={2} value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        <div className="grid gap-2">
+          <Label>Style of task</Label>
+          <select
+            value={block.mode}
+            onChange={(e) => onChange({ ...block, mode: e.target.value as "tap" | "gap" })}
+            className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+          >
+            <option value="tap">Tap the key words in each sentence</option>
+            <option value="gap">Fill the gaps using a word bank</option>
+          </select>
+        </div>
+        {block.sentences.map((sentence, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field
+              label={block.mode === "gap" ? `Sentence ${index + 1}, write ___ where each gap goes` : `Sentence ${index + 1}`}
+              area
+              rows={2}
+              value={sentence.text}
+              onChange={(text) => onChange({ ...block, sentences: block.sentences.map((s, i) => (i === index ? { ...s, text } : s)) })}
+            />
+            <Field
+              label={block.mode === "gap" ? "Correct words, comma separated, in gap order" : "Key words to tap, comma separated"}
+              value={sentence.targets.join(", ")}
+              onChange={(value) =>
+                onChange({
+                  ...block,
+                  sentences: block.sentences.map((s, i) =>
+                    i === index ? { ...s, targets: value.split(",").map((word) => word.trim()).filter(Boolean) } : s,
+                  ),
+                })
+              }
+            />
+            <RemoveButton label="Remove sentence" onClick={() => onChange({ ...block, sentences: block.sentences.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, sentences: [...block.sentences, { text: "", targets: [] }] })}><Plus /> Add sentence</Button>
+        {block.mode === "gap" && (
+          <Field
+            label="Word bank (optional, comma separated, add extra decoy words if you like)"
+            value={block.bank.join(", ")}
+            onChange={(value) => onChange({ ...block, bank: value.split(",").map((word) => word.trim()).filter(Boolean) })}
+          />
+        )}
+      </>
+    );
+  }
   return (
     <>
       <Field label="Title" value={block.title} onChange={(title) => onChange({ ...block, title })} />

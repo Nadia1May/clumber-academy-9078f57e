@@ -727,6 +727,402 @@ function RagBlock({ block, worksheet }: { block: Extract<WorksheetBlock, { kind:
   );
 }
 
+function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "annotator" }> }) {
+  const [openPin, setOpenPin] = useState<number | null>(null);
+  const [revealed, setRevealed] = useState<number[]>([]);
+  const pin = openPin === null ? null : block.pins[openPin];
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      <p className="mt-2 text-sm text-muted-foreground">
+        {block.intro || "Tap each numbered pin on the diagram to reveal its label. Take them in any order."}
+      </p>
+      {block.image ? (
+        <div className="relative mt-5 inline-block max-w-full">
+          <img src={block.image} alt={block.title || "Diagram to label"} className="w-full rounded-lg border border-primary/10" />
+          {block.pins.map((p, index) => (
+            <button
+              key={index}
+              type="button"
+              aria-label={`Pin ${index + 1}${revealed.includes(index) ? `, ${p.label}` : ""}`}
+              onClick={() => {
+                setOpenPin(index);
+                setRevealed((current) => (current.includes(index) ? current : [...current, index]));
+              }}
+              style={{ left: `${p.x}%`, top: `${p.y}%` }}
+              className={`absolute flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-sm font-bold shadow-sm transition-colors ${
+                revealed.includes(index)
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-secondary bg-secondary text-secondary-foreground hover:bg-secondary/90"
+              }`}
+            >
+              {index + 1}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-4 text-sm text-muted-foreground">This diagram has not been added yet.</p>
+      )}
+      {pin && (
+        <div aria-live="polite" className="mt-4 flex gap-3 rounded-lg border border-primary/15 bg-background p-4">
+          <Sparkles className="mt-0.5 size-5 shrink-0 text-secondary" />
+          <div>
+            <p className="font-semibold">{pin.label || `Pin ${(openPin ?? 0) + 1}`}</p>
+            {pin.note && <p className="mt-1 whitespace-pre-line text-foreground/85">{pin.note}</p>}
+          </div>
+        </div>
+      )}
+      {block.pins.length > 0 && revealed.length === block.pins.length && (
+        <p aria-live="polite" className="mt-4 rounded-lg border border-primary/20 bg-primary/10 p-4 font-medium">
+          Every label revealed, lovely exploring.
+        </p>
+      )}
+    </>
+  );
+}
+
+function CategorySortBlock({ block }: { block: Extract<WorksheetBlock, { kind: "categorysort" }> }) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const [placed, setPlaced] = useState<Record<number, number>>({});
+  const [missed, setMissed] = useState(false);
+  const itemOrder = useMemo(() => seededOrder(`${block.id}-items`, block.items.length), [block.id, block.items.length]);
+  const allDone = block.items.length > 0 && Object.keys(placed).length === block.items.length;
+
+  const pickBin = (binIndex: number) => {
+    if (selected === null) return;
+    if (block.items[selected]!.bin === binIndex) {
+      setPlaced((current) => ({ ...current, [selected]: binIndex }));
+      setMissed(false);
+    } else {
+      setMissed(true);
+    }
+    setSelected(null);
+  };
+
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      <p className="mt-2 text-sm text-muted-foreground">
+        {block.intro || "Tap an item, then tap the group it belongs to. There is no penalty for trying."}
+      </p>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {itemOrder.map((itemIndex) => {
+          const item = block.items[itemIndex]!;
+          if (itemIndex in placed) return null;
+          return (
+            <button
+              key={itemIndex}
+              type="button"
+              onClick={() => setSelected(selected === itemIndex ? null : itemIndex)}
+              aria-pressed={selected === itemIndex}
+              className={`flex min-h-14 items-center justify-center rounded-lg border px-4 py-3 text-center font-semibold transition-colors ${
+                selected === itemIndex ? "border-secondary bg-secondary/15" : "border-primary/15 bg-background hover:border-primary/40"
+              }`}
+            >
+              {item.image ? <BlockImage src={item.image} alt={item.text || "Sort item"} /> : item.text}
+            </button>
+          );
+        })}
+      </div>
+      <div className={`mt-5 grid gap-3 ${block.bins.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        {block.bins.map((bin, binIndex) => (
+          <div key={binIndex} className="rounded-lg border border-primary/10 bg-background p-4">
+            <button
+              type="button"
+              onClick={() => pickBin(binIndex)}
+              className={`min-h-12 w-full rounded-lg border px-3 py-2 text-center font-semibold transition-colors ${
+                selected !== null ? "border-secondary bg-secondary/10 hover:bg-secondary/20" : "border-primary/15 bg-card"
+              }`}
+            >
+              {bin.name || `Group ${binIndex + 1}`}
+            </button>
+            <div className="mt-3 grid gap-2">
+              {Object.entries(placed)
+                .filter(([, b]) => b === binIndex)
+                .map(([itemIndex]) => {
+                  const item = block.items[Number(itemIndex)]!;
+                  return (
+                    <p key={itemIndex} className="rounded-lg border border-primary/20 bg-primary/10 px-3 py-2 text-sm">
+                      {item.text || "Image card"}
+                    </p>
+                  );
+                })}
+            </div>
+          </div>
+        ))}
+      </div>
+      {missed && (
+        <p aria-live="polite" className="mt-4 rounded-lg border border-secondary/30 bg-secondary/10 p-3 text-sm">
+          Not that group, no penalty. Have another think and try a different one.
+        </p>
+      )}
+      {allDone && (
+        <p aria-live="polite" className="mt-4 rounded-lg border border-primary/20 bg-primary/10 p-4 font-medium">
+          Everything sorted into the right groups, brilliant.
+        </p>
+      )}
+    </>
+  );
+}
+
+function SequenceBlock({ block }: { block: Extract<WorksheetBlock, { kind: "sequence" }> }) {
+  const [placement, setPlacement] = useState<Record<number, number>>({});
+  const [checked, setChecked] = useState(false);
+  const order = useMemo(() => seededOrder(`${block.id}-seq`, block.items.length), [block.id, block.items.length]);
+  const placedCount = Object.keys(placement).length;
+  const allPlaced = block.items.length > 0 && placedCount === block.items.length;
+  const correctCount = block.items.filter((_, index) => placement[index] === index + 1).length;
+  const allCorrect = allPlaced && correctCount === block.items.length;
+
+  const tap = (itemIndex: number) => {
+    setChecked(false);
+    setPlacement((current) => {
+      if (itemIndex in current) {
+        const next = { ...current };
+        delete next[itemIndex];
+        return next;
+      }
+      const used = Object.values(current);
+      let position = 1;
+      while (used.includes(position)) position += 1;
+      return { ...current, [itemIndex]: position };
+    });
+  };
+
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      <p className="mt-2 text-sm text-muted-foreground">
+        {block.intro || "Tap the cards in the order you think they happen. Tap a numbered card again to change your mind."}
+      </p>
+      <div className="mt-5 grid gap-3">
+        {order.map((itemIndex) => {
+          const position = placement[itemIndex];
+          return (
+            <button
+              key={itemIndex}
+              type="button"
+              onClick={() => tap(itemIndex)}
+              className={`flex min-h-14 items-center gap-4 rounded-lg border px-4 py-3 text-left transition-colors ${
+                position !== undefined
+                  ? checked && position === itemIndex + 1
+                    ? "border-primary/40 bg-primary/10"
+                    : "border-secondary/40 bg-secondary/10"
+                  : "border-primary/15 bg-background hover:border-primary/40"
+              }`}
+            >
+              <span
+                className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${
+                  position !== undefined ? "border-secondary bg-secondary text-secondary-foreground" : "border-primary/20 text-muted-foreground"
+                }`}
+              >
+                {position ?? "·"}
+              </span>
+              <span className="font-medium">{block.items[itemIndex]!.text}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <Button variant="brand" disabled={!allPlaced} onClick={() => setChecked(true)}>
+          Check my order
+        </Button>
+        {checked && !allCorrect && (
+          <Button variant="ghost" onClick={() => { setPlacement({}); setChecked(false); }}>
+            <RefreshCw /> Start the order again
+          </Button>
+        )}
+      </div>
+      {checked && (
+        <p
+          aria-live="polite"
+          className={`mt-4 rounded-lg border p-4 font-medium ${
+            allCorrect ? "border-primary/20 bg-primary/10" : "border-secondary/30 bg-secondary/10"
+          }`}
+        >
+          {allCorrect
+            ? "That is exactly the right order, well done."
+            : `${correctCount} of ${block.items.length} in the right place. No penalty, adjust and check again whenever you like.`}
+        </p>
+      )}
+    </>
+  );
+}
+
+const normaliseWord = (word: string) => word.toLowerCase().replace(/[^a-z0-9-]/g, "");
+
+function WordTapBlock({ block }: { block: Extract<WorksheetBlock, { kind: "wordtap" }> }) {
+  const [tapped, setTapped] = useState<Record<number, number[]>>({});
+  const [selectedWord, setSelectedWord] = useState<string | null>(null);
+  const [placements, setPlacements] = useState<Record<number, Record<number, string>>>({});
+  const [missed, setMissed] = useState(false);
+
+  if (block.mode === "gap") {
+    const allAnswers = block.sentences.flatMap((sentence) => sentence.targets);
+    const bankWords = block.bank.length ? block.bank : allAnswers;
+    const bankOrder = seededOrder(`${block.id}-bank`, bankWords.length);
+    const usedWords = Object.values(placements).flatMap((sentence) => Object.values(sentence));
+    const totalBlanks = allAnswers.length;
+    const filledBlanks = usedWords.length;
+    const allFilled = totalBlanks > 0 && filledBlanks === totalBlanks;
+
+    const placeWord = (sentenceIndex: number, blankIndex: number) => {
+      const existing = placements[sentenceIndex]?.[blankIndex];
+      if (existing) {
+        setPlacements((current) => {
+          const next = { ...current, [sentenceIndex]: { ...current[sentenceIndex] } };
+          delete next[sentenceIndex]![blankIndex];
+          return next;
+        });
+        return;
+      }
+      if (selectedWord === null) return;
+      if (block.sentences[sentenceIndex]!.targets[blankIndex] === selectedWord) {
+        setPlacements((current) => ({
+          ...current,
+          [sentenceIndex]: { ...current[sentenceIndex], [blankIndex]: selectedWord },
+        }));
+        setMissed(false);
+      } else {
+        setMissed(true);
+      }
+      setSelectedWord(null);
+    };
+
+    return (
+      <>
+        {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+        <p className="mt-2 text-sm text-muted-foreground">
+          {block.intro || "Tap a word from the bank, then tap the gap where it belongs. Tap a placed word to move it back."}
+        </p>
+        <div className="mt-5 grid gap-4">
+          {block.sentences.map((sentence, sentenceIndex) => {
+            const parts = sentence.text.split("___");
+            return (
+              <p key={sentenceIndex} className="rounded-lg border border-primary/10 bg-background p-4 leading-loose">
+                {parts.map((part, partIndex) => (
+                  <span key={partIndex}>
+                    {part}
+                    {partIndex < parts.length - 1 && (
+                      <button
+                        type="button"
+                        onClick={() => placeWord(sentenceIndex, partIndex)}
+                        className={`mx-1 inline-flex min-h-11 min-w-20 items-center justify-center rounded-lg border px-3 align-middle font-semibold transition-colors ${
+                          placements[sentenceIndex]?.[partIndex]
+                            ? "border-primary/40 bg-primary/10"
+                            : selectedWord !== null
+                              ? "border-dashed border-secondary bg-secondary/10 hover:bg-secondary/20"
+                              : "border-dashed border-primary/30 bg-card"
+                        }`}
+                      >
+                        {placements[sentenceIndex]?.[partIndex] ?? "gap"}
+                      </button>
+                    )}
+                  </span>
+                ))}
+              </p>
+            );
+          })}
+        </div>
+        <div className="mt-5 rounded-lg border border-primary/10 bg-background p-4">
+          <p className="text-sm font-semibold">Word bank</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {bankOrder.map((bankIndex) => {
+              const word = bankWords[bankIndex]!;
+              const usedCount = usedWords.filter((used) => used === word).length;
+              const availableCount = bankWords.filter((candidate) => candidate === word).length;
+              if (usedCount >= availableCount) return null;
+              return (
+                <button
+                  key={bankIndex}
+                  type="button"
+                  aria-pressed={selectedWord === word}
+                  onClick={() => setSelectedWord(selectedWord === word ? null : word)}
+                  className={`min-h-11 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${
+                    selectedWord === word ? "border-secondary bg-secondary/15" : "border-primary/15 bg-card hover:border-primary/40"
+                  }`}
+                >
+                  {word}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        {missed && (
+          <p aria-live="polite" className="mt-4 rounded-lg border border-secondary/30 bg-secondary/10 p-3 text-sm">
+            That word belongs somewhere else, no penalty. Try a different gap.
+          </p>
+        )}
+        {allFilled && (
+          <p aria-live="polite" className="mt-4 rounded-lg border border-primary/20 bg-primary/10 p-4 font-medium">
+            Every gap filled correctly, lovely recall.
+          </p>
+        )}
+      </>
+    );
+  }
+
+  const totalTargets = block.sentences.reduce((sum, sentence) => sum + sentence.targets.length, 0);
+  const foundCount = block.sentences.reduce(
+    (sum, sentence, sentenceIndex) =>
+      sum +
+      (tapped[sentenceIndex] ?? []).filter((wordIndex) =>
+        sentence.targets.some((target) => normaliseWord(target) === normaliseWord(sentence.text.split(/\s+/)[wordIndex] ?? "")),
+      ).length,
+    0,
+  );
+
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      <p className="mt-2 text-sm text-muted-foreground">
+        {block.intro || "Tap the key words hiding in each sentence. There is no penalty for a wrong tap."}
+      </p>
+      <div className="mt-5 grid gap-4">
+        {block.sentences.map((sentence, sentenceIndex) => (
+          <p key={sentenceIndex} className="rounded-lg border border-primary/10 bg-background p-4 leading-loose">
+            {sentence.text.split(/\s+/).map((word, wordIndex) => {
+              const isTapped = (tapped[sentenceIndex] ?? []).includes(wordIndex);
+              const isTarget = sentence.targets.some((target) => normaliseWord(target) === normaliseWord(word));
+              return (
+                <button
+                  key={wordIndex}
+                  type="button"
+                  onClick={() =>
+                    setTapped((current) => ({
+                      ...current,
+                      [sentenceIndex]: (current[sentenceIndex] ?? []).includes(wordIndex)
+                        ? current[sentenceIndex]!
+                        : [...(current[sentenceIndex] ?? []), wordIndex],
+                    }))
+                  }
+                  className={`mx-0.5 inline-flex min-h-11 items-center rounded-lg border px-2 align-middle transition-colors ${
+                    isTapped
+                      ? isTarget
+                        ? "border-primary/40 bg-primary/15 font-semibold"
+                        : "border-transparent bg-secondary/10"
+                      : "border-transparent hover:bg-primary/5"
+                  }`}
+                >
+                  {word}
+                </button>
+              );
+            })}
+          </p>
+        ))}
+      </div>
+      <p aria-live="polite" className="mt-4 text-sm text-muted-foreground">
+        {foundCount} of {totalTargets} key words found
+      </p>
+      {totalTargets > 0 && foundCount === totalTargets && (
+        <p aria-live="polite" className="mt-3 rounded-lg border border-primary/20 bg-primary/10 p-4 font-medium">
+          Every key word found, sharp eyes.
+        </p>
+      )}
+    </>
+  );
+}
+
 export function BlockRenderer({
   block,
   dim,
@@ -761,6 +1157,10 @@ export function BlockRenderer({
       {block.kind === "matching" && <MatchingBlock block={block} />}
       {block.kind === "errormath" && <ErrorReasoningBlock block={block} />}
       {block.kind === "solutions" && <SolutionsBlock block={block} />}
+      {block.kind === "annotator" && <AnnotatorBlock block={block} />}
+      {block.kind === "categorysort" && <CategorySortBlock block={block} />}
+      {block.kind === "sequence" && <SequenceBlock block={block} />}
+      {block.kind === "wordtap" && <WordTapBlock block={block} />}
     </Shell>
   );
 }

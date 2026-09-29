@@ -146,6 +146,59 @@ export const solutionsBlock = z.object({
   items: z.array(z.object({ label: z.string().default(""), text: z.string().default("") })).default([]),
 });
 
+export const annotatorBlock = z.object({
+  kind: z.literal("annotator"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  minutes: minutesField,
+  image: z.string().default(""),
+  pins: z
+    .array(
+      z.object({
+        x: z.number().min(0).max(100),
+        y: z.number().min(0).max(100),
+        label: z.string().default(""),
+        note: z.string().default(""),
+      }),
+    )
+    .default([]),
+});
+
+export const categorySortBlock = z.object({
+  kind: z.literal("categorysort"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  minutes: minutesField,
+  bins: z.array(z.object({ name: z.string().default("") })).default([]),
+  items: z
+    .array(z.object({ text: z.string().default(""), image: z.string().default(""), bin: z.number().int().min(0).default(0) }))
+    .default([]),
+});
+
+export const sequenceBlock = z.object({
+  kind: z.literal("sequence"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  minutes: minutesField,
+  items: z.array(z.object({ text: z.string().default("") })).default([]),
+});
+
+export const wordTapBlock = z.object({
+  kind: z.literal("wordtap"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  minutes: minutesField,
+  mode: z.enum(["tap", "gap"]).default("tap"),
+  sentences: z
+    .array(z.object({ text: z.string().default(""), targets: z.array(z.string()).default([]) }))
+    .default([]),
+  bank: z.array(z.string()).default([]),
+});
+
 export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   conceptBlock,
   revealBlock,
@@ -162,6 +215,10 @@ export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   matchingBlock,
   errorReasoningBlock,
   solutionsBlock,
+  annotatorBlock,
+  categorySortBlock,
+  sequenceBlock,
+  wordTapBlock,
 ]);
 
 export type WorksheetBlock = z.infer<typeof worksheetBlockSchema>;
@@ -173,6 +230,7 @@ export const worksheetSchema = z.object({
   slug: z.string().trim().max(120).default(""),
   subject: z.string().trim().min(1).max(80).default("GCSE Biology"),
   subjects: z.array(z.string()).default([]),
+  year_group: z.string().trim().max(20).default(""),
   exam_boards: z.array(z.string()).default([]),
   science_types: z.array(z.string()).default([]),
   tiers: z.array(z.string()).default([]),
@@ -193,6 +251,7 @@ export type Worksheet = {
   slug: string;
   subject: string;
   subjects: string[];
+  year_group: string;
   exam_boards: string[];
   science_types: string[];
   tiers: string[];
@@ -222,6 +281,10 @@ export const blockLabels: Record<BlockKind, string> = {
   matching: "Matching matrix",
   errormath: "Spot the mistake",
   solutions: "Solutions vault",
+  annotator: "Diagram labeller",
+  categorysort: "Category sort",
+  sequence: "Sequence ordering",
+  wordtap: "Keyword tap or gap fill",
 };
 
 /** Teacher-facing drawer groups. Students never see these level names, only the task titles. */
@@ -239,12 +302,12 @@ export const blockCategories: { label: string; hint: string; kinds: BlockKind[] 
   {
     label: "Level 1, pure recognition",
     hint: "Gentle first contact with the key ideas, no pressure.",
-    kinds: ["oddoneout", "flashcards", "truefalse", "mcq"],
+    kinds: ["oddoneout", "flashcards", "truefalse", "mcq", "wordtap"],
   },
   {
     label: "Level 2, structure and matching",
-    hint: "Linking symbols, terms and meanings.",
-    kinds: ["matching"],
+    hint: "Linking symbols, terms, diagrams and sequences.",
+    kinds: ["matching", "annotator", "categorysort", "sequence"],
   },
   {
     label: "Level 3, context and error reasoning",
@@ -337,6 +400,38 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
       return { kind, id, title: "", minutes: 0, scenario: "", questions: [{ text: "", hint: "", answer: "" }] };
     case "solutions":
       return { kind, id, title: "Solutions vault", intro: "", items: [{ label: "", text: "" }] };
+    case "annotator":
+      return { kind, id, title: "", intro: "", minutes: 0, image: "", pins: [] };
+    case "categorysort":
+      return {
+        kind,
+        id,
+        title: "",
+        intro: "",
+        minutes: 0,
+        bins: [{ name: "" }, { name: "" }],
+        items: [{ text: "", image: "", bin: 0 }],
+      };
+    case "sequence":
+      return {
+        kind,
+        id,
+        title: "",
+        intro: "",
+        minutes: 0,
+        items: [{ text: "" }, { text: "" }, { text: "" }],
+      };
+    case "wordtap":
+      return {
+        kind,
+        id,
+        title: "",
+        intro: "",
+        minutes: 0,
+        mode: "tap",
+        sentences: [{ text: "", targets: [] }],
+        bank: [],
+      };
   }
 };
 

@@ -10,7 +10,7 @@ import { WorksheetBlocks } from "@/components/worksheet-blocks";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { BlockDrawer, BlockEditor } from "@/components/admin-block-editors";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
-import { compareLessons, EXAM_BOARDS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
+import { compareLessons, EXAM_BOARDS, isKs3Subject, KS3_YEARS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
 import {
   blockLabels,
   cloneBlock,
@@ -50,6 +50,7 @@ const emptyDraft = (): Draft => ({
   slug: "",
   subject: "GCSE Biology",
   subjects: [],
+  year_group: "",
   exam_boards: [],
   science_types: [],
   tiers: [],
@@ -110,6 +111,7 @@ function AdminWorksheets() {
   const [filterBoard, setFilterBoard] = useState("All");
   const [managingTopics, setManagingTopics] = useState(false);
   const [topicSubject, setTopicSubject] = useState<string>(SUBJECTS[0]);
+  const [topicYear, setTopicYear] = useState<string>(KS3_YEARS[0]);
   const [newTopicTitle, setNewTopicTitle] = useState("");
   const [editingTopicId, setEditingTopicId] = useState<string | null>(null);
   const [editingTopicTitle, setEditingTopicTitle] = useState("");
@@ -142,20 +144,23 @@ function AdminWorksheets() {
   };
 
   const subjectTopics = useMemo(
-    () => topics.filter((topic) => topic.subject === topicSubject).sort((a, b) => a.topic_order - b.topic_order),
-    [topics, topicSubject],
+    () =>
+      topics
+        .filter((topic) => topic.subject === topicSubject && (!isKs3Subject(topicSubject) || topic.year_group === topicYear))
+        .sort((a, b) => a.topic_order - b.topic_order),
+    [topics, topicSubject, topicYear],
   );
 
-  const addTopic = async (subject: string, title: string) => {
+  const addTopic = async (subject: string, title: string, yearGroup = "") => {
     const trimmed = title.trim();
     if (!trimmed) return;
     setBusy(true);
     try {
-      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title: trimmed } });
+      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title: trimmed, year_group: yearGroup } });
       setNewTopicTitle("");
       const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
       setTopics(topicRows);
-      setStatus(`Topic "${trimmed}" added to ${subject}.`);
+      setStatus(`Topic "${trimmed}" added to ${yearGroup ? `${yearGroup} ` : ""}${subject}.`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not add that topic.");
     } finally {
@@ -187,7 +192,9 @@ function AdminWorksheets() {
     next[index] = b;
     next[target] = a;
     setTopics((current) => {
-      const others = current.filter((topic) => topic.subject !== topicSubject);
+      const others = current.filter(
+        (topic) => !(topic.subject === topicSubject && (!isKs3Subject(topicSubject) || topic.year_group === topicYear)),
+      );
       return [...others, ...next.map((topic, i) => ({ ...topic, topic_order: i }))];
     });
     await reorderTopics({ data: { passcode: getStoredAdminPasscode(), orderedIds: next.map((topic) => topic.id) } });
@@ -200,7 +207,9 @@ function AdminWorksheets() {
     if (!title) return;
     setBusy(true);
     try {
-      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title } });
+      await createTopic({
+        data: { passcode: getStoredAdminPasscode(), subject, title, year_group: draft.year_group },
+      });
       const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
       setTopics(topicRows);
       update({ chapter_title: title });
@@ -242,22 +251,28 @@ function AdminWorksheets() {
   );
 
   const tree = useMemo(() => {
-    const bySubject = new Map<string, Map<string, Worksheet[]>>();
+    const yearRank = (year: string) => {
+      const index = KS3_YEARS.indexOf(year as (typeof KS3_YEARS)[number]);
+      return index === -1 ? KS3_YEARS.length : index;
+    };
+    const bySubject = new Map<string, Map<string, { chapter: string; year: string; lessons: Worksheet[] }>>();
     for (const item of filtered) {
       const subject = item.subjects[0] ?? item.subject ?? "General";
       const chapter = item.chapter_title || "General";
+      const year = isKs3Subject(subject) ? item.year_group : "";
+      const key = `${year}||${chapter}`;
       if (!bySubject.has(subject)) bySubject.set(subject, new Map());
       const chapters = bySubject.get(subject)!;
-      if (!chapters.has(chapter)) chapters.set(chapter, []);
-      chapters.get(chapter)!.push(item);
+      if (!chapters.has(key)) chapters.set(key, { chapter, year, lessons: [] });
+      chapters.get(key)!.lessons.push(item);
     }
     return [...bySubject.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([subject, chapters]) => ({
         subject,
-        chapters: [...chapters.entries()]
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([chapter, lessons]) => ({ chapter, lessons: [...lessons].sort(compareLessons) })),
+        chapters: [...chapters.values()]
+          .sort((a, b) => yearRank(a.year) - yearRank(b.year) || a.chapter.localeCompare(b.chapter))
+          .map((group) => ({ ...group, lessons: [...group.lessons].sort(compareLessons) })),
       }));
   }, [filtered]);
 
@@ -275,11 +290,12 @@ function AdminWorksheets() {
     setStatus("");
   };
 
-  const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[]) => {
+  const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[], year = "") => {
     openDraft({
       ...emptyDraft(),
       subject,
       subjects: [subject],
+      year_group: year,
       chapter_title: chapter,
       lesson_number: suggestLessonNumber(lessons),
       lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
@@ -368,10 +384,32 @@ function AdminWorksheets() {
               ))}
             </select>
           </div>
+          {isKs3Subject(topicSubject) && (
+            <div className="grid gap-2">
+              <Label>Year group</Label>
+              <div className="flex flex-wrap gap-2">
+                {KS3_YEARS.map((year) => (
+                  <button
+                    key={year}
+                    type="button"
+                    aria-pressed={topicYear === year}
+                    onClick={() => { setTopicYear(year); setEditingTopicId(null); }}
+                    className={`min-h-11 rounded-lg border px-4 py-2 text-sm transition-colors ${
+                      topicYear === year
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-primary/20 bg-background hover:border-primary/40"
+                    }`}
+                  >
+                    {year}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="grid gap-2">
             {subjectTopics.length === 0 && (
               <p className="rounded-lg border border-dashed border-primary/25 p-4 text-sm text-muted-foreground">
-                No topics for {topicSubject} yet. Add your first one below.
+                No topics for {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject} yet. Add your first one below.
               </p>
             )}
             {subjectTopics.map((topic, index) => (
@@ -407,16 +445,18 @@ function AdminWorksheets() {
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <div className="grid min-w-0 flex-1 gap-2">
-              <Label htmlFor="new-topic">Add a topic to {topicSubject}</Label>
+              <Label htmlFor="new-topic">
+                Add a topic to {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject}
+              </Label>
               <Input
                 id="new-topic"
                 value={newTopicTitle}
                 onChange={(e) => setNewTopicTitle(e.target.value)}
                 placeholder="e.g. B1: Cell structure and transport"
-                onKeyDown={(e) => { if (e.key === "Enter") void addTopic(topicSubject, newTopicTitle); }}
+                onKeyDown={(e) => { if (e.key === "Enter") void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : ""); }}
               />
             </div>
-            <Button variant="brand" disabled={busy || !newTopicTitle.trim()} onClick={() => void addTopic(topicSubject, newTopicTitle)}>
+            <Button variant="brand" disabled={busy || !newTopicTitle.trim()} onClick={() => void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : "")}>
               <Plus /> Add topic
             </Button>
           </div>
@@ -469,9 +509,11 @@ function AdminWorksheets() {
                 <h3 className="font-display text-xl font-extrabold">{group.subject}</h3>
                 <div className="grid gap-4">
                   {group.chapters.map((chapterGroup) => (
-                    <div key={chapterGroup.chapter} className="card-surface p-5">
+                    <div key={`${chapterGroup.year}||${chapterGroup.chapter}`} className="card-surface p-5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h4 className="font-display text-lg font-bold">{chapterGroup.chapter}</h4>
+                        <h4 className="font-display text-lg font-bold">
+                          {chapterGroup.year ? `${chapterGroup.year} · ` : ""}{chapterGroup.chapter}
+                        </h4>
                         <p className="text-xs text-muted-foreground">
                           {chapterGroup.lessons.length} {chapterGroup.lessons.length === 1 ? "lesson" : "lessons"}
                         </p>
@@ -530,7 +572,7 @@ function AdminWorksheets() {
                       <Button
                         variant="brand"
                         className="mt-4"
-                        onClick={() => addLessonToTopic(group.subject, chapterGroup.chapter, chapterGroup.lessons)}
+                        onClick={() => addLessonToTopic(group.subject, chapterGroup.chapter, chapterGroup.lessons, chapterGroup.year)}
                       >
                         <Plus /> Add lesson to this topic
                       </Button>
@@ -581,6 +623,28 @@ function AdminWorksheets() {
                 <Input id="slug" value={draft.slug} onChange={(e) => update({ slug: e.target.value })} placeholder="cell-structure" />
               </div>
               <TagPicker label="Subject (choose all that apply)" options={SUBJECTS} selected={draft.subjects} onChange={(subjects) => update({ subjects })} />
+              {isKs3Subject(draft.subjects[0] ?? draft.subject) && (
+                <div className="grid gap-2">
+                  <Label>Year group</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {KS3_YEARS.map((year) => (
+                      <button
+                        key={year}
+                        type="button"
+                        aria-pressed={draft.year_group === year}
+                        onClick={() => update({ year_group: draft.year_group === year ? "" : year })}
+                        className={`min-h-11 rounded-lg border px-4 py-2 text-sm transition-colors ${
+                          draft.year_group === year
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-primary/20 bg-background hover:border-primary/40"
+                        }`}
+                      >
+                        {year}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <TagPicker label="Exam boards" options={EXAM_BOARDS} selected={draft.exam_boards} onChange={(exam_boards) => update({ exam_boards })} />
               <TagPicker label="Combined or triple science" options={SCIENCE_TYPES} selected={draft.science_types} onChange={(science_types) => update({ science_types })} />
               <TagPicker label="Level" options={TIERS} selected={draft.tiers} onChange={(tiers) => update({ tiers })} />
@@ -594,7 +658,11 @@ function AdminWorksheets() {
                   {(() => {
                     const draftSubject = draft.subjects[0] ?? draft.subject;
                     const options = topics
-                      .filter((topic) => topic.subject === draftSubject)
+                      .filter(
+                        (topic) =>
+                          topic.subject === draftSubject &&
+                          (!isKs3Subject(draftSubject) || topic.year_group === draft.year_group),
+                      )
                       .sort((a, b) => a.topic_order - b.topic_order);
                     const known = draft.chapter_title === "General" || options.some((topic) => topic.title === draft.chapter_title);
                     return (
@@ -612,7 +680,10 @@ function AdminWorksheets() {
                             }
                             setNewTopicForDraft(false);
                             const lessons = items.filter(
-                              (item) => (item.subjects[0] ?? item.subject) === draftSubject && item.chapter_title === value,
+                              (item) =>
+                                (item.subjects[0] ?? item.subject) === draftSubject &&
+                                item.chapter_title === value &&
+                                (!isKs3Subject(draftSubject) || item.year_group === draft.year_group),
                             );
                             update({
                               chapter_title: value,
