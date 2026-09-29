@@ -152,7 +152,14 @@ export const deleteWorksheet = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export type CurriculumTopic = { id: string; subject: string; year_group: string; title: string; topic_order: number };
+export type CurriculumTopic = {
+  id: string;
+  subject: string;
+  year_group: string;
+  exam_board: string;
+  title: string;
+  topic_order: number;
+};
 
 export const adminListTopics = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => z.object({ passcode: z.string() }).parse(data))
@@ -161,9 +168,10 @@ export const adminListTopics = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("curriculum_topics")
-      .select("id, subject, year_group, title, topic_order")
+      .select("id, subject, year_group, exam_board, title, topic_order")
       .order("subject")
       .order("year_group")
+      .order("exam_board")
       .order("topic_order");
     if (error) throw new Error("Could not load topics");
     return (rows ?? []) as CurriculumTopic[];
@@ -172,7 +180,13 @@ export const adminListTopics = createServerFn({ method: "POST" })
 export const adminCreateTopic = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) =>
     z
-      .object({ passcode: z.string(), subject: z.string(), title: z.string(), year_group: z.string().default("") })
+      .object({
+        passcode: z.string(),
+        subject: z.string(),
+        title: z.string(),
+        year_group: z.string().default(""),
+        exam_board: z.string().default("General / All Boards"),
+      })
       .parse(data),
   )
   .handler(async ({ data }): Promise<CurriculumTopic> => {
@@ -185,15 +199,22 @@ export const adminCreateTopic = createServerFn({ method: "POST" })
       .select("topic_order")
       .eq("subject", data.subject)
       .eq("year_group", data.year_group)
+      .eq("exam_board", data.exam_board)
       .order("topic_order", { ascending: false })
       .limit(1);
     const last = (existing?.[0] as { topic_order: number } | undefined)?.topic_order ?? -1;
     const { data: row, error } = await supabaseAdmin
       .from("curriculum_topics")
-      .insert({ subject: data.subject, year_group: data.year_group, title, topic_order: last + 1 })
-      .select("id, subject, year_group, title, topic_order")
+      .insert({
+        subject: data.subject,
+        year_group: data.year_group,
+        exam_board: data.exam_board,
+        title,
+        topic_order: last + 1,
+      })
+      .select("id, subject, year_group, exam_board, title, topic_order")
       .single();
-    if (error) throw new Error("That topic could not be added, it may already exist for this subject and year.");
+    if (error) throw new Error("That topic could not be added, it may already exist for this subject, year and exam board.");
     return row as CurriculumTopic;
   });
 
