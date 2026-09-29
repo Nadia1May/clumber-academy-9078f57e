@@ -190,6 +190,27 @@ function AdminWorksheets() {
     await reorderTopics({ data: { passcode: getStoredAdminPasscode(), orderedIds: next.map((topic) => topic.id) } });
   };
 
+  const addTopicFromDraft = async () => {
+    if (!draft) return;
+    const subject = draft.subjects[0] ?? draft.subject;
+    const title = draftTopicTitle.trim();
+    if (!title) return;
+    setBusy(true);
+    try {
+      await createTopic({ data: { passcode: getStoredAdminPasscode(), subject, title } });
+      const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
+      setTopics(topicRows);
+      update({ chapter_title: title });
+      setNewTopicForDraft(false);
+      setDraftTopicTitle("");
+      setStatus(`Topic "${title}" added to ${subject} and selected for this lesson.`);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not add that topic.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const deleteTopic = async (topic: CurriculumTopic) => {
     if (!confirm(`Remove the topic "${topic.title}" from the dropdown list? Lessons already in it will keep their topic name.`)) return;
     setBusy(true);
@@ -574,7 +595,6 @@ function AdminWorksheets() {
                           {!known && <option value="__custom__">{draft.chapter_title} (current, not in topic list)</option>}
                           <option value="__new__">＋ Add a new topic…</option>
                         </select>
-                        {draft.chapter_title === "__new__" || (!known && draft.chapter_title !== "General") ? null : null}
                         {newTopicForDraft && (
                           <div className="flex flex-wrap items-end gap-2">
                             <div className="grid min-w-0 flex-1 gap-2">
