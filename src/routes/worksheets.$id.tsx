@@ -151,7 +151,7 @@ function WorksheetPage() {
         <nav className="mt-8 flex flex-wrap items-center justify-between gap-3" aria-label="Lesson navigation">
           {prev ? (
             <Button asChild variant="ghost">
-              <Link to="/worksheets/$id" params={{ id: prev.slug || prev.id }}>
+              <Link to="/worksheets/$id" params={{ id: prev.id }}>
                 <ArrowLeft /> Previous lesson
               </Link>
             </Button>
@@ -160,7 +160,7 @@ function WorksheetPage() {
           )}
           {next && (
             <Button asChild variant="brand">
-              <Link to="/worksheets/$id" params={{ id: next.slug || next.id }}>
+              <Link to="/worksheets/$id" params={{ id: next.id }}>
                 Next lesson <ArrowRight />
               </Link>
             </Button>
