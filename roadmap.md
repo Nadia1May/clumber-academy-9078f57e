@@ -28,4 +28,5 @@
 - [x] Warm cream chapter cards with lesson rows ordered by lesson number, calm empty state.
 - [x] Admin curriculum tree: lessons grouped by subject and topic, "Add lesson to this topic" pre-fills chapter and next lesson number.
 - [x] Editable curriculum topics: Manage topics panel per subject (add, rename, reorder, delete), topic dropdown in the lesson editor with inline add and lesson number suggestion.
-- [ ] Step 3: flipped learning engine (task blocks, sticky task bar with timers, Lesson 1.1 seed).
+- [x] Step 3: flipped learning engine (task blocks, sticky task bar with timers, Lesson 1.1 seed).
+- [x] Board-specific curriculum topics: exam board selector in Manage topics, topics saved per subject + board (existing 9 Biology topics set to Edexcel), chapter dropdown filters by the lesson's board, Student Hub roadmap shows only the chosen board's chapters.
