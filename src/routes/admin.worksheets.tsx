@@ -391,18 +391,33 @@ function AdminWorksheets() {
               These are the topic lists that appear in the lesson editor dropdown. Add your exam board's topics in your own wording and order, nothing is pre-filled.
             </p>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="topic-subject">Subject</Label>
-            <select
-              id="topic-subject"
-              value={topicSubject}
-              onChange={(e) => { setTopicSubject(e.target.value); setEditingTopicId(null); }}
-              className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3 sm:max-w-sm"
-            >
-              {SUBJECTS.map((subject) => (
-                <option key={subject} value={subject}>{subject}</option>
-              ))}
-            </select>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor="topic-subject">Subject</Label>
+              <select
+                id="topic-subject"
+                value={topicSubject}
+                onChange={(e) => { setTopicSubject(e.target.value); setEditingTopicId(null); }}
+                className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+              >
+                {SUBJECTS.map((subject) => (
+                  <option key={subject} value={subject}>{subject}</option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="topic-board">Exam board</Label>
+              <select
+                id="topic-board"
+                value={topicBoard}
+                onChange={(e) => { setTopicBoard(e.target.value); setEditingTopicId(null); }}
+                className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+              >
+                {TOPIC_BOARDS.map((board) => (
+                  <option key={board} value={board}>{board}</option>
+                ))}
+              </select>
+            </div>
           </div>
           {isKs3Subject(topicSubject) && (
             <div className="grid gap-2">
