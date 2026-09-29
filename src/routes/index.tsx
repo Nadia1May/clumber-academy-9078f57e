@@ -30,7 +30,7 @@ function Index() {
     <div>
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-16">
         <div className="grid gap-4 md:grid-cols-12">
-          <div className="animate-rise flex min-h-[430px] flex-col justify-end rounded-lg bg-primary p-7 text-primary-foreground md:col-span-12 md:p-12">
+          <div className="animate-rise flex min-h-[430px] flex-col justify-end rounded-lg bg-primary p-7 text-primary-foreground md:col-span-7 md:p-12">
             <p className="mb-auto text-xs text-primary-foreground/65">Online science tuition · KS3 · GCSE · A-Level Biology</p>
              <h1 className="max-w-4xl font-extrabold leading-[1.08]">Online Science & Biology Tutor for <span className="text-secondary-tint">Neurodivergent Learners</span></h1>
              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/80">Supportive, personalised science tuition from an experienced tutor with background across mainstream and alternative provision settings. Learn on your own path, at your own pace. </p>
