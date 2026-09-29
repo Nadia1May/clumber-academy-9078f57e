@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Brain, Check, FlaskConical, HeartHandshake, Home, Sparkles, Star } from "lucide-react";
+import { ArrowDown, ArrowRight, BookOpen, Brain, Check, FlaskConical, HeartHandshake, Home, Sparkles, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import nadiaPortrait from "@/assets/nadia-portrait.jpg.asset.json";
 import { coverFor } from "@/lib/blog-fallbacks";
@@ -41,14 +41,24 @@ function Index() {
           </div>
 
 
-          <InfoCard icon={<Brain />} eyebrow="Primary focus" title="KS3 & GCSE Science">Biology, Chemistry and Physics taught in clear, manageable steps.</InfoCard>
-          <InfoCard icon={<FlaskConical />} eyebrow="Specialist support" title="A-Level Biology">Personalised help with challenging topics and exam preparation.</InfoCard>
-          <div className="rounded-lg bg-secondary p-7 text-secondary-foreground md:col-span-4">
-            <Sparkles className="size-6" />
-            <h3 className="mt-8 font-bold">A calmer way to learn</h3>
-            <p className="mt-3 leading-relaxed text-secondary-foreground/85">No pressure scores or comparison. Choose a small activity, work in your own way and pause whenever you need.</p>
-            <Button asChild variant="inverse" className="mt-6"><Link to="/student-hub">Visit Student Hub <ArrowRight /></Link></Button>
-          </div>
+          <article className="card-surface flex flex-col rounded-lg p-7 md:col-span-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <FlaskConical className="size-7 shrink-0 text-secondary" aria-hidden="true" />
+              <span className="rounded-full bg-secondary/15 px-3 py-1 text-sm font-semibold text-secondary">Live Tuition</span>
+            </div>
+            <h3 className="mt-6 font-bold">1-on-1 Online Tuition</h3>
+            <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">Calm, individualised support for KS3, GCSE, and A-Level.</p>
+            <Button asChild variant="brand" className="mt-8"><Link to="/tuition">Explore Services &amp; Fees <ArrowDown /></Link></Button>
+          </article>
+          <article className="card-surface flex flex-col rounded-lg p-7 md:col-span-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <Sparkles className="size-7 shrink-0 text-secondary" aria-hidden="true" />
+              <span className="rounded-full bg-secondary/15 px-3 py-1 text-sm font-semibold text-secondary">Student Hub</span>
+            </div>
+            <h3 className="mt-6 font-bold">The Student Hub</h3>
+            <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">Low-pressure retrieval tasks, interactive tools, and revision resources.</p>
+            <Button asChild variant="brand" className="mt-8"><Link to="/student-hub">Visit Student Hub <ArrowRight /></Link></Button>
+          </article>
         </div>
       </section>
 
@@ -116,9 +126,6 @@ My sessions break down KS3 and GCSE Science, along with A-Level Biology into cle
   );
 }
 
-function InfoCard({ icon, eyebrow, title, children }: { icon: React.ReactNode; eyebrow: string; title: string; children: React.ReactNode }) {
-  return <div className="card-surface rounded-lg p-7 md:col-span-4"><div className="flex items-center justify-between gap-4"><span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-secondary/10 text-secondary">{icon}</span><span className="text-xs text-muted-foreground">{eyebrow}</span></div><h3 className="mt-8 font-bold">{title}</h3><p className="mt-3 leading-relaxed text-muted-foreground">{children}</p></div>;
-}
 
 function Feature({ icon, title, children, wide = false, accent = "orange" }: { icon: React.ReactNode; title: string; children: React.ReactNode; wide?: boolean; accent?: "green" | "orange" }) {
   const chip = accent === "green" ? "bg-primary/10 text-primary" : "bg-secondary/15 text-secondary";
