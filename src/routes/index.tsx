@@ -48,7 +48,7 @@ function Index() {
             </div>
             <h3 className="mt-6 font-bold">One-to-One Online Tuition</h3>
             <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">Calm, individualised support for KS3, GCSE, and A-Level.</p>
-            <Button asChild variant="brand" className="mt-8"><Link to="/tuition">Explore Services &amp; Fees <ArrowDown /></Link></Button>
+            <Button asChild variant="brand" className="mt-8"><Link to="/tuition">Explore Services &amp; Fees <ArrowRight /></Link></Button>
           </article>
           <article className="card-surface flex flex-col rounded-lg p-7 md:col-span-6">
             <div className="flex flex-wrap items-center gap-3">
