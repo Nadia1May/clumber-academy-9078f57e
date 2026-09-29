@@ -32,8 +32,8 @@ function Index() {
         <div className="grid gap-4 md:grid-cols-12">
           <div className="animate-rise flex min-h-[430px] flex-col justify-end rounded-lg bg-primary p-7 text-primary-foreground md:col-span-12 md:p-12">
             <p className="mb-auto text-xs text-primary-foreground/65">Online science tuition · KS3 · GCSE · A-Level Biology</p>
-            <h1 className="max-w-4xl font-extrabold leading-[1.08]">Online Biology Tutor & Study Support for <span className="text-secondary-tint">Neurodivergent Learners</span></h1>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/80">Supportive, personalised biology tuition from an experienced tutor with 5 years' experience supporting neurodivergent learners and students who struggle in mainstream education</p>
+             <h1 className="max-w-4xl font-extrabold leading-[1.08]">Online Science & Biology Tutor for <span className="text-secondary-tint">Neurodivergent Learners</span></h1>
+             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/80">Supportive, personalised science tuition from an experienced tutor with background across mainstream and alternative provision settings. Learn on your own path, at your own pace. </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild variant="brand" size="lg"><Link to="/contact">Book a Free Consultation <ArrowRight /></Link></Button>
               <Button asChild variant="inverse" size="lg"><Link to="/student-hub">Explore Interactive Tools</Link></Button>
@@ -56,12 +56,18 @@ function Index() {
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <div>
             <p className="text-xs text-secondary-tint">Meet Nadia</p>
-            <h2 className="mt-3 max-w-3xl font-extrabold">Support that starts with understanding</h2>
+             <h2 className="mt-3 max-w-3xl font-extrabold">Specialist science tuition grounded in research & empathy </h2>
           </div>
 
           <div className="mt-10 grid items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <img src={nadiaPortrait.url} alt="Nadia, online biology tutor at Clumber Academy" width={512} height={512} className="w-48 rounded-lg border border-primary/15 object-cover shadow-sm sm:w-56 lg:w-full lg:max-w-xs" />
-            <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-primary-foreground/80"><p>Hi, I'm Nadia.</p><p>I'm a Biology graduate currently completing an MRes in Cancer Biology. Over the past five years I’ve supported neurodivergent learners and students who have struggled to access mainstream education through both online tutoring and alternative provision settings.</p><p>My goal is to create a supportive learning environment where students feel understood, capable and confident in their abilities.</p></div>
+             <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-primary-foreground/80"><p>{"\n"}</p><p>Science belongs to everyone. It shouldn't be gatekept behind confusing language, crowded classrooms, or high-pressure environments. I provide calm, supportive online tutoring built on the belief that every learner deserves access to science in a way that genuinely works for their brain. My tutoring is designed to help learners rediscover their confidence and learn at their own pace. 
+
+
+I have a Master's degree (MRes) in Cancer Biology and have been tutoring online since 2021. Additional to one-to-one tutoring, I have worked across both mainstream secondary schools and alternative provisions. That experience showed me how easily bright learners, especially those with additional needs such as ADHD, autism, dyslexia, or school anxiety get shut out by traditional teaching settings. 
+
+
+My sessions break down KS3 and GCSE Science, along with A-Level Biology into clear, visual, bite-sized steps. Sessions are low simulation with no pressure and no shame in getting things wrong or not knowing. Just a patient and encouraging space where learners can actually enjoy learning and feel ready for their exams. </p><p>{"\n"}</p></div>
           </div>
         </div>
       </section>
@@ -69,9 +75,9 @@ function Index() {
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6">
         <SectionHeading label="Who I support" title="Learning shaped around the student" />
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          <Feature accent="green" icon={<Brain />} title="Neurodivergent Learners">Students with ADHD, Autism, Dyslexia and other learning differences who benefit from a personalised, flexible and supportive approach to learning.</Feature>
-          <Feature accent="green" icon={<Home />} title="Home-Educated Students">Tailored Biology tuition and study support for home-educated learners preparing for GCSEs and beyond.</Feature>
-          <Feature accent="green" icon={<HeartHandshake />} title="Students Struggling in Mainstream">Supportive online sessions for learners experiencing anxiety, school avoidance, alternative provision placements, or difficulties accessing traditional classrooms.</Feature>
+           <Feature accent="green" icon={<Brain />} title="Neurodivergent Learners">Students with ADHD, Autism, Dyslexia or processing differences who benefit from a calm, flexible approach free from sensory overload. </Feature>
+           <Feature accent="green" icon={<Home />} title="Home-Educated Students">Structured science support for home-educated families preparing for GCSEs and iGCSEs, bridging the gap between independent study and exam readiness. </Feature>
+           <Feature accent="green" icon={<HeartHandshake />} title="Students Struggling in Mainstream">Supportive online one-to-one sessions for learners experiencing school anxiety, burnout, or attendance barriers, rebuilding their confidence one step at a time.</Feature>
         </div>
       </section>
 
@@ -79,9 +85,9 @@ function Index() {
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <SectionHeading label="How I can help" title="Practical support, without the overwhelm" />
           <div className="mt-10 grid gap-4 md:grid-cols-12">
-            <Feature wide icon={<FlaskConical />} title="Biology Tuition">Personalised GCSE and A-Level Biology support tailored to your learning style, goals and confidence level.</Feature>
-            <Feature wide icon={<BookOpen />} title="Study Skills & Organisation">Support with revision planning, time management, organisation, accountability and developing effective study habits.</Feature>
-            <Feature wide icon={<Sparkles />} title="Confidence & Academic Mindset">Helping students build confidence, reduce overwhelm and develop a positive relationship with learning.</Feature>
+             <Feature wide icon={<FlaskConical />} title="Tailored Science Tuition">Specialist one-to-one support for KS3 and GCSE Science, along with A-Level Biology. Concepts are broken down into visual steps that match your learning needs. </Feature>
+             <Feature wide icon={<BookOpen />} title="Executive Function & Study Skills ">Gentle support with revision planning, task breakdown, and organisation habits that actually work with neurodivergent working memory.</Feature>
+             <Feature wide icon={<Sparkles />} title="Confidence & Shame-Free Learning">Rebuilding academic self-belief in a patient, low-pressure space. No comparisons and no shame in getting things wrong or not knowing. </Feature>
           </div>
           <Button asChild size="lg" className="mt-8"><Link to="/tuition">Explore tuition and pricing <ArrowRight /></Link></Button>
         </div>
