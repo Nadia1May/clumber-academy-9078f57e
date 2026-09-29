@@ -301,11 +301,96 @@ function AdminWorksheets() {
           <p className="mt-2 max-w-2xl text-muted-foreground">Your curriculum at a glance. Lessons are grouped by subject and topic, exactly as students see them in the Student Hub. Use "Add lesson to this topic" to grow a topic, and the chapter and lesson number are filled in for you.</p>
         </div>
         {!draft && (
-          <Button size="lg" onClick={() => { setDraft(emptyDraft()); setStatus(""); }}>
-            <Plus /> Add new worksheet
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              size="lg"
+              variant={managingTopics ? "default" : "brand"}
+              onClick={() => { setManagingTopics((current) => !current); setStatus(""); }}
+            >
+              <FolderCog /> Manage topics
+            </Button>
+            <Button size="lg" onClick={() => { setDraft(emptyDraft()); setManagingTopics(false); setStatus(""); }}>
+              <Plus /> Add new worksheet
+            </Button>
+          </div>
         )}
       </div>
+
+      {managingTopics && !draft && (
+        <div className="mt-8 grid gap-5 rounded-lg border border-primary/10 bg-card p-6">
+          <div>
+            <h3 className="font-display text-xl font-extrabold">Curriculum topics</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              These are the topic lists that appear in the lesson editor dropdown. Add your exam board's topics in your own wording and order, nothing is pre-filled.
+            </p>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="topic-subject">Subject</Label>
+            <select
+              id="topic-subject"
+              value={topicSubject}
+              onChange={(e) => { setTopicSubject(e.target.value); setEditingTopicId(null); }}
+              className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3 sm:max-w-sm"
+            >
+              {SUBJECTS.map((subject) => (
+                <option key={subject} value={subject}>{subject}</option>
+              ))}
+            </select>
+          </div>
+          <div className="grid gap-2">
+            {subjectTopics.length === 0 && (
+              <p className="rounded-lg border border-dashed border-primary/25 p-4 text-sm text-muted-foreground">
+                No topics for {topicSubject} yet. Add your first one below.
+              </p>
+            )}
+            {subjectTopics.map((topic, index) => (
+              <div key={topic.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/10 bg-background px-4 py-3">
+                <span className="inline-flex min-w-8 justify-center rounded-lg border border-primary/20 bg-primary/5 px-2 py-1 text-sm font-semibold text-primary">
+                  {index + 1}
+                </span>
+                {editingTopicId === topic.id ? (
+                  <>
+                    <Input
+                      value={editingTopicTitle}
+                      onChange={(e) => setEditingTopicTitle(e.target.value)}
+                      className="min-w-0 flex-1"
+                      autoFocus
+                      onKeyDown={(e) => { if (e.key === "Enter") void saveTopicRename(); if (e.key === "Escape") setEditingTopicId(null); }}
+                    />
+                    <Button variant="ghost" size="icon" aria-label="Save topic name" disabled={busy} onClick={() => void saveTopicRename()}><Check /></Button>
+                    <Button variant="ghost" size="icon" aria-label="Cancel rename" onClick={() => setEditingTopicId(null)}><X /></Button>
+                  </>
+                ) : (
+                  <>
+                    <p className="min-w-0 flex-1 font-semibold">{topic.title}</p>
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="icon" aria-label="Move topic up" disabled={index === 0} onClick={() => void moveTopic(index, -1)}><ArrowUp /></Button>
+                      <Button variant="ghost" size="icon" aria-label="Move topic down" disabled={index === subjectTopics.length - 1} onClick={() => void moveTopic(index, 1)}><ArrowDown /></Button>
+                      <Button variant="ghost" size="icon" aria-label="Rename topic" onClick={() => { setEditingTopicId(topic.id); setEditingTopicTitle(topic.title); }}><Pencil /></Button>
+                      <Button variant="ghost" size="icon" aria-label="Remove topic" className="text-secondary" onClick={() => void deleteTopic(topic)}><Trash2 /></Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="grid min-w-0 flex-1 gap-2">
+              <Label htmlFor="new-topic">Add a topic to {topicSubject}</Label>
+              <Input
+                id="new-topic"
+                value={newTopicTitle}
+                onChange={(e) => setNewTopicTitle(e.target.value)}
+                placeholder="e.g. B1: Cell structure and transport"
+                onKeyDown={(e) => { if (e.key === "Enter") void addTopic(topicSubject, newTopicTitle); }}
+              />
+            </div>
+            <Button variant="brand" disabled={busy || !newTopicTitle.trim()} onClick={() => void addTopic(topicSubject, newTopicTitle)}>
+              <Plus /> Add topic
+            </Button>
+          </div>
+        </div>
+      )}
 
       {status && <p className="mt-4 rounded-lg border border-primary/15 bg-card px-4 py-3 text-sm">{status}</p>}
 
