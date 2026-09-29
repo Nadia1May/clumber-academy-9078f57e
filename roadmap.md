@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Step 1, polish, £40 KS3/GCSE prices, unified 3-colour palette, type scale, homepage bento hero
+- [x] Step 2, unified admin page with tabs and visual curriculum tree, teacher-defined topic dropdowns
+- [x] Step 3 Stage A, flipped learning engine: scavenger hunt, breather, odd one out, true/false, gentle MCQ, matching matrix, spot the mistake, solutions vault, universal sticky task timer bar with chimes, image uploads inside blocks, Lesson 1.1 seeded template
+- [ ] Step 3 Stage B, remaining wishlist blocks: diagram annotator with hotspot pins, category bins, sentence word-tap, sequence sorting, scale ladder, cause-mechanism-outcome chain, because-clause, compare matrix, what happens next, mark-scheme keyword gap fill
+
 - [x] Build the approved Clumber Academy website.
 - [x] Make the Student Hub expandable for future interactive worksheets.
 - [x] Use low-pressure, neurodivergent-friendly activities without grades or progress tracking.

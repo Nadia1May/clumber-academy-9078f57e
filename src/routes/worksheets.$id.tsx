@@ -13,7 +13,11 @@ import { timedTasks } from "@/lib/worksheet-types";
 const worksheetQuery = (id: string) =>
   queryOptions({
     queryKey: ["worksheet", id],
-    queryFn: () => getPublishedWorksheet({ data: { id } }),
+    queryFn: async () => {
+      const worksheet = await getPublishedWorksheet({ data: { id } });
+      if (!worksheet) throw notFound();
+      return worksheet;
+    },
   });
 
 const publishedQuery = queryOptions({
@@ -24,7 +28,6 @@ const publishedQuery = queryOptions({
 export const Route = createFileRoute("/worksheets/$id")({
   loader: async ({ params, context }) => {
     const worksheet = await context.queryClient.ensureQueryData(worksheetQuery(params.id));
-    if (!worksheet) throw notFound();
     await context.queryClient.ensureQueryData(publishedQuery);
     return worksheet;
   },
@@ -148,7 +151,7 @@ function WorksheetPage() {
         <nav className="mt-8 flex flex-wrap items-center justify-between gap-3" aria-label="Lesson navigation">
           {prev ? (
             <Button asChild variant="ghost">
-              <Link to="/worksheets/$id" params={{ id: prev.slug || prev.id }}>
+              <Link to="/worksheets/$id" params={{ id: prev.id }}>
                 <ArrowLeft /> Previous lesson
               </Link>
             </Button>
@@ -157,7 +160,7 @@ function WorksheetPage() {
           )}
           {next && (
             <Button asChild variant="brand">
-              <Link to="/worksheets/$id" params={{ id: next.slug || next.id }}>
+              <Link to="/worksheets/$id" params={{ id: next.id }}>
                 Next lesson <ArrowRight />
               </Link>
             </Button>
