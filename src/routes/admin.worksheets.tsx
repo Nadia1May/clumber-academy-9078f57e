@@ -208,8 +208,8 @@ function AdminWorksheets() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-extrabold">Worksheets</h2>
-          <p className="mt-2 max-w-2xl text-muted-foreground">Create and manage the interactive worksheets shown in the Student Hub.</p>
+          <h2 className="font-display text-2xl font-extrabold">Worksheets & Lessons</h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">Your curriculum at a glance. Lessons are grouped by subject and topic, exactly as students see them in the Student Hub. Use "Add lesson to this topic" to grow a topic, and the chapter and lesson number are filled in for you.</p>
         </div>
         {!draft && (
           <Button size="lg" onClick={() => { setDraft(emptyDraft()); setStatus(""); }}>
