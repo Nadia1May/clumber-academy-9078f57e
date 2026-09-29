@@ -1,0 +1,463 @@
+import { useRef, useState } from "react";
+import { ChevronDown, ImagePlus, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { blockCategories, blockLabels, type BlockKind, type WorksheetBlock } from "@/lib/worksheet-types";
+
+export function Field({
+  label,
+  value,
+  onChange,
+  area,
+  mono,
+  rows,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  area?: boolean;
+  mono?: boolean;
+  rows?: number;
+}) {
+  return (
+    <div className="grid gap-2">
+      <Label>{label}</Label>
+      {area ? (
+        <Textarea
+          value={value}
+          rows={rows ?? 4}
+          spellCheck={mono ? false : undefined}
+          className={mono ? "font-mono text-sm" : undefined}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : (
+        <Input value={value} onChange={(e) => onChange(e.target.value)} />
+      )}
+    </div>
+  );
+}
+
+export function MinutesField({ value, onChange }: { value: number; onChange: (minutes: number) => void }) {
+  return (
+    <div className="grid gap-2">
+      <Label>Allocated duration (minutes)</Label>
+      <Input
+        type="number"
+        min="0"
+        max="120"
+        step="0.5"
+        value={value}
+        onChange={(e) => onChange(Math.max(0, Math.min(120, Number(e.target.value) || 0)))}
+      />
+      <p className="text-sm text-muted-foreground">
+        Set to 0 for an untimed block. Timed blocks become tasks in the student task bar. Half a minute (0.5) is perfect for a 30 second breather.
+      </p>
+    </div>
+  );
+}
+
+const readFile = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Could not read that file."));
+    reader.readAsDataURL(file);
+  });
+
+/** Downscale to a sensible size and re-encode as webp so worksheets stay light. */
+const downscale = (dataUrl: string) =>
+  new Promise<string>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1200;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      if (scale >= 1 && dataUrl.length < 400_000) return resolve(dataUrl);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return resolve(dataUrl);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/webp", 0.85));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+
+export function ImageField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [busy, setBusy] = useState(false);
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      onChange(await downscale(await readFile(file)));
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+  return (
+    <div className="grid gap-2">
+      <Label>{label}</Label>
+      {value && <img src={value} alt="" className="max-h-36 w-auto rounded-lg border border-primary/15 object-contain" />}
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="brand" disabled={busy} onClick={() => inputRef.current?.click()}>
+          <ImagePlus /> {busy ? "Adding…" : value ? "Replace image" : "Add image"}
+        </Button>
+        {value && (
+          <Button type="button" variant="ghost" onClick={() => onChange("")}>
+            Remove image
+          </Button>
+        )}
+        <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />
+      </div>
+      <p className="text-sm text-muted-foreground">Your image is saved inside the worksheet itself, so it always travels with the lesson.</p>
+    </div>
+  );
+}
+
+function RemoveButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <Button variant="ghost" onClick={onClick}>
+      {label}
+    </Button>
+  );
+}
+
+export function BlockEditor({ block, onChange }: { block: WorksheetBlock; onChange: (block: WorksheetBlock) => void }) {
+  if (block.kind === "concept") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Explanation" area value={block.text} onChange={(text) => onChange({ ...block, text })} />
+        <Field label="Callout (optional)" area value={block.callout} onChange={(callout) => onChange({ ...block, callout })} />
+      </>
+    );
+  }
+  if (block.kind === "reveal") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        {block.steps.map((step, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Step ${index + 1} label`} value={step.label} onChange={(label) => onChange({ ...block, steps: block.steps.map((s, i) => (i === index ? { ...s, label } : s)) })} />
+            <Field label="Step text" area value={step.text} onChange={(text) => onChange({ ...block, steps: block.steps.map((s, i) => (i === index ? { ...s, text } : s)) })} />
+            <RemoveButton label="Remove step" onClick={() => onChange({ ...block, steps: block.steps.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, steps: [...block.steps, { label: `Step ${block.steps.length + 1}`, text: "" }] })}><Plus /> Add step</Button>
+      </>
+    );
+  }
+  if (block.kind === "selfcheck") {
+    return (
+      <>
+        <Field label="Question" area value={block.question} onChange={(question) => onChange({ ...block, question })} />
+        {block.options.map((option, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Option ${index + 1}`} value={option.text} onChange={(text) => onChange({ ...block, options: block.options.map((o, i) => (i === index ? { ...o, text } : o)) })} />
+            <Field label="Supportive feedback" area value={option.feedback} onChange={(feedback) => onChange({ ...block, options: block.options.map((o, i) => (i === index ? { ...o, feedback } : o)) })} />
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={option.correct}
+                onChange={(e) => onChange({ ...block, options: block.options.map((o, i) => (i === index ? { ...o, correct: e.target.checked } : o)) })}
+              />
+              This is the answer we are guiding towards
+            </label>
+            <RemoveButton label="Remove option" onClick={() => onChange({ ...block, options: block.options.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, options: [...block.options, { text: "", correct: false, feedback: "" }] })}><Plus /> Add option</Button>
+        <Field label="General encouragement (optional)" area value={block.support} onChange={(support) => onChange({ ...block, support })} />
+      </>
+    );
+  }
+  if (block.kind === "flashcards") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        {block.cards.map((card, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label="Front text (key term)" value={card.term} onChange={(term) => onChange({ ...block, cards: block.cards.map((c, i) => (i === index ? { ...c, term } : c)) })} />
+            <ImageField label="Front image (optional, replaces the text)" value={card.image} onChange={(image) => onChange({ ...block, cards: block.cards.map((c, i) => (i === index ? { ...c, image } : c)) })} />
+            <Field label="Back (definition)" area value={card.definition} onChange={(definition) => onChange({ ...block, cards: block.cards.map((c, i) => (i === index ? { ...c, definition } : c)) })} />
+            <RemoveButton label="Remove card" onClick={() => onChange({ ...block, cards: block.cards.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, cards: [...block.cards, { term: "", image: "", definition: "" }] })}><Plus /> Add card</Button>
+      </>
+    );
+  }
+  if (block.kind === "scavenger") {
+    return (
+      <>
+        <Field label="Task title" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Introduction" area value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        <Label>Where to look (sources)</Label>
+        {block.sources.map((source, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Source ${index + 1}`} value={source.label} onChange={(label) => onChange({ ...block, sources: block.sources.map((s, i) => (i === index ? { ...s, label } : s)) })} />
+            <Field label="Detail (optional)" value={source.detail} onChange={(detail) => onChange({ ...block, sources: block.sources.map((s, i) => (i === index ? { ...s, detail } : s)) })} />
+            <RemoveButton label="Remove source" onClick={() => onChange({ ...block, sources: block.sources.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, sources: [...block.sources, { label: "", detail: "" }] })}><Plus /> Add source</Button>
+        <Label>Checklist items</Label>
+        {block.items.map((item, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Item ${index + 1}`} area rows={2} value={item.text} onChange={(text) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, text } : it)) })} />
+            <Field label="Hint (optional)" value={item.hint} onChange={(hint) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, hint } : it)) })} />
+            <RemoveButton label="Remove item" onClick={() => onChange({ ...block, items: block.items.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, items: [...block.items, { text: "", hint: "" }] })}><Plus /> Add item</Button>
+      </>
+    );
+  }
+  if (block.kind === "breather") {
+    return (
+      <>
+        <Field label="Title" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        <Field label="Grounding text" area value={block.text} onChange={(text) => onChange({ ...block, text })} />
+      </>
+    );
+  }
+  if (block.kind === "oddoneout") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Prompt" area rows={2} value={block.question} onChange={(question) => onChange({ ...block, question })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        {block.items.map((item, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Item ${index + 1}`} value={item.text} onChange={(text) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, text } : it)) })} />
+            <ImageField label="Image (optional, replaces the text)" value={item.image} onChange={(image) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, image } : it)) })} />
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={item.odd}
+                onChange={(e) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, odd: e.target.checked } : it)) })}
+              />
+              This is the odd one out
+            </label>
+            <RemoveButton label="Remove item" onClick={() => onChange({ ...block, items: block.items.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, items: [...block.items, { text: "", image: "", odd: false }] })}><Plus /> Add item</Button>
+        <Field label="Gentle note shown when the odd one is found" area value={block.note} onChange={(note) => onChange({ ...block, note })} />
+      </>
+    );
+  }
+  if (block.kind === "truefalse") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        {block.statements.map((statement, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Statement ${index + 1}`} area rows={2} value={statement.text} onChange={(text) => onChange({ ...block, statements: block.statements.map((s, i) => (i === index ? { ...s, text } : s)) })} />
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={statement.answer}
+                onChange={(e) => onChange({ ...block, statements: block.statements.map((s, i) => (i === index ? { ...s, answer: e.target.checked } : s)) })}
+              />
+              This statement is true
+            </label>
+            <Field label="Supportive note" value={statement.note} onChange={(note) => onChange({ ...block, statements: block.statements.map((s, i) => (i === index ? { ...s, note } : s)) })} />
+            <RemoveButton label="Remove statement" onClick={() => onChange({ ...block, statements: block.statements.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, statements: [...block.statements, { text: "", answer: true, note: "" }] })}><Plus /> Add statement</Button>
+      </>
+    );
+  }
+  if (block.kind === "mcq") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Question" area rows={2} value={block.question} onChange={(question) => onChange({ ...block, question })} />
+        <ImageField label="Question image (optional)" value={block.image} onChange={(image) => onChange({ ...block, image })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        {block.options.map((option, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Option ${index + 1}`} value={option.text} onChange={(text) => onChange({ ...block, options: block.options.map((o, i) => (i === index ? { ...o, text } : o)) })} />
+            <Field label="Encouraging feedback" area rows={2} value={option.feedback} onChange={(feedback) => onChange({ ...block, options: block.options.map((o, i) => (i === index ? { ...o, feedback } : o)) })} />
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={option.correct}
+                onChange={(e) => onChange({ ...block, options: block.options.map((o, i) => (i === index ? { ...o, correct: e.target.checked } : o)) })}
+              />
+              This is the answer we are guiding towards
+            </label>
+            <RemoveButton label="Remove option" onClick={() => onChange({ ...block, options: block.options.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, options: [...block.options, { text: "", correct: false, feedback: "" }] })}><Plus /> Add option</Button>
+        <Field label="General encouragement (optional)" area value={block.support} onChange={(support) => onChange({ ...block, support })} />
+      </>
+    );
+  }
+  if (block.kind === "matching") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Introduction (optional)" area rows={2} value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        {block.pairs.map((pair, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Left item ${index + 1} (symbol or term)`} value={pair.left} onChange={(left) => onChange({ ...block, pairs: block.pairs.map((p, i) => (i === index ? { ...p, left } : p)) })} />
+            <ImageField label="Left image (optional, replaces the text)" value={pair.leftImage} onChange={(leftImage) => onChange({ ...block, pairs: block.pairs.map((p, i) => (i === index ? { ...p, leftImage } : p)) })} />
+            <Field label="Its partner on the right" value={pair.right} onChange={(right) => onChange({ ...block, pairs: block.pairs.map((p, i) => (i === index ? { ...p, right } : p)) })} />
+            <RemoveButton label="Remove pair" onClick={() => onChange({ ...block, pairs: block.pairs.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, pairs: [...block.pairs, { left: "", leftImage: "", right: "" }] })}><Plus /> Add pair</Button>
+      </>
+    );
+  }
+  if (block.kind === "errormath") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        <Field label="The mistaken statement or student working" area rows={6} value={block.scenario} onChange={(scenario) => onChange({ ...block, scenario })} />
+        {block.questions.map((question, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Diagnostic question ${index + 1}`} area rows={2} value={question.text} onChange={(text) => onChange({ ...block, questions: block.questions.map((q, i) => (i === index ? { ...q, text } : q)) })} />
+            <Field label="Hint (optional)" area rows={2} value={question.hint} onChange={(hint) => onChange({ ...block, questions: block.questions.map((q, i) => (i === index ? { ...q, hint } : q)) })} />
+            <Field label="Model answer" area rows={3} value={question.answer} onChange={(answer) => onChange({ ...block, questions: block.questions.map((q, i) => (i === index ? { ...q, answer } : q)) })} />
+            <RemoveButton label="Remove question" onClick={() => onChange({ ...block, questions: block.questions.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, questions: [...block.questions, { text: "", hint: "", answer: "" }] })}><Plus /> Add question</Button>
+      </>
+    );
+  }
+  if (block.kind === "solutions") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Introduction (optional)" area value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
+        {block.items.map((item, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Cover label ${index + 1}`} value={item.label} onChange={(label) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, label } : it)) })} />
+            <Field label="The solution" area rows={3} value={item.text} onChange={(text) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, text } : it)) })} />
+            <RemoveButton label="Remove solution" onClick={() => onChange({ ...block, items: block.items.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, items: [...block.items, { label: "", text: "" }] })}><Plus /> Add solution</Button>
+      </>
+    );
+  }
+  if (block.kind === "embed") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Short introduction (optional)" area value={block.description} onChange={(description) => onChange({ ...block, description })} />
+        <Field
+          label="Your code (HTML, CSS, JavaScript or SVG)"
+          area
+          mono
+          rows={12}
+          value={block.code}
+          onChange={(code) => onChange({ ...block, code })}
+        />
+        <p className="text-sm text-muted-foreground">
+          Paste the whole activity here, including any style or script tags. It runs safely on its own, inside the cream page styling.
+        </p>
+        <div className="grid gap-2">
+          <Label>Height</Label>
+          <select
+            value={block.height}
+            onChange={(e) => onChange({ ...block, height: e.target.value as typeof block.height })}
+            className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+          >
+            <option value="auto">Auto</option>
+            <option value="300">300px</option>
+            <option value="500">500px</option>
+            <option value="700">700px</option>
+          </select>
+        </div>
+      </>
+    );
+  }
+  if (block.kind === "rag") {
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <Field label="Introduction (optional)" area value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
+        {block.statements.map((statement, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field
+              label={`Statement ${index + 1}`}
+              area
+              rows={2}
+              value={statement.text}
+              onChange={(text) => onChange({ ...block, statements: block.statements.map((s, i) => (i === index ? { ...s, text } : s)) })}
+            />
+            <RemoveButton label="Remove statement" onClick={() => onChange({ ...block, statements: block.statements.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, statements: [...block.statements, { text: "" }] })}><Plus /> Add statement</Button>
+      </>
+    );
+  }
+  return (
+    <>
+      <Field label="Title" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+      <Field label="Description" area value={block.description} onChange={(description) => onChange({ ...block, description })} />
+      <Field label="File link (PDF)" value={block.url} onChange={(url) => onChange({ ...block, url })} />
+      <Field label="Button label" value={block.label} onChange={(label) => onChange({ ...block, label })} />
+    </>
+  );
+}
+
+/** Collapsible drawer of block types, grouped by teaching purpose. */
+export function BlockDrawer({ onAdd }: { onAdd: (kind: BlockKind) => void }) {
+  const [open, setOpen] = useState<string | null>(blockCategories[0]?.label ?? null);
+  return (
+    <div className="rounded-lg border border-dashed border-primary/25 p-5">
+      <p className="font-semibold">Add a block</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Blocks are grouped by teaching purpose. Students only ever see your task titles, never the level names.
+      </p>
+      <div className="mt-4 grid gap-2">
+        {blockCategories.map((category) => {
+          const isOpen = open === category.label;
+          return (
+            <div key={category.label} className="rounded-lg border border-primary/10 bg-background">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? null : category.label)}
+                className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-2 text-left font-semibold"
+              >
+                {category.label}
+                <ChevronDown className={`size-5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+              </button>
+              {isOpen && (
+                <div className="grid gap-2 border-t border-primary/10 p-3">
+                  <p className="text-sm text-muted-foreground">{category.hint}</p>
+                  {category.kinds.map((kind) => (
+                    <Button key={kind} variant="ghost" className="justify-start" onClick={() => onAdd(kind)}>
+                      <Plus /> {blockLabels[kind]}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const minutesField = z.number().min(0).max(120).default(0);
+
 export const conceptBlock = z.object({
   kind: z.literal("concept"),
   id: z.string(),
@@ -29,7 +31,10 @@ export const flashcardBlock = z.object({
   kind: z.literal("flashcards"),
   id: z.string(),
   title: z.string().default(""),
-  cards: z.array(z.object({ term: z.string().default(""), definition: z.string().default("") })).default([]),
+  minutes: minutesField,
+  cards: z
+    .array(z.object({ term: z.string().default(""), image: z.string().default(""), definition: z.string().default("") }))
+    .default([]),
 });
 
 export const downloadBlock = z.object({
@@ -58,6 +63,89 @@ export const ragBlock = z.object({
   statements: z.array(z.object({ text: z.string().default("") })).default([]),
 });
 
+export const scavengerBlock = z.object({
+  kind: z.literal("scavenger"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  minutes: z.number().min(0).max(120).default(8),
+  sources: z.array(z.object({ label: z.string().default(""), detail: z.string().default("") })).default([]),
+  items: z.array(z.object({ text: z.string().default(""), hint: z.string().default("") })).default([]),
+});
+
+export const breatherBlock = z.object({
+  kind: z.literal("breather"),
+  id: z.string(),
+  title: z.string().default("A short breather"),
+  minutes: z.number().min(0).max(120).default(0.5),
+  text: z.string().default(""),
+});
+
+export const oddOneOutBlock = z.object({
+  kind: z.literal("oddoneout"),
+  id: z.string(),
+  title: z.string().default(""),
+  question: z.string().default(""),
+  minutes: minutesField,
+  items: z
+    .array(z.object({ text: z.string().default(""), image: z.string().default(""), odd: z.boolean().default(false) }))
+    .default([]),
+  note: z.string().default(""),
+});
+
+export const trueFalseBlock = z.object({
+  kind: z.literal("truefalse"),
+  id: z.string(),
+  title: z.string().default(""),
+  minutes: minutesField,
+  statements: z
+    .array(z.object({ text: z.string().default(""), answer: z.boolean().default(true), note: z.string().default("") }))
+    .default([]),
+});
+
+export const mcqBlock = z.object({
+  kind: z.literal("mcq"),
+  id: z.string(),
+  title: z.string().default(""),
+  question: z.string().default(""),
+  image: z.string().default(""),
+  minutes: minutesField,
+  options: z
+    .array(z.object({ text: z.string().default(""), correct: z.boolean().default(false), feedback: z.string().default("") }))
+    .default([]),
+  support: z.string().default(""),
+});
+
+export const matchingBlock = z.object({
+  kind: z.literal("matching"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  minutes: minutesField,
+  pairs: z
+    .array(z.object({ left: z.string().default(""), leftImage: z.string().default(""), right: z.string().default("") }))
+    .default([]),
+});
+
+export const errorReasoningBlock = z.object({
+  kind: z.literal("errormath"),
+  id: z.string(),
+  title: z.string().default(""),
+  minutes: minutesField,
+  scenario: z.string().default(""),
+  questions: z
+    .array(z.object({ text: z.string().default(""), hint: z.string().default(""), answer: z.string().default("") }))
+    .default([]),
+});
+
+export const solutionsBlock = z.object({
+  kind: z.literal("solutions"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  items: z.array(z.object({ label: z.string().default(""), text: z.string().default("") })).default([]),
+});
+
 export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   conceptBlock,
   revealBlock,
@@ -66,6 +154,14 @@ export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   downloadBlock,
   embedBlock,
   ragBlock,
+  scavengerBlock,
+  breatherBlock,
+  oddOneOutBlock,
+  trueFalseBlock,
+  mcqBlock,
+  matchingBlock,
+  errorReasoningBlock,
+  solutionsBlock,
 ]);
 
 export type WorksheetBlock = z.infer<typeof worksheetBlockSchema>;
@@ -114,11 +210,48 @@ export const blockLabels: Record<BlockKind, string> = {
   concept: "Concept chunk",
   reveal: "Step by step reveal",
   selfcheck: "Gentle self check",
-  flashcards: "Key term flash cards",
+  flashcards: "Flip cards",
   download: "Printable resource",
   embed: "Custom interactive or embed",
   rag: "Red, amber, green confidence checklist",
+  scavenger: "Scavenger hunt",
+  breather: "Mindful breather",
+  oddoneout: "Odd one out",
+  truefalse: "True or false",
+  mcq: "Gentle multiple choice",
+  matching: "Matching matrix",
+  errormath: "Spot the mistake",
+  solutions: "Solutions vault",
 };
+
+/** Teacher-facing drawer groups. Students never see these level names, only the task titles. */
+export const blockCategories: { label: string; hint: string; kinds: BlockKind[] }[] = [
+  {
+    label: "Flipped lesson flow",
+    hint: "The calm structure tasks that open every flipped lesson.",
+    kinds: ["scavenger", "breather"],
+  },
+  {
+    label: "Core anchors",
+    hint: "Explanations, step by step reveals, downloads, confidence checklists, and your own interactives.",
+    kinds: ["concept", "reveal", "download", "rag", "embed", "selfcheck"],
+  },
+  {
+    label: "Level 1, pure recognition",
+    hint: "Gentle first contact with the key ideas, no pressure.",
+    kinds: ["oddoneout", "flashcards", "truefalse", "mcq"],
+  },
+  {
+    label: "Level 2, structure and matching",
+    hint: "Linking symbols, terms and meanings.",
+    kinds: ["matching"],
+  },
+  {
+    label: "Level 3, context and error reasoning",
+    hint: "Applying ideas and fixing mistakes, with answers kept in the vault.",
+    kinds: ["errormath", "solutions"],
+  },
+];
 
 export const newBlock = (kind: BlockKind): WorksheetBlock => {
   const id = Math.random().toString(36).slice(2, 10);
@@ -139,13 +272,71 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
         support: "",
       };
     case "flashcards":
-      return { kind, id, title: "", cards: [{ term: "", definition: "" }] };
+      return { kind, id, title: "", minutes: 0, cards: [{ term: "", image: "", definition: "" }] };
     case "download":
       return { kind, id, title: "", description: "", url: "", label: "Download the PDF" };
     case "embed":
       return { kind, id, title: "", description: "", code: "", height: "auto" };
     case "rag":
       return { kind, id, title: "How confident do you feel?", intro: "", statements: [{ text: "" }] };
+    case "scavenger":
+      return {
+        kind,
+        id,
+        title: "Task 1: Scavenger hunt",
+        intro: "",
+        minutes: 8,
+        sources: [{ label: "", detail: "" }],
+        items: [{ text: "", hint: "" }],
+      };
+    case "breather":
+      return { kind, id, title: "A short breather", minutes: 0.5, text: "" };
+    case "oddoneout":
+      return {
+        kind,
+        id,
+        title: "",
+        question: "",
+        minutes: 0,
+        items: [
+          { text: "", image: "", odd: true },
+          { text: "", image: "", odd: false },
+          { text: "", image: "", odd: false },
+        ],
+        note: "",
+      };
+    case "truefalse":
+      return { kind, id, title: "", minutes: 0, statements: [{ text: "", answer: true, note: "" }] };
+    case "mcq":
+      return {
+        kind,
+        id,
+        title: "",
+        question: "",
+        image: "",
+        minutes: 0,
+        options: [
+          { text: "", correct: true, feedback: "" },
+          { text: "", correct: false, feedback: "" },
+        ],
+        support: "",
+      };
+    case "matching":
+      return {
+        kind,
+        id,
+        title: "",
+        intro: "",
+        minutes: 0,
+        pairs: [
+          { left: "", leftImage: "", right: "" },
+          { left: "", leftImage: "", right: "" },
+        ],
+      };
+    case "errormath":
+      return { kind, id, title: "", minutes: 0, scenario: "", questions: [{ text: "", hint: "", answer: "" }] };
+    case "solutions":
+      return { kind, id, title: "Solutions vault", intro: "", items: [{ label: "", text: "" }] };
   }
 };
 
@@ -158,3 +349,16 @@ export const cloneBlock = (block: WorksheetBlock): WorksheetBlock => ({
   ...structuredClone(block),
   id: Math.random().toString(36).slice(2, 10),
 });
+
+/** Minutes allocated to a block, 0 for untimed blocks. */
+export const blockMinutes = (block: WorksheetBlock): number => ("minutes" in block ? block.minutes : 0);
+
+/** Timed blocks become tasks in the lesson task bar, in worksheet order. */
+export const timedTasks = (blocks: WorksheetBlock[]) =>
+  blocks
+    .filter((block) => blockMinutes(block) > 0)
+    .map((block, index) => ({
+      id: block.id,
+      title: ("title" in block && block.title.trim()) || `Task ${index + 1}`,
+      minutes: blockMinutes(block),
+    }));
