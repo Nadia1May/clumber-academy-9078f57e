@@ -111,6 +111,8 @@ function AdminWorksheets() {
   const [newTopicTitle, setNewTopicTitle] = useState("");
   const [editingTopicId, setEditingTopicId] = useState<string | null>(null);
   const [editingTopicTitle, setEditingTopicTitle] = useState("");
+  const [newTopicForDraft, setNewTopicForDraft] = useState(false);
+  const [draftTopicTitle, setDraftTopicTitle] = useState("");
 
   const list = useServerFn(adminListWorksheets);
   const save = useServerFn(saveWorksheet);
@@ -549,7 +551,12 @@ function AdminWorksheets() {
                           className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
                           onChange={(e) => {
                             const value = e.target.value;
-                            if (value === "__custom__" || value === "__new__") return;
+                            if (value === "__custom__") return;
+                            if (value === "__new__") {
+                              setNewTopicForDraft(true);
+                              return;
+                            }
+                            setNewTopicForDraft(false);
                             const lessons = items.filter(
                               (item) => (item.subjects[0] ?? item.subject) === draftSubject && item.chapter_title === value,
                             );
