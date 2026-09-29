@@ -146,6 +146,59 @@ export const solutionsBlock = z.object({
   items: z.array(z.object({ label: z.string().default(""), text: z.string().default("") })).default([]),
 });
 
+export const annotatorBlock = z.object({
+  kind: z.literal("annotator"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  minutes: minutesField,
+  image: z.string().default(""),
+  pins: z
+    .array(
+      z.object({
+        x: z.number().min(0).max(100),
+        y: z.number().min(0).max(100),
+        label: z.string().default(""),
+        note: z.string().default(""),
+      }),
+    )
+    .default([]),
+});
+
+export const categorySortBlock = z.object({
+  kind: z.literal("categorysort"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  minutes: minutesField,
+  bins: z.array(z.object({ name: z.string().default("") })).default([]),
+  items: z
+    .array(z.object({ text: z.string().default(""), image: z.string().default(""), bin: z.number().int().min(0).default(0) }))
+    .default([]),
+});
+
+export const sequenceBlock = z.object({
+  kind: z.literal("sequence"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  minutes: minutesField,
+  items: z.array(z.object({ text: z.string().default("") })).default([]),
+});
+
+export const wordTapBlock = z.object({
+  kind: z.literal("wordtap"),
+  id: z.string(),
+  title: z.string().default(""),
+  intro: z.string().default(""),
+  minutes: minutesField,
+  mode: z.enum(["tap", "gap"]).default("tap"),
+  sentences: z
+    .array(z.object({ text: z.string().default(""), targets: z.array(z.string()).default([]) }))
+    .default([]),
+  bank: z.array(z.string()).default([]),
+});
+
 export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   conceptBlock,
   revealBlock,

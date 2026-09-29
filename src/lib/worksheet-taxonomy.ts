@@ -15,6 +15,9 @@ export const TIERS = ["KS3", "GCSE Foundation", "GCSE Higher"] as const;
 export const HUB_LEVELS = ["KS3 Science", "GCSE Science", "A-Level Biology"] as const;
 export type HubLevel = (typeof HUB_LEVELS)[number];
 
+export const KS3_YEARS = ["Year 7", "Year 8", "Year 9"] as const;
+export const isKs3Subject = (subject: string) => subject === "KS3 Science";
+
 export const LEVEL_SUBJECTS: Record<HubLevel, readonly string[]> = {
   "KS3 Science": ["KS3 Science"],
   "GCSE Science": ["GCSE Biology", "GCSE Chemistry", "GCSE Physics"],
