@@ -743,7 +743,7 @@ function AdminWorksheets() {
                         {newTopicForDraft && (
                           <div className="flex flex-wrap items-end gap-2">
                             <div className="grid min-w-0 flex-1 gap-2">
-                              <Label htmlFor="draft-new-topic">New topic name for {draftSubject}</Label>
+                              <Label htmlFor="draft-new-topic">New topic name for {draftSubject} ({draftTopicBoard(draft)})</Label>
                               <Input
                                 id="draft-new-topic"
                                 value={draftTopicTitle}
@@ -759,7 +759,7 @@ function AdminWorksheets() {
                           </div>
                         )}
                         <p className="text-sm text-muted-foreground">
-                          Lessons in the same topic are grouped together on the Student Hub roadmap. Manage the list any time with the "Manage topics" button.
+                          Only topics for this lesson's exam board (plus General / All Boards) are listed. Lessons in the same topic are grouped together on the Student Hub roadmap. Manage the list any time with the "Manage topics" button.
                         </p>
                       </>
                     );
