@@ -623,6 +623,28 @@ function AdminWorksheets() {
                 <Input id="slug" value={draft.slug} onChange={(e) => update({ slug: e.target.value })} placeholder="cell-structure" />
               </div>
               <TagPicker label="Subject (choose all that apply)" options={SUBJECTS} selected={draft.subjects} onChange={(subjects) => update({ subjects })} />
+              {isKs3Subject(draft.subjects[0] ?? draft.subject) && (
+                <div className="grid gap-2">
+                  <Label>Year group</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {KS3_YEARS.map((year) => (
+                      <button
+                        key={year}
+                        type="button"
+                        aria-pressed={draft.year_group === year}
+                        onClick={() => update({ year_group: draft.year_group === year ? "" : year })}
+                        className={`min-h-11 rounded-lg border px-4 py-2 text-sm transition-colors ${
+                          draft.year_group === year
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-primary/20 bg-background hover:border-primary/40"
+                        }`}
+                      >
+                        {year}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <TagPicker label="Exam boards" options={EXAM_BOARDS} selected={draft.exam_boards} onChange={(exam_boards) => update({ exam_boards })} />
               <TagPicker label="Combined or triple science" options={SCIENCE_TYPES} selected={draft.science_types} onChange={(science_types) => update({ science_types })} />
               <TagPicker label="Level" options={TIERS} selected={draft.tiers} onChange={(tiers) => update({ tiers })} />
@@ -636,7 +658,11 @@ function AdminWorksheets() {
                   {(() => {
                     const draftSubject = draft.subjects[0] ?? draft.subject;
                     const options = topics
-                      .filter((topic) => topic.subject === draftSubject)
+                      .filter(
+                        (topic) =>
+                          topic.subject === draftSubject &&
+                          (!isKs3Subject(draftSubject) || topic.year_group === draft.year_group),
+                      )
                       .sort((a, b) => a.topic_order - b.topic_order);
                     const known = draft.chapter_title === "General" || options.some((topic) => topic.title === draft.chapter_title);
                     return (
@@ -654,7 +680,10 @@ function AdminWorksheets() {
                             }
                             setNewTopicForDraft(false);
                             const lessons = items.filter(
-                              (item) => (item.subjects[0] ?? item.subject) === draftSubject && item.chapter_title === value,
+                              (item) =>
+                                (item.subjects[0] ?? item.subject) === draftSubject &&
+                                item.chapter_title === value &&
+                                (!isKs3Subject(draftSubject) || item.year_group === draft.year_group),
                             );
                             update({
                               chapter_title: value,
