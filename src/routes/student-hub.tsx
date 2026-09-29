@@ -8,6 +8,7 @@ import {
   EXAM_BOARDS,
   GCSE_SCIENCE_FILTERS,
   HUB_LEVELS,
+  KS3_YEARS,
   LEVEL_SUBJECTS,
   type HubLevel,
 } from "@/lib/worksheet-taxonomy";
@@ -32,6 +33,7 @@ function StudentHub() {
   const worksheets = Route.useLoaderData({ select: (data) => data?.worksheets ?? [] });
   const [level, setLevel] = useState<HubLevel>("GCSE Science");
   const [science, setScience] = useState<string>("All sciences");
+  const [year, setYear] = useState<string>("All years");
   const [board, setBoard] = useState<string>("All Boards");
   const [openChapters, setOpenChapters] = useState<string[]>([]);
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
@@ -58,25 +60,34 @@ function StudentHub() {
     const subjects = sheet.subjects.length ? sheet.subjects : [sheet.subject];
     const levelOk = subjects.some((item) => LEVEL_SUBJECTS[level].includes(item));
     const scienceOk = level !== "GCSE Science" || science === "All sciences" || subjects.includes(`GCSE ${science}`);
+    const yearOk = level !== "KS3 Science" || year === "All years" || sheet.year_group === year;
     const boards = sheet.exam_boards;
     const boardOk = board === "All Boards" || boards.length === 0 || boards.includes("All Boards") || boards.includes(board) || (board.startsWith("AQA ") && boards.includes("AQA"));
-    return levelOk && scienceOk && boardOk;
-  }), [worksheets, level, science, board]);
+    return levelOk && scienceOk && yearOk && boardOk;
+  }), [worksheets, level, science, year, board]);
 
   const chapters = useMemo(() => {
-    const grouped = new Map<string, typeof visible>();
+    const grouped = new Map<string, { title: string; year: string; lessons: typeof visible }>();
     visible.forEach((sheet) => {
       const chapter = sheet.chapter_title.trim() || "General";
-      grouped.set(chapter, [...(grouped.get(chapter) ?? []), sheet]);
+      const sheetYear = level === "KS3 Science" ? sheet.year_group : "";
+      const key = `${sheetYear}||${chapter}`;
+      const existing = grouped.get(key);
+      if (existing) existing.lessons.push(sheet);
+      else grouped.set(key, { title: chapter, year: sheetYear, lessons: [sheet] });
     });
-    return [...grouped.entries()]
-      .map(([title, lessons]) => ({ title, lessons: [...lessons].sort(compareLessons) }))
-      .sort((a, b) => compareLessons(a.lessons[0]!, b.lessons[0]!));
-  }, [visible]);
+    const yearRank = (value: string) => {
+      const index = KS3_YEARS.indexOf(value as (typeof KS3_YEARS)[number]);
+      return index === -1 ? KS3_YEARS.length : index;
+    };
+    return [...grouped.values()]
+      .map((group) => ({ ...group, lessons: [...group.lessons].sort(compareLessons) }))
+      .sort((a, b) => yearRank(a.year) - yearRank(b.year) || compareLessons(a.lessons[0]!, b.lessons[0]!));
+  }, [visible, level]);
 
   useEffect(() => {
-    setOpenChapters(chapters.map((chapter) => chapter.title));
-  }, [level, science, board, chapters.length]);
+    setOpenChapters(chapters.map((chapter) => `${chapter.year}||${chapter.title}`));
+  }, [level, science, year, board, chapters.length]);
 
   return <div>
     <section className="border-b border-secondary/15 bg-secondary/10 py-14"><div className="mx-auto max-w-7xl px-5 sm:px-6"><p className="text-xs text-secondary">Student Hub</p><h1 className="mt-4 max-w-4xl font-extrabold text-primary">Your science curriculum, one calm step at a time.</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></div></section>
@@ -84,7 +95,11 @@ function StudentHub() {
       <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display font-extrabold">Curriculum roadmap</h2><p className="mt-2 max-w-2xl text-muted-foreground">Topics are grouped into chapters, with short lessons you can revisit whenever you like.</p></div></div>
       <div className="mt-7 border-y border-primary/15 py-6">
         <p className="text-sm font-semibold">Choose your level</p>
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} className="shrink-0" aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); }}>{tab}</Button>)}</div>
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} className="shrink-0" aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); setYear("All years"); }}>{tab}</Button>)}</div>
+        {level === "KS3 Science" && <>
+          <p className="mt-5 text-sm font-semibold">Choose your year</p>
+          <div className="mt-3 flex flex-wrap gap-2">{["All years", ...KS3_YEARS].map((option) => <Button key={option} variant={year === option ? "default" : "ghost"} size="sm" aria-pressed={year === option} onClick={() => setYear(option)}>{option}</Button>)}</div>
+        </>}
         {level === "GCSE Science" && <>
           <p className="mt-5 text-sm font-semibold">Narrow to a science (optional)</p>
           <div className="mt-3 flex flex-wrap gap-2">{GCSE_SCIENCE_FILTERS.map((option) => <Button key={option} variant={science === option ? "default" : "ghost"} size="sm" aria-pressed={science === option} onClick={() => setScience(option)}>{option}</Button>)}</div>
@@ -93,10 +108,11 @@ function StudentHub() {
         <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((option) => <Button key={option} variant={board === option ? "brand" : "ghost"} size="sm" aria-pressed={board === option} onClick={() => setBoard(option)}>{option}</Button>)}</div>
       </div>
       {chapters.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">Lessons for this specification are being crafted! In the meantime, explore our core topics above.</p> : <div className="mt-8 grid gap-5">{chapters.map((chapter, chapterIndex) => {
-        const open = openChapters.includes(chapter.title);
-        return <section key={chapter.title} className="overflow-hidden rounded-lg border border-primary/10 bg-chapter shadow-sm">
-          <button type="button" className="flex w-full items-center justify-between gap-4 p-5 text-left sm:p-6" aria-expanded={open} onClick={() => setOpenChapters((current) => current.includes(chapter.title) ? current.filter((item) => item !== chapter.title) : [...current, chapter.title])}>
-            <span><span className="text-xs text-secondary">Topic {chapterIndex + 1}</span><span className="mt-1 block font-display text-xl font-bold">{chapter.title}</span><span className="mt-1 block text-sm text-muted-foreground">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span></span><ChevronDown className={`size-5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+        const chapterKey = `${chapter.year}||${chapter.title}`;
+        const open = openChapters.includes(chapterKey);
+        return <section key={chapterKey} className="overflow-hidden rounded-lg border border-primary/10 bg-chapter shadow-sm">
+          <button type="button" className="flex w-full items-center justify-between gap-4 p-5 text-left sm:p-6" aria-expanded={open} onClick={() => setOpenChapters((current) => current.includes(chapterKey) ? current.filter((item) => item !== chapterKey) : [...current, chapterKey])}>
+            <span><span className="text-xs text-secondary">{chapter.year ? `${chapter.year} · ` : ""}Topic {chapterIndex + 1}</span><span className="mt-1 block font-display text-xl font-bold">{chapter.title}</span><span className="mt-1 block text-sm text-muted-foreground">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span></span><ChevronDown className={`size-5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
           </button>
           {open && <div className="border-t border-primary/10 p-3 sm:p-4"><div className="grid gap-2">{chapter.lessons.map((sheet, lessonIndex) => {
             const state = progress[sheet.id];
