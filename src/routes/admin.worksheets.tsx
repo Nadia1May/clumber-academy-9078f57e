@@ -211,6 +211,9 @@ function AdminWorksheets() {
     await reorderTopics({ data: { passcode: getStoredAdminPasscode(), orderedIds: next.map((topic) => topic.id) } });
   };
 
+  const draftTopicBoard = (sheet: Draft) =>
+    sheet.exam_boards.find((board) => board !== "All Boards") ?? GENERAL_TOPIC_BOARD;
+
   const addTopicFromDraft = async () => {
     if (!draft) return;
     const subject = draft.subjects[0] ?? draft.subject;
@@ -219,7 +222,13 @@ function AdminWorksheets() {
     setBusy(true);
     try {
       await createTopic({
-        data: { passcode: getStoredAdminPasscode(), subject, title, year_group: draft.year_group },
+        data: {
+          passcode: getStoredAdminPasscode(),
+          subject,
+          title,
+          year_group: draft.year_group,
+          exam_board: draftTopicBoard(draft),
+        },
       });
       const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
       setTopics(topicRows);
