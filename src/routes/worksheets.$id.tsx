@@ -5,20 +5,27 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResetButton, WorksheetBlocks } from "@/components/worksheet-blocks";
 import { TaskTimerBar } from "@/components/task-timer-bar";
-import { getWorksheetBySlug } from "@/lib/worksheets.functions";
+import { getPublishedWorksheet, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-progress";
+import { compareLessons } from "@/lib/worksheet-taxonomy";
 import { timedTasks } from "@/lib/worksheet-types";
 
 const worksheetQuery = (id: string) =>
   queryOptions({
     queryKey: ["worksheet", id],
-    queryFn: () => getWorksheetBySlug({ data: { slug: id } }),
+    queryFn: () => getPublishedWorksheet({ data: { id } }),
   });
+
+const publishedQuery = queryOptions({
+  queryKey: ["published-worksheets"],
+  queryFn: () => listPublishedWorksheets(),
+});
 
 export const Route = createFileRoute("/worksheets/$id")({
   loader: async ({ params, context }) => {
     const worksheet = await context.queryClient.ensureQueryData(worksheetQuery(params.id));
     if (!worksheet) throw notFound();
+    await context.queryClient.ensureQueryData(publishedQuery);
     return worksheet;
   },
   head: ({ loaderData }) => ({
@@ -43,6 +50,7 @@ export const Route = createFileRoute("/worksheets/$id")({
 
 function WorksheetPage() {
   const { data: worksheet } = useSuspenseQuery(worksheetQuery(Route.useParams().id));
+  const { data: allPublished } = useSuspenseQuery(publishedQuery);
   const [focusMode, setFocusMode] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [completed, setCompleted] = useState(false);
@@ -56,7 +64,19 @@ function WorksheetPage() {
   }, [worksheet.id]);
 
   const tasks = useMemo(() => timedTasks(worksheet.blocks), [worksheet.blocks]);
-  const sequence = worksheet.sequence ?? [];
+
+  const sequence = useMemo(() => {
+    const subject = worksheet.subjects[0] ?? worksheet.subject;
+    return allPublished
+      .filter(
+        (item) =>
+          item.id !== undefined &&
+          (item.subjects[0] ?? item.subject) === subject &&
+          item.chapter_title === worksheet.chapter_title,
+      )
+      .sort(compareLessons);
+  }, [allPublished, worksheet]);
+
   const index = sequence.findIndex((item) => item.id === worksheet.id);
   const prev = index > 0 ? sequence[index - 1] : undefined;
   const next = index >= 0 && index < sequence.length - 1 ? sequence[index + 1] : undefined;
