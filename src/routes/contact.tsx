@@ -60,8 +60,8 @@ function ContactPage() {
       <div className="grid gap-5 md:grid-cols-12">
         <div className="flex flex-col justify-between rounded-lg bg-primary p-8 text-primary-foreground md:col-span-7 md:p-12">
           <div>
-            <p className="text-xs text-secondary">Book your Free Consultation</p>
-            <h1 className="mt-4 text-4xl font-extrabold sm:text-6xl">Let’s find the right kind of support.</h1>
+            <p className="text-xs text-secondary-tint">Book your Free Consultation</p>
+            <h1 className="mt-4 font-extrabold">Let’s find the right kind of support.</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-primary-foreground/75">
               Share the learner’s age, subject and what currently feels difficult. There is no pressure to decide anything before we talk.
             </p>
@@ -69,7 +69,7 @@ function ContactPage() {
 
           {status === "sent" ? (
             <div className="mt-10 rounded-md bg-primary-foreground/10 p-6">
-              <CheckCircle2 className="size-7 text-secondary" />
+              <CheckCircle2 className="size-7 text-secondary-tint" />
               <p className="mt-3 font-display text-xl font-bold">Thank you, your enquiry is with Nadia.</p>
               <p className="mt-2 text-primary-foreground/75">You will usually hear back within a couple of days. If it is easier, you can also email clumberacademy@gmail.com directly.</p>
               <Button variant="brand" className="mt-6" onClick={() => setStatus("idle")}>Send another enquiry</Button>
@@ -91,7 +91,7 @@ function ContactPage() {
                   className="border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/45" />
               </div>
               {status === "error" && (
-                <p className="text-secondary">Sorry, that did not send. Please try again, or email clumberacademy@gmail.com.</p>
+                <p className="text-secondary-tint">Sorry, that did not send. Please try again, or email clumberacademy@gmail.com.</p>
               )}
               <Button type="submit" variant="brand" size="lg" className="w-fit" disabled={status === "sending"}>
                 {status === "sending" ? "Sending…" : "Send my enquiry"}
@@ -101,8 +101,8 @@ function ContactPage() {
           )}
         </div>
 
-        <aside className="rounded-lg bg-card p-8 md:col-span-5">
-          <h2 className="text-2xl font-bold">What happens next?</h2>
+        <aside className="card-surface rounded-lg p-8 md:col-span-5">
+          <h2 className="font-bold">What happens next?</h2>
           <ol className="mt-8 space-y-7">
             {steps.map(([Icon, title, text], i) => (
               <li key={title} className="grid grid-cols-[auto_1fr] gap-4">

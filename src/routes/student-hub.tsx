@@ -79,9 +79,9 @@ function StudentHub() {
   }, [level, science, board, chapters.length]);
 
   return <div>
-    <section className="border-b border-secondary/15 bg-secondary/10 py-14"><div className="mx-auto max-w-7xl px-5 sm:px-6"><p className="text-xs text-secondary">Student Hub</p><h1 className="mt-4 max-w-4xl text-4xl font-extrabold text-primary sm:text-6xl">Your science curriculum, one calm step at a time.</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></div></section>
+    <section className="border-b border-secondary/15 bg-secondary/10 py-14"><div className="mx-auto max-w-7xl px-5 sm:px-6"><p className="text-xs text-secondary">Student Hub</p><h1 className="mt-4 max-w-4xl font-extrabold text-primary">Your science curriculum, one calm step at a time.</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></div></section>
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display text-3xl font-extrabold">Curriculum roadmap</h2><p className="mt-2 max-w-2xl text-muted-foreground">Topics are grouped into chapters, with short lessons you can revisit whenever you like.</p></div></div>
+      <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display font-extrabold">Curriculum roadmap</h2><p className="mt-2 max-w-2xl text-muted-foreground">Topics are grouped into chapters, with short lessons you can revisit whenever you like.</p></div></div>
       <div className="mt-7 border-y border-primary/15 py-6">
         <p className="text-sm font-semibold">Choose your level</p>
         <div className="mt-3 flex gap-2 overflow-x-auto pb-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} className="shrink-0" aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); }}>{tab}</Button>)}</div>
@@ -96,13 +96,13 @@ function StudentHub() {
         const open = openChapters.includes(chapter.title);
         return <section key={chapter.title} className="overflow-hidden rounded-lg border border-primary/10 bg-chapter shadow-sm">
           <button type="button" className="flex w-full items-center justify-between gap-4 p-5 text-left sm:p-6" aria-expanded={open} onClick={() => setOpenChapters((current) => current.includes(chapter.title) ? current.filter((item) => item !== chapter.title) : [...current, chapter.title])}>
-            <span><span className="text-xs text-secondary">Topic {chapterIndex + 1}</span><span className="mt-1 block font-display text-xl font-bold sm:text-2xl">{chapter.title}</span><span className="mt-1 block text-sm text-muted-foreground">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span></span><ChevronDown className={`size-5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+            <span><span className="text-xs text-secondary">Topic {chapterIndex + 1}</span><span className="mt-1 block font-display text-xl font-bold">{chapter.title}</span><span className="mt-1 block text-sm text-muted-foreground">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span></span><ChevronDown className={`size-5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
           </button>
           {open && <div className="border-t border-primary/10 p-3 sm:p-4"><div className="grid gap-2">{chapter.lessons.map((sheet, lessonIndex) => {
             const state = progress[sheet.id];
             const lessonNumber = sheet.lesson_number || `${chapterIndex + 1}.${lessonIndex + 1}`;
             return <Link key={sheet.id} to="/worksheets/$id" params={{ id: sheet.id }} className="group grid gap-3 rounded-lg border border-transparent bg-background p-4 transition-colors hover:border-secondary/40 sm:grid-cols-[1fr_auto] sm:items-center sm:p-5">
-              <div className="min-w-0"><div className="flex items-start gap-3"><span className="shrink-0 font-display text-lg font-bold text-secondary">{lessonNumber}</span><div><h3 className="font-display text-lg font-bold group-hover:text-secondary">{sheet.title}</h3>{sheet.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{sheet.description}</p>}</div></div><div className="mt-3 flex flex-wrap items-center gap-2 pl-0 text-xs text-muted-foreground sm:pl-11"><span className="inline-flex items-center gap-1 rounded-full border border-primary/15 px-2 py-1"><Clock3 className="size-3.5" /> {sheet.estimated_minutes} mins</span>{(sheet.exam_boards.length ? sheet.exam_boards : ["All Boards"]).map((tag) => <span key={tag} className="rounded-full border border-primary/15 px-2 py-1">{tag}</span>)}</div></div>
+              <div className="min-w-0"><div className="flex items-start gap-3"><span className="shrink-0 font-display text-lg font-bold text-secondary">{lessonNumber}</span><div><h3 className="font-display font-bold group-hover:text-secondary">{sheet.title}</h3>{sheet.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{sheet.description}</p>}</div></div><div className="mt-3 flex flex-wrap items-center gap-2 pl-0 text-xs text-muted-foreground sm:pl-11"><span className="inline-flex items-center gap-1 rounded-full border border-primary/15 px-2 py-1"><Clock3 className="size-3.5" /> {sheet.estimated_minutes} mins</span>{(sheet.exam_boards.length ? sheet.exam_boards : ["All Boards"]).map((tag) => <span key={tag} className="rounded-full border border-primary/15 px-2 py-1">{tag}</span>)}</div></div>
               <span className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">{state === "completed" ? <><CheckCircle2 className="size-4 text-primary" /> Completed</> : state === "viewed" ? <><Eye className="size-4" /> Viewed</> : "Open lesson"}</span>
             </Link>;
           })}</div></div>}
@@ -113,7 +113,7 @@ function StudentHub() {
         <section aria-labelledby="saved-checklists" className="mt-12">
           <div className="flex items-center gap-3">
             <ListChecks className="size-5 text-secondary" />
-            <h2 id="saved-checklists" className="font-display text-2xl font-extrabold">Your saved checklists</h2>
+            <h2 id="saved-checklists" className="font-display font-extrabold">Your saved checklists</h2>
           </div>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Confidence checklists you saved from worksheets, kept privately on this device. Open one to see it again or update it.
@@ -123,11 +123,11 @@ function StudentHub() {
               <div key={entry.blockId} className="flex flex-col gap-3 rounded-lg border border-primary/10 bg-card p-5">
                 <div>
                   <p className="text-xs text-muted-foreground">{entry.worksheetTitle}</p>
-                  <h3 className="mt-1 font-display text-lg font-bold">{entry.blockTitle}</h3>
+                  <h3 className="mt-1 font-display font-bold">{entry.blockTitle}</h3>
                   <p className="mt-2 flex flex-wrap gap-2 text-xs">
-                    <span className="rounded-full border border-emerald-300 bg-emerald-100 px-2 py-1 text-emerald-900">{entry.counts.green} feeling good</span>
-                    <span className="rounded-full border border-amber-300 bg-amber-100 px-2 py-1 text-amber-900">{entry.counts.amber} getting there</span>
-                    <span className="rounded-full border border-rose-300 bg-rose-100 px-2 py-1 text-rose-900">{entry.counts.red} not yet</span>
+                    <span className="rounded-full border border-primary/40 bg-primary/15 px-2 py-1 text-primary">{entry.counts.green} feeling good</span>
+                    <span className="rounded-full border border-secondary-bright/50 bg-secondary-bright/15 px-2 py-1 text-secondary">{entry.counts.amber} getting there</span>
+                    <span className="rounded-full border border-secondary bg-secondary px-2 py-1 text-secondary-foreground">{entry.counts.red} not yet</span>
                   </p>
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2">

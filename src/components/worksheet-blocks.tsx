@@ -9,7 +9,7 @@ export type WorksheetRef = { id: string; title: string };
 function Shell({ children, dim }: { children: React.ReactNode; dim?: boolean | undefined }) {
   return (
     <section
-      className={`rounded-lg border border-primary/10 bg-card p-6 transition-opacity sm:p-8 ${dim ? "opacity-25" : "opacity-100"}`}
+      className={`card-surface rounded-lg p-6 transition-opacity sm:p-8 ${dim ? "opacity-25" : "opacity-100"}`}
     >
       {children}
     </section>
@@ -19,7 +19,7 @@ function Shell({ children, dim }: { children: React.ReactNode; dim?: boolean | u
 function ConceptBlock({ block }: { block: Extract<WorksheetBlock, { kind: "concept" }> }) {
   return (
     <>
-      {block.title && <h2 className="font-display text-2xl font-bold">{block.title}</h2>}
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       {block.text && <p className="mt-3 max-w-2xl whitespace-pre-line leading-relaxed text-foreground/85">{block.text}</p>}
       {block.callout && (
         <div className="mt-5 flex gap-3 rounded-lg border border-secondary/30 bg-secondary/10 p-4">
@@ -37,7 +37,7 @@ function RevealBlock({ block }: { block: Extract<WorksheetBlock, { kind: "reveal
     setOpen((current) => (current.includes(index) ? current.filter((i) => i !== index) : [...current, index]));
   return (
     <>
-      {block.title && <h2 className="font-display text-2xl font-bold">{block.title}</h2>}
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       <p className="mt-2 text-sm text-muted-foreground">Open one step at a time, in any order that suits you.</p>
       <div className="mt-5 grid gap-3">
         {block.steps.map((step, index) => (
@@ -67,7 +67,7 @@ function SelfCheckBlock({ block }: { block: Extract<WorksheetBlock, { kind: "sel
   return (
     <>
       <p className="text-xs text-secondary">Gentle self check</p>
-      <h2 className="mt-3 font-display text-2xl font-bold">{block.question}</h2>
+      <h2 className="mt-3 font-display font-bold">{block.question}</h2>
       <div className="mt-5 grid gap-3">
         {block.options.map((option, index) => (
           <button
@@ -105,7 +105,7 @@ function FlashcardBlock({ block }: { block: Extract<WorksheetBlock, { kind: "fla
     setFlipped((current) => (current.includes(index) ? current.filter((i) => i !== index) : [...current, index]));
   return (
     <>
-      {block.title && <h2 className="font-display text-2xl font-bold">{block.title}</h2>}
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       <p className="mt-2 text-sm text-muted-foreground">Tap a card to see the meaning, tap again to hide it.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {block.cards.map((card, index) => (
@@ -131,7 +131,7 @@ function DownloadBlock({ block }: { block: Extract<WorksheetBlock, { kind: "down
     <div className="flex flex-wrap items-center justify-between gap-5">
       <div>
         <p className="text-xs text-secondary">Printable resource</p>
-        <h2 className="mt-2 font-display text-2xl font-bold">{block.title}</h2>
+        <h2 className="mt-2 font-display font-bold">{block.title}</h2>
         {block.description && <p className="mt-2 max-w-xl text-foreground/85">{block.description}</p>}
       </div>
       {block.url && (
@@ -155,7 +155,7 @@ function EmbedBlock({ block }: { block: Extract<WorksheetBlock, { kind: "embed" 
   html, body { margin:0; padding:0; background:#EFE3C2; color:#123524;
     font-family: Figtree, ui-sans-serif, system-ui, sans-serif; line-height:1.6; }
   body { padding:16px; }
-  a { color:#BF5600; }
+  a { color:#8F3F00; }
   button, input, select, textarea { font: inherit; }
   button { min-height:44px; border-radius:8px; border:1px solid rgba(18,53,36,.2); background:#123524; color:#EFE3C2; padding:0 16px; cursor:pointer; }
   * { box-sizing: border-box; }
@@ -184,7 +184,7 @@ ${block.code}
 
   return (
     <>
-      {block.title && <h2 className="font-display text-2xl font-bold">{block.title}</h2>}
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       {block.description && <p className="mt-2 max-w-2xl text-foreground/85">{block.description}</p>}
       {block.code.trim() ? (
         <div className="mt-4 overflow-hidden rounded-lg border border-primary/15 bg-[#EFE3C2]">
@@ -206,9 +206,9 @@ ${block.code}
 }
 
 const ragChoices = [
-  { key: "red", label: "Not yet", classes: "border-rose-300 bg-rose-100 text-rose-900" },
-  { key: "amber", label: "Getting there", classes: "border-amber-300 bg-amber-100 text-amber-900" },
-  { key: "green", label: "Feeling good", classes: "border-emerald-300 bg-emerald-100 text-emerald-900" },
+  { key: "red", label: "Not yet", classes: "border-secondary bg-secondary text-secondary-foreground" },
+  { key: "amber", label: "Getting there", classes: "border-secondary-bright/60 bg-secondary-bright/15 text-secondary" },
+  { key: "green", label: "Feeling good", classes: "border-primary/60 bg-primary/15 text-primary" },
 ] as const;
 
 type RagValue = (typeof ragChoices)[number]["key"];
@@ -258,7 +258,7 @@ function RagBlock({ block, worksheet }: { block: Extract<WorksheetBlock, { kind:
 
   return (
     <>
-      {block.title && <h2 className="font-display text-2xl font-bold">{block.title}</h2>}
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       <p className="mt-2 max-w-2xl text-foreground/85">
         {block.intro || "Tap how you feel about each statement. There is no score and nothing is being timed."}
       </p>

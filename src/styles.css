@@ -22,14 +22,16 @@
   --font-sans: "Figtree", sans-serif;
   --font-display: "Outfit", sans-serif;
   --font-mono: "Figtree", sans-serif;
-  /* Scaled-up small text: nothing renders below 14px, body copy at 17px.
-     Heading sizes (text-lg and above) are untouched. */
+  /* Body copy is 16px, small text never renders below 14px.
+     Heading sizes live in @layer base: H1 28px mobile / 40px desktop,
+     H2 28px, H3 20px. */
   --text-xs: 0.875rem;
   --text-xs--line-height: 1.5rem;
-  --text-sm: 1rem;
-  --text-sm--line-height: 1.6rem;
-  --text-base: 1.0625rem;
-  --text-base--line-height: 1.75rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.7rem;
+  --shadow-card: 0 10px 24px -16px color-mix(in oklab, var(--primary) 40%, transparent);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -49,6 +51,8 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-bright: var(--secondary-bright);
+  --color-secondary-tint: var(--secondary-tint);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -76,41 +80,46 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.91 0.055 86.5);
+  --background: oklch(0.905 0.055 86.5);
   --foreground: oklch(0.29 0.075 152.4);
-  --card: oklch(0.935 0.05 88);
+  --card: oklch(0.94 0.045 88);
   --card-foreground: oklch(0.29 0.075 152.4);
   /* Deeper warm cream for banners and curriculum chapter cards, stays within the #EFE3C2 family */
   --chapter: oklch(0.88 0.06 91);
   --chapter-foreground: oklch(0.29 0.075 152.4);
-  --popover: oklch(0.935 0.05 88);
+  --popover: oklch(0.94 0.045 88);
   --popover-foreground: oklch(0.29 0.075 152.4);
   --primary: oklch(0.29 0.075 152.4);
   --primary-foreground: oklch(0.91 0.055 86.5);
-  --secondary: oklch(0.52 0.155 46.7);
-  --secondary-foreground: oklch(0.98 0.02 87);
+  /* Terracotta family: the darkened base passes WCAG AA as text on cream,
+     bright is the brand #BF5600 for decorative accents and borders,
+     tint is for small text sitting on forest green. */
+  --secondary: oklch(0.43 0.125 46);
+  --secondary-foreground: oklch(0.945 0.04 88);
+  --secondary-bright: oklch(0.52 0.155 46.7);
+  --secondary-tint: oklch(0.78 0.115 65);
   --muted: oklch(0.875 0.04 84);
-  --muted-foreground: oklch(0.42 0.055 150);
-  --accent: oklch(0.52 0.155 46.7);
-  --accent-foreground: oklch(0.98 0.02 87);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --muted-foreground: oklch(0.38 0.055 150);
+  --accent: oklch(0.43 0.125 46);
+  --accent-foreground: oklch(0.945 0.04 88);
+  --destructive: oklch(0.43 0.125 46);
+  --destructive-foreground: oklch(0.945 0.04 88);
   --border: oklch(0.29 0.075 152.4 / 16%);
   --input: oklch(0.29 0.075 152.4 / 22%);
-  --ring: oklch(0.52 0.155 46.7);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --ring: oklch(0.43 0.125 46);
+  --chart-1: oklch(0.52 0.155 46.7);
+  --chart-2: oklch(0.29 0.075 152.4);
+  --chart-3: oklch(0.43 0.125 46);
+  --chart-4: oklch(0.88 0.06 91);
+  --chart-5: oklch(0.78 0.115 65);
+  --sidebar: oklch(0.94 0.045 88);
+  --sidebar-foreground: oklch(0.29 0.075 152.4);
+  --sidebar-primary: oklch(0.29 0.075 152.4);
+  --sidebar-primary-foreground: oklch(0.91 0.055 86.5);
+  --sidebar-accent: oklch(0.875 0.04 84);
+  --sidebar-accent-foreground: oklch(0.29 0.075 152.4);
+  --sidebar-border: oklch(0.29 0.075 152.4 / 16%);
+  --sidebar-ring: oklch(0.43 0.125 46);
 }
 
 .dark {
@@ -157,12 +166,19 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
+    font-size: 1rem;
     letter-spacing: 0;
   }
 
   html { scroll-behavior: smooth; }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0; }
+  /* Clumber type scale: H1 28px mobile / 40px desktop, H2 28px, H3 20px */
+  h1 { font-size: 1.75rem; line-height: 1.2; }
+  h2 { font-size: 1.75rem; line-height: 1.25; }
+  h3 { font-size: 1.25rem; line-height: 1.35; }
+  @media (min-width: 768px) {
+    h1 { font-size: 2.5rem; line-height: 1.12; }
+  }
   ::selection { background: var(--accent); color: var(--accent-foreground); }
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 }
@@ -173,6 +189,14 @@
 }
 
 @utility animate-rise { animation: rise 650ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Cards lift off the warm cream page with a soft green-tinted edge and
+   shadow, keeping the palette calm and glare-free for dyslexic readers. */
+@utility card-surface {
+  background-color: var(--card);
+  border: 1px solid color-mix(in oklab, var(--primary) 16%, transparent);
+  box-shadow: 0 10px 24px -16px color-mix(in oklab, var(--primary) 40%, transparent);
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
