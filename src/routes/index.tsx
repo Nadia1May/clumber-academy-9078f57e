@@ -41,24 +41,27 @@ function Index() {
           </div>
 
 
-          <article className="card-surface flex flex-col rounded-lg p-7 md:col-span-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <FlaskConical className="size-7 shrink-0 text-secondary" aria-hidden="true" />
-              <span className="rounded-full bg-secondary/15 px-3 py-1 text-sm font-semibold text-secondary">Live Tuition</span>
-            </div>
-            <h3 className="mt-6 font-bold">One-to-One Online Tuition</h3>
-            <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">Calm, individualised support for KS3, GCSE, and A-Level.</p>
-            <Button asChild variant="brand" className="mt-8"><Link to="/tuition">Explore Services &amp; Fees <ArrowRight /></Link></Button>
-          </article>
-          <article className="card-surface flex flex-col rounded-lg p-7 md:col-span-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <Sparkles className="size-7 shrink-0 text-secondary" aria-hidden="true" />
-              <span className="rounded-full bg-secondary/15 px-3 py-1 text-sm font-semibold text-secondary">Interactive Learning</span>
-            </div>
-            <h3 className="mt-6 font-bold">The Student Hub</h3>
-            <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">Low-pressure retrieval tasks, interactive tools, and revision resources.</p>
-            <Button asChild variant="brand" className="mt-8"><Link to="/student-hub">Visit Student Hub <ArrowRight /></Link></Button>
-          </article>
+          <div className="flex flex-col gap-4 md:col-span-5">
+            <article className="card-surface flex flex-1 flex-col rounded-lg p-7">
+              <div className="flex flex-wrap items-center gap-3">
+                <FlaskConical className="size-7 shrink-0 text-secondary" aria-hidden="true" />
+                <span className="rounded-full bg-secondary/15 px-3 py-1 text-sm font-semibold text-secondary">Live Tuition</span>
+              </div>
+              <h3 className="mt-6 font-bold">One-to-One Online Tuition</h3>
+              <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">Calm, individualised support for KS3, GCSE, and A-Level.</p>
+              <Button asChild variant="brand" className="mt-8"><Link to="/tuition">Explore Services & Fees <ArrowRight /></Link></Button>
+            </article>
+            <article className="card-surface flex flex-1 flex-col rounded-lg p-7">
+              <div className="flex flex-wrap items-center gap-3">
+                <Sparkles className="size-7 shrink-0 text-secondary" aria-hidden="true" />
+                <span className="rounded-full bg-secondary/15 px-3 py-1 text-sm font-semibold text-secondary">Interactive Learning</span>
+              </div>
+              <h3 className="mt-6 font-bold">The Student Hub</h3>
+              <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">Low-pressure retrieval tasks, interactive tools, and revision resources.</p>
+              <Button asChild variant="brand" className="mt-8"><Link to="/student-hub">Visit Student Hub <ArrowRight /></Link></Button>
+            </article>
+          </div>
+
         </div>
       </section>
 
@@ -70,7 +73,11 @@ function Index() {
           </div>
 
           <div className="mt-10 grid items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <img src={nadiaPortrait.url} alt="Nadia, online biology tutor at Clumber Academy" width={512} height={512} className="w-48 rounded-lg border border-primary/15 object-cover shadow-sm sm:w-56 lg:w-full lg:max-w-xs" />
+            <figure className="max-w-xs">
+              <img src={nadiaPortrait.url} alt="Nadia, online biology tutor at Clumber Academy" width={512} height={512} className="w-48 rounded-lg border border-primary/15 object-cover shadow-sm sm:w-56 lg:w-full" />
+              <figcaption className="mt-3 text-sm leading-relaxed text-primary-foreground/80">Nadia May (MRes)<span className="mt-1 block">Online Science &amp; Biology Specialist | Enhanced DBS Checked</span></figcaption>
+            </figure>
+
              <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-primary-foreground/80"><p>{"\n"}</p><p>Science belongs to everyone. It shouldn't be gatekept behind confusing language, crowded classrooms, or high-pressure environments. I provide calm, supportive online tutoring built on the belief that every learner deserves access to science in a way that genuinely works for their brain. My tutoring is designed to help learners rediscover their confidence and learn at their own pace. 
 
 
