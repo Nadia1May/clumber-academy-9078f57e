@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BlockRenderer } from "@/components/worksheet-blocks";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
-import { EXAM_BOARDS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
+import { compareLessons, EXAM_BOARDS, SCIENCE_TYPES, SUBJECTS, TIERS } from "@/lib/worksheet-taxonomy";
 import {
   blockLabels,
   cloneBlock,
