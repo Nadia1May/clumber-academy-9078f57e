@@ -161,8 +161,9 @@ export const adminListTopics = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("curriculum_topics")
-      .select("id, subject, title, topic_order")
+      .select("id, subject, year_group, title, topic_order")
       .order("subject")
+      .order("year_group")
       .order("topic_order");
     if (error) throw new Error("Could not load topics");
     return (rows ?? []) as CurriculumTopic[];
@@ -170,7 +171,9 @@ export const adminListTopics = createServerFn({ method: "POST" })
 
 export const adminCreateTopic = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) =>
-    z.object({ passcode: z.string(), subject: z.string(), title: z.string() }).parse(data),
+    z
+      .object({ passcode: z.string(), subject: z.string(), title: z.string(), year_group: z.string().default("") })
+      .parse(data),
   )
   .handler(async ({ data }): Promise<CurriculumTopic> => {
     checkPasscode(data.passcode);
@@ -181,15 +184,16 @@ export const adminCreateTopic = createServerFn({ method: "POST" })
       .from("curriculum_topics")
       .select("topic_order")
       .eq("subject", data.subject)
+      .eq("year_group", data.year_group)
       .order("topic_order", { ascending: false })
       .limit(1);
     const last = (existing?.[0] as { topic_order: number } | undefined)?.topic_order ?? -1;
     const { data: row, error } = await supabaseAdmin
       .from("curriculum_topics")
-      .insert({ subject: data.subject, title, topic_order: last + 1 })
-      .select("id, subject, title, topic_order")
+      .insert({ subject: data.subject, year_group: data.year_group, title, topic_order: last + 1 })
+      .select("id, subject, year_group, title, topic_order")
       .single();
-    if (error) throw new Error("That topic could not be added, it may already exist for this subject.");
+    if (error) throw new Error("That topic could not be added, it may already exist for this subject and year.");
     return row as CurriculumTopic;
   });
 
