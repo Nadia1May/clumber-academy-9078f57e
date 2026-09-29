@@ -302,12 +302,12 @@ export const blockCategories: { label: string; hint: string; kinds: BlockKind[] 
   {
     label: "Level 1, pure recognition",
     hint: "Gentle first contact with the key ideas, no pressure.",
-    kinds: ["oddoneout", "flashcards", "truefalse", "mcq"],
+    kinds: ["oddoneout", "flashcards", "truefalse", "mcq", "wordtap"],
   },
   {
     label: "Level 2, structure and matching",
-    hint: "Linking symbols, terms and meanings.",
-    kinds: ["matching"],
+    hint: "Linking symbols, terms, diagrams and sequences.",
+    kinds: ["matching", "annotator", "categorysort", "sequence"],
   },
   {
     label: "Level 3, context and error reasoning",
@@ -400,6 +400,38 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
       return { kind, id, title: "", minutes: 0, scenario: "", questions: [{ text: "", hint: "", answer: "" }] };
     case "solutions":
       return { kind, id, title: "Solutions vault", intro: "", items: [{ label: "", text: "" }] };
+    case "annotator":
+      return { kind, id, title: "", intro: "", minutes: 0, image: "", pins: [] };
+    case "categorysort":
+      return {
+        kind,
+        id,
+        title: "",
+        intro: "",
+        minutes: 0,
+        bins: [{ name: "" }, { name: "" }],
+        items: [{ text: "", image: "", bin: 0 }],
+      };
+    case "sequence":
+      return {
+        kind,
+        id,
+        title: "",
+        intro: "",
+        minutes: 0,
+        items: [{ text: "" }, { text: "" }, { text: "" }],
+      };
+    case "wordtap":
+      return {
+        kind,
+        id,
+        title: "",
+        intro: "",
+        minutes: 0,
+        mode: "tap",
+        sentences: [{ text: "", targets: [] }],
+        bank: [],
+      };
   }
 };
 
