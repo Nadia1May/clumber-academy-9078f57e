@@ -253,56 +253,86 @@ function AdminWorksheets() {
             </div>
           </div>
 
-          <div className="mt-6 grid gap-3">
-            {filtered.length === 0 && (
+          <div className="mt-6 grid gap-8">
+            {tree.length === 0 && (
               <p className="rounded-lg border border-primary/10 bg-card p-8 text-muted-foreground">
                 No worksheets match this view yet.
               </p>
             )}
-            {filtered.map((item) => (
-              <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-primary/10 bg-card p-5">
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    {(item.subjects.length ? item.subjects : [item.subject]).join(", ")} · {item.chapter_title || "General"} · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
-                  </p>
-                  <h2 className="mt-1 font-display text-xl font-bold">{item.title}</h2>
-                  {(item.exam_boards.length > 0 || item.tiers.length > 0) && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {[...item.exam_boards, ...item.science_types, ...item.tiers].join(" · ")}
-                    </p>
-                  )}
+            {tree.map((group) => (
+              <section key={group.subject} className="grid gap-4">
+                <h3 className="font-display text-xl font-extrabold">{group.subject}</h3>
+                <div className="grid gap-4">
+                  {group.chapters.map((chapterGroup) => (
+                    <div key={chapterGroup.chapter} className="card-surface p-5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h4 className="font-display text-lg font-bold">{chapterGroup.chapter}</h4>
+                        <p className="text-xs text-muted-foreground">
+                          {chapterGroup.lessons.length} {chapterGroup.lessons.length === 1 ? "lesson" : "lessons"}
+                        </p>
+                      </div>
+                      <div className="mt-4 grid gap-2">
+                        {chapterGroup.lessons.map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/10 bg-background px-4 py-3"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span className="inline-flex min-w-12 justify-center rounded-lg border border-primary/20 bg-primary/5 px-2 py-1 text-sm font-semibold text-primary">
+                                {item.lesson_number || "—"}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="font-semibold">{item.title}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {item.estimated_minutes} min · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
+                                  {item.exam_boards.length > 0 ? ` · ${item.exam_boards.join(", ")}` : ""}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <Button variant="ghost" onClick={() => { setDraft({ ...item }); setStatus(""); }}>Edit</Button>
+                              <Button
+                                variant="ghost"
+                                onClick={() => {
+                                  const { id: _id, updated_at: _updated, ...rest } = item;
+                                  setDraft({
+                                    ...rest,
+                                    title: `${item.title} (copy)`,
+                                    slug: "",
+                                    published: false,
+                                    blocks: item.blocks.map(cloneBlock),
+                                  });
+                                  setStatus("Duplicated. Change the tags, then save.");
+                                }}
+                              >
+                                <Copy /> Duplicate
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                className="text-secondary"
+                                onClick={async () => {
+                                  if (!confirm(`Delete "${item.title}"?`)) return;
+                                  await remove({ data: { passcode: getStoredAdminPasscode(), id: item.id } });
+                                  await load();
+                                }}
+                              >
+                                <Trash2 /> Delete
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <Button
+                        variant="brand"
+                        className="mt-4"
+                        onClick={() => addLessonToTopic(group.subject, chapterGroup.chapter, chapterGroup.lessons)}
+                      >
+                        <Plus /> Add lesson to this topic
+                      </Button>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="ghost" onClick={() => { setDraft({ ...item }); setStatus(""); }}>Edit</Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      const { id: _id, updated_at: _updated, ...rest } = item;
-                      setDraft({
-                        ...rest,
-                        title: `${item.title} (copy)`,
-                        slug: "",
-                        published: false,
-                        blocks: item.blocks.map(cloneBlock),
-                      });
-                      setStatus("Duplicated. Change the tags, then save.");
-                    }}
-                  >
-                    <Copy /> Duplicate
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="text-secondary"
-                    onClick={async () => {
-                      if (!confirm(`Delete "${item.title}"?`)) return;
-                      await remove({ data: { passcode: getStoredAdminPasscode(), id: item.id } });
-                      await load();
-                    }}
-                  >
-                    <Trash2 /> Delete
-                  </Button>
-                </div>
-              </div>
+              </section>
             ))}
           </div>
         </>
