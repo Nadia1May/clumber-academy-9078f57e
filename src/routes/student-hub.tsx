@@ -79,7 +79,7 @@ function StudentHub() {
   }, [level, science, board, chapters.length]);
 
   return <div>
-    <section className="bg-secondary py-14 text-secondary-foreground"><div className="mx-auto max-w-7xl px-5 sm:px-6"><p className="text-xs">Student Hub</p><h1 className="mt-4 max-w-4xl text-4xl font-extrabold sm:text-6xl">Your science curriculum, one calm step at a time.</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-secondary-foreground/85">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></div></section>
+    <section className="border-b border-secondary/15 bg-secondary/10 py-14"><div className="mx-auto max-w-7xl px-5 sm:px-6"><p className="text-xs text-secondary">Student Hub</p><h1 className="mt-4 max-w-4xl text-4xl font-extrabold text-primary sm:text-6xl">Your science curriculum, one calm step at a time.</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></div></section>
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display text-3xl font-extrabold">Curriculum roadmap</h2><p className="mt-2 max-w-2xl text-muted-foreground">Topics are grouped into chapters, with short lessons you can revisit whenever you like.</p></div></div>
       <div className="mt-7 border-y border-primary/15 py-6">
