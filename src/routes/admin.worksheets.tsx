@@ -126,6 +126,46 @@ function AdminWorksheets() {
     [items, filterSubject, filterBoard],
   );
 
+  const tree = useMemo(() => {
+    const bySubject = new Map<string, Map<string, Worksheet[]>>();
+    for (const item of filtered) {
+      const subject = item.subjects[0] ?? item.subject ?? "General";
+      const chapter = item.chapter_title || "General";
+      if (!bySubject.has(subject)) bySubject.set(subject, new Map());
+      const chapters = bySubject.get(subject)!;
+      if (!chapters.has(chapter)) chapters.set(chapter, []);
+      chapters.get(chapter)!.push(item);
+    }
+    return [...bySubject.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([subject, chapters]) => ({
+        subject,
+        chapters: [...chapters.entries()]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([chapter, lessons]) => ({ chapter, lessons: [...lessons].sort(compareLessons) })),
+      }));
+  }, [filtered]);
+
+  const suggestLessonNumber = (lessons: Worksheet[]) => {
+    const last = lessons[lessons.length - 1];
+    const parts = (last?.lesson_number ?? "").split(/[^0-9]+/).filter(Boolean).map(Number);
+    if (!parts.length) return `${lessons.length + 1}`;
+    parts[parts.length - 1] = (parts[parts.length - 1] ?? 0) + 1;
+    return parts.join(".");
+  };
+
+  const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[]) => {
+    setDraft({
+      ...emptyDraft(),
+      subject,
+      subjects: [subject],
+      chapter_title: chapter,
+      lesson_number: suggestLessonNumber(lessons),
+      lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
+    });
+    setStatus("");
+  };
+
   const update = (patch: Partial<Draft>) => setDraft((current) => (current ? { ...current, ...patch } : current));
   const updateBlock = (index: number, block: WorksheetBlock) =>
     setDraft((current) =>
