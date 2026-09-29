@@ -534,9 +534,64 @@ function AdminWorksheets() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2 sm:col-span-2">
-                  <Label htmlFor="chapter-title">Chapter / topic name</Label>
-                  <Input id="chapter-title" value={draft.chapter_title} onChange={(e) => update({ chapter_title: e.target.value })} placeholder="Topic 1: Cell Biology" />
-                  <p className="text-sm text-muted-foreground">Published lessons with the same chapter name are grouped together on the Student Hub roadmap.</p>
+                  <Label htmlFor="chapter-title">Chapter / topic</Label>
+                  {(() => {
+                    const draftSubject = draft.subjects[0] ?? draft.subject;
+                    const options = topics
+                      .filter((topic) => topic.subject === draftSubject)
+                      .sort((a, b) => a.topic_order - b.topic_order);
+                    const known = draft.chapter_title === "General" || options.some((topic) => topic.title === draft.chapter_title);
+                    return (
+                      <>
+                        <select
+                          id="chapter-title"
+                          value={known ? draft.chapter_title : "__custom__"}
+                          className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === "__custom__" || value === "__new__") return;
+                            const lessons = items.filter(
+                              (item) => (item.subjects[0] ?? item.subject) === draftSubject && item.chapter_title === value,
+                            );
+                            update({
+                              chapter_title: value,
+                              lesson_number: suggestLessonNumber(lessons),
+                              lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
+                            });
+                          }}
+                        >
+                          <option value="General">General (no topic)</option>
+                          {options.map((topic) => (
+                            <option key={topic.id} value={topic.title}>{topic.title}</option>
+                          ))}
+                          {!known && <option value="__custom__">{draft.chapter_title} (current, not in topic list)</option>}
+                          <option value="__new__">＋ Add a new topic…</option>
+                        </select>
+                        {draft.chapter_title === "__new__" || (!known && draft.chapter_title !== "General") ? null : null}
+                        {newTopicForDraft && (
+                          <div className="flex flex-wrap items-end gap-2">
+                            <div className="grid min-w-0 flex-1 gap-2">
+                              <Label htmlFor="draft-new-topic">New topic name for {draftSubject}</Label>
+                              <Input
+                                id="draft-new-topic"
+                                value={draftTopicTitle}
+                                onChange={(e) => setDraftTopicTitle(e.target.value)}
+                                placeholder="e.g. P1: Energy stores and transfers"
+                                onKeyDown={(e) => { if (e.key === "Enter") void addTopicFromDraft(); }}
+                              />
+                            </div>
+                            <Button variant="brand" disabled={busy || !draftTopicTitle.trim()} onClick={() => void addTopicFromDraft()}>
+                              <Plus /> Add topic
+                            </Button>
+                            <Button variant="ghost" onClick={() => { setNewTopicForDraft(false); setDraftTopicTitle(""); }}>Cancel</Button>
+                          </div>
+                        )}
+                        <p className="text-sm text-muted-foreground">
+                          Lessons in the same topic are grouped together on the Student Hub roadmap. Manage the list any time with the "Manage topics" button.
+                        </p>
+                      </>
+                    );
+                  })()}
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="lesson-number">Lesson number</Label>
