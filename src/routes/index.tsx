@@ -46,14 +46,14 @@ function Index() {
               <FlaskConical className="size-7 shrink-0 text-secondary" aria-hidden="true" />
               <span className="rounded-full bg-secondary/15 px-3 py-1 text-sm font-semibold text-secondary">Live Tuition</span>
             </div>
-            <h3 className="mt-6 font-bold">1-on-1 Online Tuition</h3>
+            <h3 className="mt-6 font-bold">One-to-One Online Tuition</h3>
             <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">Calm, individualised support for KS3, GCSE, and A-Level.</p>
             <Button asChild variant="brand" className="mt-8"><Link to="/tuition">Explore Services &amp; Fees <ArrowDown /></Link></Button>
           </article>
           <article className="card-surface flex flex-col rounded-lg p-7 md:col-span-6">
             <div className="flex flex-wrap items-center gap-3">
               <Sparkles className="size-7 shrink-0 text-secondary" aria-hidden="true" />
-              <span className="rounded-full bg-secondary/15 px-3 py-1 text-sm font-semibold text-secondary">Student Hub</span>
+              <span className="rounded-full bg-secondary/15 px-3 py-1 text-sm font-semibold text-secondary">Interactive Learning</span>
             </div>
             <h3 className="mt-6 font-bold">The Student Hub</h3>
             <p className="mt-4 flex-1 leading-relaxed text-muted-foreground">Low-pressure retrieval tasks, interactive tools, and revision resources.</p>
