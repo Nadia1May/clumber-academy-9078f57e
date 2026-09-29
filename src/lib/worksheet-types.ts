@@ -215,6 +215,10 @@ export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   matchingBlock,
   errorReasoningBlock,
   solutionsBlock,
+  annotatorBlock,
+  categorySortBlock,
+  sequenceBlock,
+  wordTapBlock,
 ]);
 
 export type WorksheetBlock = z.infer<typeof worksheetBlockSchema>;
@@ -277,6 +281,10 @@ export const blockLabels: Record<BlockKind, string> = {
   matching: "Matching matrix",
   errormath: "Spot the mistake",
   solutions: "Solutions vault",
+  annotator: "Diagram labeller",
+  categorysort: "Category sort",
+  sequence: "Sequence ordering",
+  wordtap: "Keyword tap or gap fill",
 };
 
 /** Teacher-facing drawer groups. Students never see these level names, only the task titles. */
