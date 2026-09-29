@@ -75,7 +75,8 @@ function WorksheetPage() {
         (item) =>
           item.id !== undefined &&
           (item.subjects[0] ?? item.subject) === subject &&
-          item.chapter_title === worksheet.chapter_title,
+          item.chapter_title === worksheet.chapter_title &&
+          item.year_group === worksheet.year_group,
       )
       .sort(compareLessons);
   }, [allPublished, worksheet]);
