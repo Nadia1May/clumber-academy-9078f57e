@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp, Copy, Eye, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Copy, Eye, FolderCog, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +17,17 @@ import {
   type Worksheet,
   type WorksheetBlock,
 } from "@/lib/worksheet-types";
-import { adminListWorksheets, deleteWorksheet, saveWorksheet } from "@/lib/worksheets.functions";
+import {
+  adminCreateTopic,
+  adminDeleteTopic,
+  adminListTopics,
+  adminListWorksheets,
+  adminRenameTopic,
+  adminReorderTopics,
+  deleteWorksheet,
+  saveWorksheet,
+  type CurriculumTopic,
+} from "@/lib/worksheets.functions";
 
 export const Route = createFileRoute("/admin/worksheets")({
   ssr: false,
