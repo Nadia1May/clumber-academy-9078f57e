@@ -444,7 +444,7 @@ function AdminWorksheets() {
           <div className="grid gap-2">
             {subjectTopics.length === 0 && (
               <p className="rounded-lg border border-dashed border-primary/25 p-4 text-sm text-muted-foreground">
-                No topics for {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject} yet. Add your first one below.
+                No topics for {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject} ({topicBoard}) yet. Add your first one below.
               </p>
             )}
             {subjectTopics.map((topic, index) => (
@@ -481,17 +481,17 @@ function AdminWorksheets() {
           <div className="flex flex-wrap items-end gap-3">
             <div className="grid min-w-0 flex-1 gap-2">
               <Label htmlFor="new-topic">
-                Add a topic to {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject}
+                Add a topic to {isKs3Subject(topicSubject) ? `${topicYear} ` : ""}{topicSubject} ({topicBoard})
               </Label>
               <Input
                 id="new-topic"
                 value={newTopicTitle}
                 onChange={(e) => setNewTopicTitle(e.target.value)}
                 placeholder="e.g. B1: Cell structure and transport"
-                onKeyDown={(e) => { if (e.key === "Enter") void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : ""); }}
+                onKeyDown={(e) => { if (e.key === "Enter") void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : "", topicBoard); }}
               />
             </div>
-            <Button variant="brand" disabled={busy || !newTopicTitle.trim()} onClick={() => void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : "")}>
+            <Button variant="brand" disabled={busy || !newTopicTitle.trim()} onClick={() => void addTopic(topicSubject, newTopicTitle, isKs3Subject(topicSubject) ? topicYear : "", topicBoard)}>
               <Plus /> Add topic
             </Button>
           </div>
