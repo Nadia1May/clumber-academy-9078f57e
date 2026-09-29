@@ -40,7 +40,7 @@ export const Route = createFileRoute("/worksheets/$id")({
 function WorksheetMissing() {
   return (
     <section className="mx-auto max-w-3xl px-5 py-24 text-center sm:px-6">
-      <h1 className="font-display text-3xl font-extrabold">This worksheet is not available</h1>
+      <h1 className="font-display font-extrabold">This worksheet is not available</h1>
       <p className="mt-3 text-muted-foreground">It may have been unpublished. You can browse the others in the Student Hub.</p>
       <Button asChild variant="default" size="lg" className="mt-8">
         <Link to="/student-hub">Back to the Student Hub</Link>
@@ -79,7 +79,7 @@ function WorksheetPage() {
             <ArrowLeft className="size-4" /> Student Hub
           </Link>
           <p className="mt-6 text-xs">{worksheet.chapter_title || worksheet.subject}{worksheet.lesson_number ? ` · Lesson ${worksheet.lesson_number}` : ""}</p>
-          <h1 className="mt-3 font-display text-4xl font-extrabold sm:text-5xl">{worksheet.title}</h1>
+          <h1 className="mt-3 font-display font-extrabold">{worksheet.title}</h1>
           {worksheet.description && (
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-secondary-foreground/85">{worksheet.description}</p>
           )}

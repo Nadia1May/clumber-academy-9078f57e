@@ -28,7 +28,7 @@ export const Route = createFileRoute("/blog/$slug")({
 function ArticleMissing() {
   return (
     <section className="mx-auto max-w-3xl px-5 py-24 text-center sm:px-6">
-      <h1 className="font-display text-3xl font-extrabold">This article is not available</h1>
+      <h1 className="font-display font-extrabold">This article is not available</h1>
       <p className="mt-3 text-muted-foreground">It may have been unpublished. The rest of the blog is still here for you.</p>
       <Button asChild size="lg" className="mt-8">
         <Link to="/blog">Back to the blog</Link>
@@ -49,7 +49,7 @@ function ArticlePage() {
           <ArrowLeft className="size-4" /> All articles
         </Link>
         <p className="mt-8 text-xs text-secondary">{post.category}</p>
-        <h1 className="mt-3 text-4xl font-extrabold sm:text-6xl">{post.title}</h1>
+        <h1 className="mt-3 font-extrabold">{post.title}</h1>
         <p className="mt-5 max-w-2xl text-lg text-muted-foreground">{post.excerpt}</p>
         <p className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
           <span>By {post.author}</span>
@@ -72,8 +72,8 @@ function ArticlePage() {
         ))}
       </div>
       <aside className="mx-auto max-w-3xl px-5 pb-16 sm:px-6">
-        <div className="rounded-lg border border-primary/10 bg-card p-7 sm:p-8">
-          <h2 className="font-display text-2xl font-bold">Would some one to one support help?</h2>
+        <div className="card-surface rounded-lg p-7 sm:p-8">
+          <h2 className="font-display font-bold">Would some one to one support help?</h2>
           <p className="mt-3 leading-relaxed text-muted-foreground">
             If this topic feels heavy right now, a calm chat can help. Book a free consultation and we can talk
             through what would make learning feel easier.
