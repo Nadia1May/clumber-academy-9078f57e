@@ -226,6 +226,7 @@ export const worksheetSchema = z.object({
   slug: z.string().trim().max(120).default(""),
   subject: z.string().trim().min(1).max(80).default("GCSE Biology"),
   subjects: z.array(z.string()).default([]),
+  year_group: z.string().trim().max(20).default(""),
   exam_boards: z.array(z.string()).default([]),
   science_types: z.array(z.string()).default([]),
   tiers: z.array(z.string()).default([]),
@@ -246,6 +247,7 @@ export type Worksheet = {
   slug: string;
   subject: string;
   subjects: string[];
+  year_group: string;
   exam_boards: string[];
   science_types: string[];
   tiers: string[];
