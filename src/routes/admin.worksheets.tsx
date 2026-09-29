@@ -251,22 +251,28 @@ function AdminWorksheets() {
   );
 
   const tree = useMemo(() => {
-    const bySubject = new Map<string, Map<string, Worksheet[]>>();
+    const yearRank = (year: string) => {
+      const index = KS3_YEARS.indexOf(year as (typeof KS3_YEARS)[number]);
+      return index === -1 ? KS3_YEARS.length : index;
+    };
+    const bySubject = new Map<string, Map<string, { chapter: string; year: string; lessons: Worksheet[] }>>();
     for (const item of filtered) {
       const subject = item.subjects[0] ?? item.subject ?? "General";
       const chapter = item.chapter_title || "General";
+      const year = isKs3Subject(subject) ? item.year_group : "";
+      const key = `${year}||${chapter}`;
       if (!bySubject.has(subject)) bySubject.set(subject, new Map());
       const chapters = bySubject.get(subject)!;
-      if (!chapters.has(chapter)) chapters.set(chapter, []);
-      chapters.get(chapter)!.push(item);
+      if (!chapters.has(key)) chapters.set(key, { chapter, year, lessons: [] });
+      chapters.get(key)!.lessons.push(item);
     }
     return [...bySubject.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([subject, chapters]) => ({
         subject,
-        chapters: [...chapters.entries()]
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([chapter, lessons]) => ({ chapter, lessons: [...lessons].sort(compareLessons) })),
+        chapters: [...chapters.values()]
+          .sort((a, b) => yearRank(a.year) - yearRank(b.year) || a.chapter.localeCompare(b.chapter))
+          .map((group) => ({ ...group, lessons: [...group.lessons].sort(compareLessons) })),
       }));
   }, [filtered]);
 
@@ -284,11 +290,12 @@ function AdminWorksheets() {
     setStatus("");
   };
 
-  const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[]) => {
+  const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[], year = "") => {
     openDraft({
       ...emptyDraft(),
       subject,
       subjects: [subject],
+      year_group: year,
       chapter_title: chapter,
       lesson_number: suggestLessonNumber(lessons),
       lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
