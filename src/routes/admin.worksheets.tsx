@@ -692,10 +692,16 @@ function AdminWorksheets() {
                   <Label htmlFor="chapter-title">Chapter / topic</Label>
                   {(() => {
                     const draftSubject = draft.subjects[0] ?? draft.subject;
+                    const boardOk = (topic: CurriculumTopic) =>
+                      topic.exam_board === GENERAL_TOPIC_BOARD ||
+                      draft.exam_boards.length === 0 ||
+                      draft.exam_boards.includes("All Boards") ||
+                      draft.exam_boards.includes(topic.exam_board);
                     const options = topics
                       .filter(
                         (topic) =>
                           topic.subject === draftSubject &&
+                          boardOk(topic) &&
                           (!isKs3Subject(draftSubject) || topic.year_group === draft.year_group),
                       )
                       .sort((a, b) => a.topic_order - b.topic_order);
