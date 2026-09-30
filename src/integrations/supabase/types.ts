@@ -105,30 +105,36 @@ export type Database = {
         Row: {
           created_at: string
           exam_board: string
+          higher_only: boolean
           id: string
           subject: string
           title: string
           topic_order: number
+          triple_only: boolean
           updated_at: string
           year_group: string
         }
         Insert: {
           created_at?: string
           exam_board?: string
+          higher_only?: boolean
           id?: string
           subject: string
           title: string
           topic_order?: number
+          triple_only?: boolean
           updated_at?: string
           year_group?: string
         }
         Update: {
           created_at?: string
           exam_board?: string
+          higher_only?: boolean
           id?: string
           subject?: string
           title?: string
           topic_order?: number
+          triple_only?: boolean
           updated_at?: string
           year_group?: string
         }

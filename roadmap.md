@@ -30,3 +30,4 @@
 - [x] Editable curriculum topics: Manage topics panel per subject (add, rename, reorder, delete), topic dropdown in the lesson editor with inline add and lesson number suggestion.
 - [x] Step 3: flipped learning engine (task blocks, sticky task bar with timers, Lesson 1.1 seed).
 - [x] Board-specific curriculum topics: exam board selector in Manage topics, topics saved per subject + board (existing 9 Biology topics set to Edexcel), chapter dropdown filters by the lesson's board, Student Hub roadmap shows only the chosen board's chapters.
+- [x] Boards consolidated to All Boards, AQA, Edexcel, OCR. Higher Tier and Triple (Separate) Science as additive toggles: Student Hub switches with badges, Curriculum Scope card in the lesson editor, Higher only / Triple only topic flags with inheritance, admin tree badges and Core / Extensions view filter.

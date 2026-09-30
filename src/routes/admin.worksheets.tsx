@@ -10,7 +10,7 @@ import { WorksheetBlocks } from "@/components/worksheet-blocks";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { BlockDrawer, BlockEditor } from "@/components/admin-block-editors";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
-import { compareLessons, EXAM_BOARDS, GENERAL_TOPIC_BOARD, isKs3Subject, KS3_YEARS, SCIENCE_TYPES, SUBJECTS, TIERS, TOPIC_BOARDS } from "@/lib/worksheet-taxonomy";
+import { compareLessons, EXAM_BOARDS, GENERAL_TOPIC_BOARD, isCoreLesson, isHigherOnly, isKs3Subject, isTripleOnly, KS3_YEARS, SUBJECTS, TIERS, TOPIC_BOARDS } from "@/lib/worksheet-taxonomy";
 import {
   blockLabels,
   cloneBlock,
@@ -26,6 +26,7 @@ import {
   adminListWorksheets,
   adminRenameTopic,
   adminReorderTopics,
+  adminSetTopicFlags,
   deleteWorksheet,
   saveWorksheet,
   type CurriculumTopic,
@@ -109,6 +110,7 @@ function AdminWorksheets() {
   const [status, setStatus] = useState("");
   const [filterSubject, setFilterSubject] = useState("All");
   const [filterBoard, setFilterBoard] = useState("All");
+  const [treeScope, setTreeScope] = useState<"all" | "core" | "extensions">("all");
   const [managingTopics, setManagingTopics] = useState(false);
   const [topicSubject, setTopicSubject] = useState<string>(SUBJECTS[0]);
   const [topicBoard, setTopicBoard] = useState<string>("Edexcel");
@@ -128,6 +130,7 @@ function AdminWorksheets() {
   const renameTopic = useServerFn(adminRenameTopic);
   const removeTopic = useServerFn(adminDeleteTopic);
   const reorderTopics = useServerFn(adminReorderTopics);
+  const setTopicFlags = useServerFn(adminSetTopicFlags);
 
   const load = async () => {
     setBusy(true);
@@ -264,11 +267,26 @@ function AdminWorksheets() {
       items.filter((item) => {
         const subjectOk = filterSubject === "All" || item.subjects.includes(filterSubject);
         const boardOk =
-          filterBoard === "All" || item.exam_boards.includes(filterBoard) || item.exam_boards.includes("All Boards") || (filterBoard.startsWith("AQA ") && item.exam_boards.includes("AQA"));
-        return subjectOk && boardOk;
+          filterBoard === "All" || item.exam_boards.includes(filterBoard) || item.exam_boards.includes("All Boards");
+        const scopeOk =
+          treeScope === "all" ||
+          (treeScope === "core" ? isCoreLesson(item) : !isCoreLesson(item));
+        return subjectOk && boardOk && scopeOk;
       }),
-    [items, filterSubject, filterBoard],
+    [items, filterSubject, filterBoard, treeScope],
   );
+
+  const toggleTopicFlag = async (topic: CurriculumTopic, flag: "higher_only" | "triple_only") => {
+    const next = { higher_only: topic.higher_only, triple_only: topic.triple_only, [flag]: !topic[flag] };
+    setTopics((current) => current.map((item) => (item.id === topic.id ? { ...item, ...next } : item)));
+    try {
+      await setTopicFlags({ data: { passcode: getStoredAdminPasscode(), id: topic.id, higher_only: next.higher_only, triple_only: next.triple_only } });
+    } catch {
+      setStatus("Could not update that topic flag, please try again.");
+      const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
+      setTopics(topicRows);
+    }
+  };
 
   const tree = useMemo(() => {
     const yearRank = (year: string) => {
@@ -310,6 +328,20 @@ function AdminWorksheets() {
     setStatus("");
   };
 
+  /** Scope (Higher / Triple) carried by a topic, so lessons added to it inherit the right tags. */
+  const topicScope = (subject: string, chapter: string, year = "") => {
+    const topic = topics.find(
+      (item) =>
+        item.subject === subject &&
+        item.title === chapter &&
+        (!isKs3Subject(subject) || item.year_group === year),
+    );
+    return {
+      tiers: topic?.higher_only ? ["GCSE Higher"] : [],
+      science_types: topic?.triple_only ? ["Triple science"] : [],
+    };
+  };
+
   const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[], year = "") => {
     openDraft({
       ...emptyDraft(),
@@ -319,6 +351,7 @@ function AdminWorksheets() {
       chapter_title: chapter,
       lesson_number: suggestLessonNumber(lessons),
       lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
+      ...topicScope(subject, chapter, year),
     });
   };
 
@@ -388,7 +421,7 @@ function AdminWorksheets() {
           <div>
             <h3 className="font-display text-xl font-extrabold">Curriculum topics</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              These are the topic lists that appear in the lesson editor dropdown. Add your exam board's topics in your own wording and order, nothing is pre-filled.
+              These are the topic lists that appear in the lesson editor dropdown. Add your exam board's topics in your own wording and order, nothing is pre-filled. Tap "Higher only" or "Triple only" on a topic to mark it as extension content, and new lessons added to it will inherit the right tags automatically.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -467,6 +500,36 @@ function AdminWorksheets() {
                 ) : (
                   <>
                     <p className="min-w-0 flex-1 font-semibold">{topic.title}</p>
+                    {!isKs3Subject(topicSubject) && (
+                      <div className="flex flex-wrap gap-1">
+                        <button
+                          type="button"
+                          aria-pressed={topic.higher_only}
+                          title="Mark this topic as Higher Tier only"
+                          onClick={() => void toggleTopicFlag(topic, "higher_only")}
+                          className={`rounded-full border px-2 py-1 text-xs font-semibold transition-colors ${
+                            topic.higher_only
+                              ? "border-secondary bg-secondary text-secondary-foreground"
+                              : "border-primary/20 text-muted-foreground hover:border-secondary/50"
+                          }`}
+                        >
+                          Higher only
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={topic.triple_only}
+                          title="Mark this topic as Triple (Separate) Science only"
+                          onClick={() => void toggleTopicFlag(topic, "triple_only")}
+                          className={`rounded-full border px-2 py-1 text-xs font-semibold transition-colors ${
+                            topic.triple_only
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-primary/20 text-muted-foreground hover:border-primary/50"
+                          }`}
+                        >
+                          Triple only
+                        </button>
+                      </div>
+                    )}
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" aria-label="Move topic up" disabled={index === 0} onClick={() => void moveTopic(index, -1)}><ArrowUp /></Button>
                       <Button variant="ghost" size="icon" aria-label="Move topic down" disabled={index === subjectTopics.length - 1} onClick={() => void moveTopic(index, 1)}><ArrowDown /></Button>
@@ -502,7 +565,7 @@ function AdminWorksheets() {
 
       {!draft && (
         <>
-          <div className="mt-8 grid gap-4 rounded-lg border border-primary/10 bg-card p-5 sm:grid-cols-2">
+          <div className="mt-8 grid gap-4 rounded-lg border border-primary/10 bg-card p-5 sm:grid-cols-3">
             <div className="grid gap-2">
               <Label htmlFor="filter-subject">Filter by subject</Label>
               <select
@@ -530,6 +593,30 @@ function AdminWorksheets() {
                   <option key={board} value={board}>{board}</option>
                 ))}
               </select>
+            </div>
+            <div className="grid gap-2">
+              <Label>View</Label>
+              <div className="flex flex-wrap gap-2">
+                {([
+                  ["all", "All content"],
+                  ["core", "Core only"],
+                  ["extensions", "Triple & Higher highlights"],
+                ] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={treeScope === value}
+                    onClick={() => setTreeScope(value)}
+                    className={`min-h-11 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                      treeScope === value
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-primary/20 bg-background hover:border-primary/40"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -568,6 +655,17 @@ function AdminWorksheets() {
                                 <p className="text-xs text-muted-foreground">
                                   {item.estimated_minutes} min · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
                                   {item.exam_boards.length > 0 ? ` · ${item.exam_boards.join(", ")}` : ""}
+                                </p>
+                                <p className="mt-1 flex flex-wrap gap-1 text-xs">
+                                  {isHigherOnly(item.tiers) && (
+                                    <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">Higher Tier</span>
+                                  )}
+                                  {isTripleOnly(item.science_types) && (
+                                    <span className="rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground">Triple Science</span>
+                                  )}
+                                  {isCoreLesson(item) && (
+                                    <span className="rounded-full border border-primary/20 px-2 py-0.5 text-muted-foreground">Core, for everyone</span>
+                                  )}
                                 </p>
                               </div>
                             </div>
@@ -681,8 +779,45 @@ function AdminWorksheets() {
                 </div>
               )}
               <TagPicker label="Exam boards" options={EXAM_BOARDS} selected={draft.exam_boards} onChange={(exam_boards) => update({ exam_boards })} />
-              <TagPicker label="Combined or triple science" options={SCIENCE_TYPES} selected={draft.science_types} onChange={(science_types) => update({ science_types })} />
-              <TagPicker label="Level" options={TIERS} selected={draft.tiers} onChange={(tiers) => update({ tiers })} />
+              {(draft.subjects[0] ?? draft.subject).startsWith("GCSE") ? (
+                <div className="grid gap-3 rounded-lg border border-primary/15 bg-background p-4">
+                  <div>
+                    <Label>Curriculum scope</Label>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Leave both unticked for core content every GCSE student sees. Tick a box only if this lesson is extension content.
+                    </p>
+                  </div>
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-primary/15 px-3 py-2">
+                    <input
+                      type="checkbox"
+                      className="size-5 accent-primary"
+                      checked={isHigherOnly(draft.tiers)}
+                      onChange={(e) => update({ tiers: e.target.checked ? ["GCSE Higher"] : ["GCSE Foundation", "GCSE Higher"] })}
+                    />
+                    <span className="text-sm font-semibold">Higher Tier only <span className="font-normal text-muted-foreground">(unticked means Foundation students see it too)</span></span>
+                  </label>
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-primary/15 px-3 py-2">
+                    <input
+                      type="checkbox"
+                      className="size-5 accent-primary"
+                      checked={isTripleOnly(draft.science_types)}
+                      onChange={(e) => update({ science_types: e.target.checked ? ["Triple science"] : ["Combined science", "Triple science"] })}
+                    />
+                    <span className="text-sm font-semibold">Triple (Separate) Science only <span className="font-normal text-muted-foreground">(unticked means Combined students see it too)</span></span>
+                  </label>
+                  <p className="rounded-lg border border-primary/10 bg-card px-3 py-2 text-sm">
+                    {isHigherOnly(draft.tiers) && isTripleOnly(draft.science_types)
+                      ? "Triple Higher only, shown in the Student Hub only when both switches are on."
+                      : isHigherOnly(draft.tiers)
+                        ? "Higher Tier extension, hidden until a student switches on Higher Tier content."
+                        : isTripleOnly(draft.science_types)
+                          ? "Triple Science extension, hidden until a student switches on Triple Science content."
+                          : "Core content, visible to every GCSE student."}
+                  </p>
+                </div>
+              ) : isKs3Subject(draft.subjects[0] ?? draft.subject) ? (
+                <TagPicker label="Level" options={TIERS} selected={draft.tiers} onChange={(tiers) => update({ tiers })} />
+              ) : null}
               <div className="grid gap-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea id="description" value={draft.description} onChange={(e) => update({ description: e.target.value })} />
@@ -726,16 +861,33 @@ function AdminWorksheets() {
                                 item.chapter_title === value &&
                                 (!isKs3Subject(draftSubject) || item.year_group === draft.year_group),
                             );
+                            const matched = topics.find(
+                              (topic) =>
+                                topic.subject === draftSubject &&
+                                topic.title === value &&
+                                (!isKs3Subject(draftSubject) || topic.year_group === draft.year_group),
+                            );
                             update({
                               chapter_title: value,
                               lesson_number: suggestLessonNumber(lessons),
                               lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
+                              ...(matched && !isKs3Subject(draftSubject)
+                                ? {
+                                    tiers: matched.higher_only ? ["GCSE Higher"] : [],
+                                    science_types: matched.triple_only ? ["Triple science"] : [],
+                                  }
+                                : {}),
                             });
                           }}
                         >
                           <option value="General">General (no topic)</option>
                           {options.map((topic) => (
-                            <option key={topic.id} value={topic.title}>{topic.title}</option>
+                            <option key={topic.id} value={topic.title}>
+                              {topic.title}
+                              {topic.higher_only || topic.triple_only
+                                ? ` (${[topic.higher_only ? "Higher only" : "", topic.triple_only ? "Triple only" : ""].filter(Boolean).join(" · ")})`
+                                : ""}
+                            </option>
                           ))}
                           {!known && <option value="__custom__">{draft.chapter_title} (current, not in topic list)</option>}
                           <option value="__new__">＋ Add a new topic…</option>
