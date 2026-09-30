@@ -565,7 +565,7 @@ function AdminWorksheets() {
 
       {!draft && (
         <>
-          <div className="mt-8 grid gap-4 rounded-lg border border-primary/10 bg-card p-5 sm:grid-cols-2">
+          <div className="mt-8 grid gap-4 rounded-lg border border-primary/10 bg-card p-5 sm:grid-cols-3">
             <div className="grid gap-2">
               <Label htmlFor="filter-subject">Filter by subject</Label>
               <select
@@ -593,6 +593,30 @@ function AdminWorksheets() {
                   <option key={board} value={board}>{board}</option>
                 ))}
               </select>
+            </div>
+            <div className="grid gap-2">
+              <Label>View</Label>
+              <div className="flex flex-wrap gap-2">
+                {([
+                  ["all", "All content"],
+                  ["core", "Core only"],
+                  ["extensions", "Triple & Higher highlights"],
+                ] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={treeScope === value}
+                    onClick={() => setTreeScope(value)}
+                    className={`min-h-11 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                      treeScope === value
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-primary/20 bg-background hover:border-primary/40"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
