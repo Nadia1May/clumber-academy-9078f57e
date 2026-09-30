@@ -8,6 +8,8 @@ import {
   EXAM_BOARDS,
   GCSE_SCIENCE_FILTERS,
   HUB_LEVELS,
+  isHigherOnly,
+  isTripleOnly,
   KS3_YEARS,
   LEVEL_SUBJECTS,
   type HubLevel,
@@ -35,6 +37,8 @@ function StudentHub() {
   const [science, setScience] = useState<string>("All sciences");
   const [year, setYear] = useState<string>("All years");
   const [board, setBoard] = useState<string>("All Boards");
+  const [includeHigher, setIncludeHigher] = useState(false);
+  const [includeTriple, setIncludeTriple] = useState(false);
   const [openChapters, setOpenChapters] = useState<string[]>([]);
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
   const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
@@ -62,9 +66,12 @@ function StudentHub() {
     const scienceOk = level !== "GCSE Science" || science === "All sciences" || subjects.includes(`GCSE ${science}`);
     const yearOk = level !== "KS3 Science" || year === "All years" || sheet.year_group === year;
     const boards = sheet.exam_boards;
-    const boardOk = board === "All Boards" || boards.length === 0 || boards.includes("All Boards") || boards.includes(board) || (board.startsWith("AQA ") && boards.includes("AQA"));
-    return levelOk && scienceOk && yearOk && boardOk;
-  }), [worksheets, level, science, year, board]);
+    const boardOk = board === "All Boards" || boards.length === 0 || boards.includes("All Boards") || boards.includes(board);
+    const scopeOk =
+      level !== "GCSE Science" ||
+      ((includeHigher || !isHigherOnly(sheet.tiers)) && (includeTriple || !isTripleOnly(sheet.science_types)));
+    return levelOk && scienceOk && yearOk && boardOk && scopeOk;
+  }), [worksheets, level, science, year, board, includeHigher, includeTriple]);
 
   const chapters = useMemo(() => {
     const grouped = new Map<string, { title: string; year: string; lessons: typeof visible }>();
