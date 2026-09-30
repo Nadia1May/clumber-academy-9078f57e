@@ -273,8 +273,20 @@ function AdminWorksheets() {
           (treeScope === "core" ? isCoreLesson(item) : !isCoreLesson(item));
         return subjectOk && boardOk && scopeOk;
       }),
-    [items, filterSubject, filterBoard],
+    [items, filterSubject, filterBoard, treeScope],
   );
+
+  const toggleTopicFlag = async (topic: CurriculumTopic, flag: "higher_only" | "triple_only") => {
+    const next = { higher_only: topic.higher_only, triple_only: topic.triple_only, [flag]: !topic[flag] };
+    setTopics((current) => current.map((item) => (item.id === topic.id ? { ...item, ...next } : item)));
+    try {
+      await setTopicFlags({ data: { passcode: getStoredAdminPasscode(), id: topic.id, higher_only: next.higher_only, triple_only: next.triple_only } });
+    } catch {
+      setStatus("Could not update that topic flag, please try again.");
+      const topicRows = await listTopics({ data: { passcode: getStoredAdminPasscode() } });
+      setTopics(topicRows);
+    }
+  };
 
   const tree = useMemo(() => {
     const yearRank = (year: string) => {
