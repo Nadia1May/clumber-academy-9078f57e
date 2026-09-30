@@ -172,7 +172,7 @@ export const adminListTopics = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("curriculum_topics")
-      .select("id, subject, year_group, exam_board, title, topic_order")
+      .select(TOPIC_COLUMNS)
       .order("subject")
       .order("year_group")
       .order("exam_board")
@@ -190,6 +190,8 @@ export const adminCreateTopic = createServerFn({ method: "POST" })
         title: z.string(),
         year_group: z.string().default(""),
         exam_board: z.string().default("General / All Boards"),
+        higher_only: z.boolean().default(false),
+        triple_only: z.boolean().default(false),
       })
       .parse(data),
   )
