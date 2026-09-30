@@ -882,7 +882,12 @@ function AdminWorksheets() {
                         >
                           <option value="General">General (no topic)</option>
                           {options.map((topic) => (
-                            <option key={topic.id} value={topic.title}>{topic.title}</option>
+                            <option key={topic.id} value={topic.title}>
+                              {topic.title}
+                              {topic.higher_only || topic.triple_only
+                                ? ` (${[topic.higher_only ? "Higher only" : "", topic.triple_only ? "Triple only" : ""].filter(Boolean).join(" · ")})`
+                                : ""}
+                            </option>
                           ))}
                           {!known && <option value="__custom__">{draft.chapter_title} (current, not in topic list)</option>}
                           <option value="__new__">＋ Add a new topic…</option>
