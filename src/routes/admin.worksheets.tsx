@@ -10,7 +10,7 @@ import { WorksheetBlocks } from "@/components/worksheet-blocks";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { BlockDrawer, BlockEditor } from "@/components/admin-block-editors";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
-import { compareLessons, EXAM_BOARDS, GENERAL_TOPIC_BOARD, isKs3Subject, KS3_YEARS, SCIENCE_TYPES, SUBJECTS, TIERS, TOPIC_BOARDS } from "@/lib/worksheet-taxonomy";
+import { compareLessons, EXAM_BOARDS, GENERAL_TOPIC_BOARD, isCoreLesson, isHigherOnly, isKs3Subject, isTripleOnly, KS3_YEARS, SUBJECTS, TIERS, TOPIC_BOARDS } from "@/lib/worksheet-taxonomy";
 import {
   blockLabels,
   cloneBlock,
@@ -26,6 +26,7 @@ import {
   adminListWorksheets,
   adminRenameTopic,
   adminReorderTopics,
+  adminSetTopicFlags,
   deleteWorksheet,
   saveWorksheet,
   type CurriculumTopic,
