@@ -421,7 +421,7 @@ function AdminWorksheets() {
           <div>
             <h3 className="font-display text-xl font-extrabold">Curriculum topics</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              These are the topic lists that appear in the lesson editor dropdown. Add your exam board's topics in your own wording and order, nothing is pre-filled.
+              These are the topic lists that appear in the lesson editor dropdown. Add your exam board's topics in your own wording and order, nothing is pre-filled. Tap "Higher only" or "Triple only" on a topic to mark it as extension content, and new lessons added to it will inherit the right tags automatically.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
