@@ -861,10 +861,22 @@ function AdminWorksheets() {
                                 item.chapter_title === value &&
                                 (!isKs3Subject(draftSubject) || item.year_group === draft.year_group),
                             );
+                            const matched = topics.find(
+                              (topic) =>
+                                topic.subject === draftSubject &&
+                                topic.title === value &&
+                                (!isKs3Subject(draftSubject) || topic.year_group === draft.year_group),
+                            );
                             update({
                               chapter_title: value,
                               lesson_number: suggestLessonNumber(lessons),
                               lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
+                              ...(matched && !isKs3Subject(draftSubject)
+                                ? {
+                                    tiers: matched.higher_only ? ["GCSE Higher"] : [],
+                                    science_types: matched.triple_only ? ["Triple science"] : [],
+                                  }
+                                : {}),
                             });
                           }}
                         >
