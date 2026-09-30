@@ -779,8 +779,45 @@ function AdminWorksheets() {
                 </div>
               )}
               <TagPicker label="Exam boards" options={EXAM_BOARDS} selected={draft.exam_boards} onChange={(exam_boards) => update({ exam_boards })} />
-              <TagPicker label="Combined or triple science" options={SCIENCE_TYPES} selected={draft.science_types} onChange={(science_types) => update({ science_types })} />
-              <TagPicker label="Level" options={TIERS} selected={draft.tiers} onChange={(tiers) => update({ tiers })} />
+              {(draft.subjects[0] ?? draft.subject).startsWith("GCSE") ? (
+                <div className="grid gap-3 rounded-lg border border-primary/15 bg-background p-4">
+                  <div>
+                    <Label>Curriculum scope</Label>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Leave both unticked for core content every GCSE student sees. Tick a box only if this lesson is extension content.
+                    </p>
+                  </div>
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-primary/15 px-3 py-2">
+                    <input
+                      type="checkbox"
+                      className="size-5 accent-[#123524]"
+                      checked={isHigherOnly(draft.tiers)}
+                      onChange={(e) => update({ tiers: e.target.checked ? ["GCSE Higher"] : ["GCSE Foundation", "GCSE Higher"] })}
+                    />
+                    <span className="text-sm font-semibold">Higher Tier only <span className="font-normal text-muted-foreground">(unticked means Foundation students see it too)</span></span>
+                  </label>
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-primary/15 px-3 py-2">
+                    <input
+                      type="checkbox"
+                      className="size-5 accent-[#123524]"
+                      checked={isTripleOnly(draft.science_types)}
+                      onChange={(e) => update({ science_types: e.target.checked ? ["Triple science"] : ["Combined science", "Triple science"] })}
+                    />
+                    <span className="text-sm font-semibold">Triple (Separate) Science only <span className="font-normal text-muted-foreground">(unticked means Combined students see it too)</span></span>
+                  </label>
+                  <p className="rounded-lg border border-primary/10 bg-card px-3 py-2 text-sm">
+                    {isHigherOnly(draft.tiers) && isTripleOnly(draft.science_types)
+                      ? "Triple Higher only, shown in the Student Hub only when both switches are on."
+                      : isHigherOnly(draft.tiers)
+                        ? "Higher Tier extension, hidden until a student switches on Higher Tier content."
+                        : isTripleOnly(draft.science_types)
+                          ? "Triple Science extension, hidden until a student switches on Triple Science content."
+                          : "Core content, visible to every GCSE student."}
+                  </p>
+                </div>
+              ) : isKs3Subject(draft.subjects[0] ?? draft.subject) ? (
+                <TagPicker label="Level" options={TIERS} selected={draft.tiers} onChange={(tiers) => update({ tiers })} />
+              ) : null}
               <div className="grid gap-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea id="description" value={draft.description} onChange={(e) => update({ description: e.target.value })} />
