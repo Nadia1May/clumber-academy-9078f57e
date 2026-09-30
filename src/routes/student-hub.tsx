@@ -94,7 +94,7 @@ function StudentHub() {
 
   useEffect(() => {
     setOpenChapters(chapters.map((chapter) => `${chapter.year}||${chapter.title}`));
-  }, [level, science, year, board, chapters.length]);
+  }, [level, science, year, board, includeHigher, includeTriple, chapters.length]);
 
   return <div>
     <section className="border-b border-secondary/15 bg-secondary/10 py-14"><div className="mx-auto max-w-7xl px-5 sm:px-6"><p className="text-xs text-secondary">Student Hub</p><h1 className="mt-4 max-w-4xl font-extrabold text-primary">Your science curriculum, one calm step at a time.</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></div></section>
@@ -110,6 +110,18 @@ function StudentHub() {
         {level === "GCSE Science" && <>
           <p className="mt-5 text-sm font-semibold">Narrow to a science (optional)</p>
           <div className="mt-3 flex flex-wrap gap-2">{GCSE_SCIENCE_FILTERS.map((option) => <Button key={option} variant={science === option ? "default" : "ghost"} size="sm" aria-pressed={science === option} onClick={() => setScience(option)}>{option}</Button>)}</div>
+          <div className="mt-6 rounded-lg border border-primary/15 bg-card p-4">
+            <p className="text-sm font-semibold">Studying Higher Tier or Triple (Separate) Science?</p>
+            <p className="mt-1 text-sm text-muted-foreground">The calm core view shows Combined Science, Foundation tier. Switch these on to reveal your extension topics, clearly badged so you always know what is extra.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button variant={includeHigher ? "brand" : "ghost"} size="sm" aria-pressed={includeHigher} onClick={() => setIncludeHigher((on) => !on)}>
+                {includeHigher ? "Higher Tier content: on" : "Include Higher Tier content"}
+              </Button>
+              <Button variant={includeTriple ? "default" : "ghost"} size="sm" aria-pressed={includeTriple} onClick={() => setIncludeTriple((on) => !on)}>
+                {includeTriple ? "Triple Science content: on" : "Include Triple Science content"}
+              </Button>
+            </div>
+          </div>
         </>}
         <p className="mt-5 text-sm font-semibold">Exam board (optional, leave on All Boards if unsure)</p>
         <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((option) => <Button key={option} variant={board === option ? "brand" : "ghost"} size="sm" aria-pressed={board === option} onClick={() => setBoard(option)}>{option}</Button>)}</div>
