@@ -328,6 +328,20 @@ function AdminWorksheets() {
     setStatus("");
   };
 
+  /** Scope (Higher / Triple) carried by a topic, so lessons added to it inherit the right tags. */
+  const topicScope = (subject: string, chapter: string, year = "") => {
+    const topic = topics.find(
+      (item) =>
+        item.subject === subject &&
+        item.title === chapter &&
+        (!isKs3Subject(subject) || item.year_group === year),
+    );
+    return {
+      tiers: topic?.higher_only ? ["GCSE Higher"] : [],
+      science_types: topic?.triple_only ? ["Triple science"] : [],
+    };
+  };
+
   const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[], year = "") => {
     openDraft({
       ...emptyDraft(),
@@ -337,6 +351,7 @@ function AdminWorksheets() {
       chapter_title: chapter,
       lesson_number: suggestLessonNumber(lessons),
       lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
+      ...topicScope(subject, chapter, year),
     });
   };
 
