@@ -110,6 +110,7 @@ function AdminWorksheets() {
   const [status, setStatus] = useState("");
   const [filterSubject, setFilterSubject] = useState("All");
   const [filterBoard, setFilterBoard] = useState("All");
+  const [treeScope, setTreeScope] = useState<"all" | "core" | "extensions">("all");
   const [managingTopics, setManagingTopics] = useState(false);
   const [topicSubject, setTopicSubject] = useState<string>(SUBJECTS[0]);
   const [topicBoard, setTopicBoard] = useState<string>("Edexcel");
@@ -129,6 +130,7 @@ function AdminWorksheets() {
   const renameTopic = useServerFn(adminRenameTopic);
   const removeTopic = useServerFn(adminDeleteTopic);
   const reorderTopics = useServerFn(adminReorderTopics);
+  const setTopicFlags = useServerFn(adminSetTopicFlags);
 
   const load = async () => {
     setBusy(true);
@@ -265,8 +267,11 @@ function AdminWorksheets() {
       items.filter((item) => {
         const subjectOk = filterSubject === "All" || item.subjects.includes(filterSubject);
         const boardOk =
-          filterBoard === "All" || item.exam_boards.includes(filterBoard) || item.exam_boards.includes("All Boards") || (filterBoard.startsWith("AQA ") && item.exam_boards.includes("AQA"));
-        return subjectOk && boardOk;
+          filterBoard === "All" || item.exam_boards.includes(filterBoard) || item.exam_boards.includes("All Boards");
+        const scopeOk =
+          treeScope === "all" ||
+          (treeScope === "core" ? isCoreLesson(item) : !isCoreLesson(item));
+        return subjectOk && boardOk && scopeOk;
       }),
     [items, filterSubject, filterBoard],
   );
