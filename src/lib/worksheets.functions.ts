@@ -217,8 +217,10 @@ export const adminCreateTopic = createServerFn({ method: "POST" })
         exam_board: data.exam_board,
         title,
         topic_order: last + 1,
+        higher_only: data.higher_only,
+        triple_only: data.triple_only,
       })
-      .select("id, subject, year_group, exam_board, title, topic_order")
+      .select(TOPIC_COLUMNS)
       .single();
     if (error) throw new Error("That topic could not be added, it may already exist for this subject, year and exam board.");
     return row as CurriculumTopic;
@@ -257,6 +259,28 @@ export const adminDeleteTopic = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("curriculum_topics").delete().eq("id", data.id);
     if (error) throw new Error("Could not delete the topic");
+    return { ok: true };
+  });
+
+export const adminSetTopicFlags = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    z
+      .object({
+        passcode: z.string(),
+        id: z.string(),
+        higher_only: z.boolean(),
+        triple_only: z.boolean(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    checkPasscode(data.passcode);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("curriculum_topics")
+      .update({ higher_only: data.higher_only, triple_only: data.triple_only })
+      .eq("id", data.id);
+    if (error) throw new Error("Could not update the topic flags");
     return { ok: true };
   });
 
