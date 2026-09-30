@@ -500,6 +500,36 @@ function AdminWorksheets() {
                 ) : (
                   <>
                     <p className="min-w-0 flex-1 font-semibold">{topic.title}</p>
+                    {!isKs3Subject(topicSubject) && (
+                      <div className="flex flex-wrap gap-1">
+                        <button
+                          type="button"
+                          aria-pressed={topic.higher_only}
+                          title="Mark this topic as Higher Tier only"
+                          onClick={() => void toggleTopicFlag(topic, "higher_only")}
+                          className={`rounded-full border px-2 py-1 text-xs font-semibold transition-colors ${
+                            topic.higher_only
+                              ? "border-secondary bg-secondary text-secondary-foreground"
+                              : "border-primary/20 text-muted-foreground hover:border-secondary/50"
+                          }`}
+                        >
+                          Higher only
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={topic.triple_only}
+                          title="Mark this topic as Triple (Separate) Science only"
+                          onClick={() => void toggleTopicFlag(topic, "triple_only")}
+                          className={`rounded-full border px-2 py-1 text-xs font-semibold transition-colors ${
+                            topic.triple_only
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-primary/20 text-muted-foreground hover:border-primary/50"
+                          }`}
+                        >
+                          Triple only
+                        </button>
+                      </div>
+                    )}
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" aria-label="Move topic up" disabled={index === 0} onClick={() => void moveTopic(index, -1)}><ArrowUp /></Button>
                       <Button variant="ghost" size="icon" aria-label="Move topic down" disabled={index === subjectTopics.length - 1} onClick={() => void moveTopic(index, 1)}><ArrowDown /></Button>
