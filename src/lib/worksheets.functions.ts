@@ -159,7 +159,11 @@ export type CurriculumTopic = {
   exam_board: string;
   title: string;
   topic_order: number;
+  higher_only: boolean;
+  triple_only: boolean;
 };
+
+const TOPIC_COLUMNS = "id, subject, year_group, exam_board, title, topic_order, higher_only, triple_only";
 
 export const adminListTopics = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => z.object({ passcode: z.string() }).parse(data))

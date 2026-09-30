@@ -6,15 +6,26 @@ export const SUBJECTS = [
   "A-Level Biology",
 ] as const;
 
-export const EXAM_BOARDS = ["All Boards", "AQA Trilogy", "AQA Synergy", "Edexcel", "OCR"] as const;
+export const EXAM_BOARDS = ["All Boards", "AQA", "Edexcel", "OCR"] as const;
 
 /** Boards a curriculum topic can belong to. "General / All Boards" topics show for every board. */
-export const TOPIC_BOARDS = ["General / All Boards", "Edexcel", "AQA Trilogy", "AQA Synergy", "OCR"] as const;
+export const TOPIC_BOARDS = ["General / All Boards", "AQA", "Edexcel", "OCR"] as const;
 export const GENERAL_TOPIC_BOARD = "General / All Boards";
 
 export const SCIENCE_TYPES = ["Combined science", "Triple science"] as const;
 
 export const TIERS = ["KS3", "GCSE Foundation", "GCSE Higher"] as const;
+
+/** A lesson is Higher Tier only when tagged Higher but not Foundation. Untagged or both means core, for everyone. */
+export const isHigherOnly = (tiers: string[]) => tiers.includes("GCSE Higher") && !tiers.includes("GCSE Foundation");
+
+/** A lesson is Triple (Separate) Science only when tagged Triple but not Combined. Untagged or both means core. */
+export const isTripleOnly = (scienceTypes: string[]) =>
+  scienceTypes.includes("Triple science") && !scienceTypes.includes("Combined science");
+
+/** True when a lesson sits in the calm core view, no Higher or Triple extension tags. */
+export const isCoreLesson = (sheet: { tiers: string[]; science_types: string[] }) =>
+  !isHigherOnly(sheet.tiers) && !isTripleOnly(sheet.science_types);
 
 export const HUB_LEVELS = ["KS3 Science", "GCSE Science", "A-Level Biology"] as const;
 export type HubLevel = (typeof HUB_LEVELS)[number];
