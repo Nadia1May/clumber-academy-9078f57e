@@ -656,6 +656,17 @@ function AdminWorksheets() {
                                   {item.estimated_minutes} min · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
                                   {item.exam_boards.length > 0 ? ` · ${item.exam_boards.join(", ")}` : ""}
                                 </p>
+                                <p className="mt-1 flex flex-wrap gap-1 text-xs">
+                                  {isHigherOnly(item.tiers) && (
+                                    <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">Higher Tier</span>
+                                  )}
+                                  {isTripleOnly(item.science_types) && (
+                                    <span className="rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground">Triple Science</span>
+                                  )}
+                                  {isCoreLesson(item) && (
+                                    <span className="rounded-full border border-primary/20 px-2 py-0.5 text-muted-foreground">Core, for everyone</span>
+                                  )}
+                                </p>
                               </div>
                             </div>
                             <div className="flex flex-wrap gap-2">
