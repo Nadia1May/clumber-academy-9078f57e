@@ -790,7 +790,7 @@ function AdminWorksheets() {
                   <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-primary/15 px-3 py-2">
                     <input
                       type="checkbox"
-                      className="size-5 accent-[#123524]"
+                      className="size-5 accent-primary"
                       checked={isHigherOnly(draft.tiers)}
                       onChange={(e) => update({ tiers: e.target.checked ? ["GCSE Higher"] : ["GCSE Foundation", "GCSE Higher"] })}
                     />
@@ -799,7 +799,7 @@ function AdminWorksheets() {
                   <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-primary/15 px-3 py-2">
                     <input
                       type="checkbox"
-                      className="size-5 accent-[#123524]"
+                      className="size-5 accent-primary"
                       checked={isTripleOnly(draft.science_types)}
                       onChange={(e) => update({ science_types: e.target.checked ? ["Triple science"] : ["Combined science", "Triple science"] })}
                     />
