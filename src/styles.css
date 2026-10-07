@@ -205,6 +205,20 @@
   box-shadow: 0 10px 24px -16px color-mix(in oklab, var(--primary) 40%, transparent);
 }
 
+.blog-content { font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+.blog-content > * + * { margin-top: 1.5rem; }
+.blog-content h1, .blog-content h2, .blog-content h3, .blog-content h4 { font-weight: 700; }
+.blog-content ul { list-style: disc; padding-left: 1.5rem; }
+.blog-content ol { list-style: decimal; padding-left: 1.5rem; }
+.blog-content li + li { margin-top: 0.5rem; }
+.blog-content a { color: var(--secondary); text-decoration: underline; text-underline-offset: 3px; }
+.blog-content blockquote { border-left: 3px solid var(--secondary); padding-left: 1.25rem; }
+.blog-content img { max-width: 100%; height: auto; border-radius: var(--radius); }
+.blog-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.blog-content th, .blog-content td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
+.blog-content pre { overflow-x: auto; background: var(--muted); padding: 1rem; }
+.blog-content code { font-family: var(--font-sans); }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

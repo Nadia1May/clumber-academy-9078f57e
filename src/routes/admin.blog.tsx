@@ -8,11 +8,17 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ADMIN_PASSCODE_STORAGE_KEY } from "@/lib/admin-config";
 import { adminListPosts, deletePost, savePost, type BlogPost } from "@/lib/blog.functions";
+import { blogContentHtml } from "@/lib/blog-html";
 
 export const Route = createFileRoute("/admin/blog")({
   head: () => ({
     meta: [
       { title: "Blog manager | Clumber Academy admin" },
+      { name: "description", content: "Edit and publish Clumber Academy science learning articles." },
+      { property: "og:title", content: "Blog manager | Clumber Academy admin" },
+      { property: "og:description", content: "Manage Clumber Academy science learning articles." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -56,7 +62,7 @@ const toDraft = (post: BlogPost): Draft => ({
   title: post.title,
   slug: post.slug,
   excerpt: post.excerpt,
-  contentText: post.content.join("\n\n"),
+  contentText: blogContentHtml(post.content),
   category: post.category,
   cover_image: post.cover_image,
   cover_alt: post.cover_alt,
@@ -100,10 +106,7 @@ function BlogManager() {
           post: {
             ...draft,
             published,
-            content: draft.contentText
-              .split(/\n\s*\n/)
-              .map((paragraph) => paragraph.trim())
-              .filter(Boolean),
+            content: [draft.contentText.trim()].filter(Boolean),
           },
         },
       });
@@ -175,10 +178,7 @@ function BlogManager() {
             </div>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="post-content">Article content</Label>
-            <p className="text-xs text-muted-foreground">
-              Write in plain text. Leave a blank line between paragraphs.
-            </p>
+            <Label htmlFor="post-content">Article HTML</Label>
             <Textarea
               id="post-content"
               rows={14}
@@ -187,6 +187,12 @@ function BlogManager() {
             />
           </div>
         </div>
+        {draft.contentText.trim() && (
+          <section className="border-t border-border py-6" aria-label="Article preview">
+            <h3 className="mb-6 font-bold">Article preview</h3>
+            <div className="blog-content" dangerouslySetInnerHTML={{ __html: blogContentHtml([draft.contentText]) }} />
+          </section>
+        )}
         <div className="flex flex-wrap gap-3">
           <Button size="lg" disabled={busy} onClick={() => void publish(true)}>
             {busy ? <Loader2 className="animate-spin" /> : <Save />} Publish

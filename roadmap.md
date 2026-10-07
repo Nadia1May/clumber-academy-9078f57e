@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Support safe HTML blog articles, HTML editing and live article previews while preserving existing posts.
+
 - [x] Step 1, polish, £40 KS3/GCSE prices, unified 3-colour palette, type scale, homepage bento hero
 - [x] Step 2, unified admin page with tabs and visual curriculum tree, teacher-defined topic dropdowns
 - [x] Step 3 Stage A, flipped learning engine: scavenger hunt, breather, odd one out, true/false, gentle MCQ, matching matrix, spot the mistake, solutions vault, universal sticky task timer bar with chimes, image uploads inside blocks, Lesson 1.1 seeded template
