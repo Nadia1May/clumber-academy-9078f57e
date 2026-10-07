@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Blog bodies retain the existing string-array storage and render through the shared HTML sanitizer, so formatted articles are safe and legacy plain-text posts stay readable.

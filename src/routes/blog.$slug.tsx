@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { coverFor } from "@/lib/blog-fallbacks";
 import { getPublishedPost } from "@/lib/blog.functions";
+import { blogContentHtml, blogReadingMinutes } from "@/lib/blog-html";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
@@ -40,8 +41,7 @@ function ArticleMissing() {
 function ArticlePage() {
   const { post } = Route.useLoaderData();
   const cover = coverFor(post.slug, post.cover_image, post.cover_alt);
-  const words = post.content.join(" ").split(/\s+/).filter(Boolean).length;
-  const readingMinutes = Math.max(1, Math.round(words / 200));
+  const readingMinutes = blogReadingMinutes(post.content);
   return (
     <article>
       <header className="mx-auto max-w-4xl px-5 pb-10 pt-14 sm:px-6">
@@ -66,11 +66,7 @@ function ArticlePage() {
       {cover && (
         <img src={cover.src} alt={cover.alt} width={1200} height={688} className="mx-auto aspect-[16/8] max-h-[560px] w-full max-w-6xl object-cover" />
       )}
-      <div className="mx-auto max-w-3xl space-y-6 px-5 py-12 text-lg leading-8 sm:px-6">
-        {post.content.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </div>
+      <div className="blog-content mx-auto max-w-3xl px-5 py-12 sm:px-6" dangerouslySetInnerHTML={{ __html: blogContentHtml(post.content) }} />
       <aside className="mx-auto max-w-3xl px-5 pb-16 sm:px-6">
         <div className="card-surface rounded-lg p-7 sm:p-8">
           <h2 className="font-display font-bold">Would some one to one support help?</h2>
