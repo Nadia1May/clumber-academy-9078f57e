@@ -72,6 +72,41 @@ const toDraft = (post: BlogPost): Draft => ({
   published_at: post.published_at,
 });
 
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function LinkInserter({ onInsert }: { onInsert: (html: string) => void }) {
+  const [text, setText] = useState("");
+  const [url, setUrl] = useState("");
+  const [newTab, setNewTab] = useState(true);
+  const insert = () => {
+    let href = url.trim();
+    if (!href) return;
+    if (!/^(https?:|mailto:|\/)/i.test(href)) href = `https://${href}`;
+    const label = text.trim() || href;
+    const extra = newTab ? ' target="_blank" rel="noopener"' : "";
+    onInsert(`<a href="${escapeHtml(href)}"${extra}>${escapeHtml(label)}</a>`);
+    setText("");
+    setUrl("");
+  };
+  return (
+    <div className="grid gap-3 rounded-lg border border-primary/15 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <div className="grid gap-2">
+        <Label htmlFor="link-text">Link words</Label>
+        <Input id="link-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. AQA specification" />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="link-url">Web address</Label>
+        <Input id="link-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="www.example.com or /tuition" />
+      </div>
+      <Button type="button" variant="brand" onMouseDown={(e) => e.preventDefault()} onClick={insert}>Insert link</Button>
+      <label className="flex items-center gap-2 text-sm sm:col-span-3">
+        <input type="checkbox" checked={newTab} onChange={(e) => setNewTab(e.target.checked)} /> Open in a new tab
+      </label>
+    </div>
+  );
+}
+
 function BlogManager() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -182,12 +217,22 @@ function BlogManager() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="post-content">Article HTML</Label>
+            <LinkInserter
+              onInsert={(html) => {
+                const el = document.getElementById("post-content") as HTMLTextAreaElement | null;
+                const text = draft.contentText;
+                const start = el?.selectionStart ?? text.length;
+                const end = el?.selectionEnd ?? text.length;
+                update({ contentText: text.slice(0, start) + html + text.slice(end) });
+              }}
+            />
             <Textarea
               id="post-content"
               rows={14}
               value={draft.contentText}
               onChange={(e) => update({ contentText: e.target.value })}
             />
+            <p className="text-sm text-muted-foreground">Click in the article where you want the link, then fill in the boxes above and press Insert link.</p>
           </div>
         </div>
         {draft.contentText.trim() && (
