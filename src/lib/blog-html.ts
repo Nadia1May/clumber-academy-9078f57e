@@ -10,13 +10,20 @@ export function blogContentHtml(content: string[]): string {
   return sanitizeHtml(source, {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, "img"],
     allowedAttributes: {
-      a: ["href", "title"],
+      a: ["href", "title", "target", "rel"],
       img: ["src", "alt", "title", "width", "height"],
       th: ["colspan", "rowspan", "scope"],
       td: ["colspan", "rowspan"],
     },
     allowedSchemes: ["http", "https", "mailto"],
     allowProtocolRelative: false,
+    transformTags: {
+      a: (tagName, attribs) => {
+        if (attribs.target === "_blank") return { tagName, attribs: { ...attribs, target: "_blank", rel: "noopener noreferrer" } };
+        const { target: _t, ...rest } = attribs;
+        return { tagName, attribs: rest };
+      },
+    },
   });
 }
 
