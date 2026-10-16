@@ -55,7 +55,6 @@ function ArticlePage() {
         </Link>
         <p className="mt-8 text-xs text-secondary">{post.category}</p>
         <h1 className="mt-3 font-extrabold">{post.title}</h1>
-        <p className="mt-5 max-w-2xl text-lg text-muted-foreground">{post.excerpt}</p>
         <p className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
           <span>By {post.author}</span>
           {post.published_at && (
