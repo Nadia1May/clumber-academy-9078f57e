@@ -16,12 +16,17 @@ export type BlogPost = {
   published: boolean;
   published_at: string | null;
   updated_at: string;
+  cta_enabled: boolean;
+  cta_heading: string;
+  cta_body: string;
+  cta_label: string;
+  cta_link: string;
 };
 
 type Row = Omit<BlogPost, "content"> & { content: unknown };
 
 const COLUMNS =
-  "id, title, slug, excerpt, content, category, cover_image, cover_alt, author, published, published_at, updated_at";
+  "id, title, slug, excerpt, content, category, cover_image, cover_alt, author, published, published_at, updated_at, cta_enabled, cta_heading, cta_body, cta_label, cta_link";
 
 const toPost = (row: Row): BlogPost => ({
   ...row,
@@ -61,6 +66,11 @@ export const postSchema = z.object({
   author: z.string(),
   published: z.boolean(),
   published_at: z.string().nullable(),
+  cta_enabled: z.boolean().default(true),
+  cta_heading: z.string().default(""),
+  cta_body: z.string().default(""),
+  cta_label: z.string().default(""),
+  cta_link: z.string().default(""),
 });
 
 export const listPublishedPosts = createServerFn({ method: "GET" }).handler(async () => {
@@ -117,6 +127,11 @@ export const savePost = createServerFn({ method: "POST" })
       author: post.author.trim() || "Nadia",
       published: post.published,
       published_at: post.published_at || (post.published ? new Date().toISOString().slice(0, 10) : null),
+      cta_enabled: post.cta_enabled,
+      cta_heading: post.cta_heading,
+      cta_body: post.cta_body,
+      cta_label: post.cta_label,
+      cta_link: post.cta_link,
     };
     if (post.id) {
       const { error } = await supabaseAdmin.from("blog_posts").update(payload).eq("id", post.id);
