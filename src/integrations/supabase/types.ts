@@ -22,6 +22,11 @@ export type Database = {
           cover_alt: string
           cover_image: string
           created_at: string
+          cta_body: string
+          cta_enabled: boolean
+          cta_heading: string
+          cta_label: string
+          cta_link: string
           excerpt: string
           id: string
           published: boolean
@@ -37,6 +42,11 @@ export type Database = {
           cover_alt?: string
           cover_image?: string
           created_at?: string
+          cta_body?: string
+          cta_enabled?: boolean
+          cta_heading?: string
+          cta_label?: string
+          cta_link?: string
           excerpt?: string
           id?: string
           published?: boolean
@@ -52,6 +62,11 @@ export type Database = {
           cover_alt?: string
           cover_image?: string
           created_at?: string
+          cta_body?: string
+          cta_enabled?: boolean
+          cta_heading?: string
+          cta_label?: string
+          cta_link?: string
           excerpt?: string
           id?: string
           published?: boolean
