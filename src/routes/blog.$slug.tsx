@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ReadingProgress } from "@/components/reading-progress";
 import { coverFor } from "@/lib/blog-fallbacks";
 import { getPublishedPost } from "@/lib/blog.functions";
 import { blogContentHtml, blogReadingMinutes } from "@/lib/blog-html";
