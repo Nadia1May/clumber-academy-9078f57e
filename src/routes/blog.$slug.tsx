@@ -1,16 +1,19 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Clock3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReadingProgress } from "@/components/reading-progress";
 import { coverFor } from "@/lib/blog-fallbacks";
-import { getPublishedPost } from "@/lib/blog.functions";
+import { getPublishedPost, listPublishedPosts } from "@/lib/blog.functions";
 import { blogContentHtml, blogReadingMinutes } from "@/lib/blog-html";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
-    const post = await getPublishedPost({ data: { slug: params.slug } });
+    const [post, all] = await Promise.all([getPublishedPost({ data: { slug: params.slug } }), listPublishedPosts()]);
     if (!post) throw notFound();
-    return { post };
+    const i = all.findIndex((p) => p.slug === post.slug);
+    const pick = (p?: { slug: string; title: string }) => (p ? { slug: p.slug, title: p.title } : null);
+    // List is newest first: "previous" is the older article, "next" the newer one.
+    return { post, prev: pick(all[i + 1]), next: i > 0 ? pick(all[i - 1]) : null };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return { meta: [{ title: "Article not found | Clumber Academy" }, { name: "robots", content: "noindex" }] };
@@ -40,7 +43,7 @@ function ArticleMissing() {
 }
 
 function ArticlePage() {
-  const { post } = Route.useLoaderData();
+  const { post, prev, next } = Route.useLoaderData();
   const cover = coverFor(post.slug, post.cover_image, post.cover_alt);
   const readingMinutes = blogReadingMinutes(post.content);
   return (
@@ -52,7 +55,6 @@ function ArticlePage() {
         </Link>
         <p className="mt-8 text-xs text-secondary">{post.category}</p>
         <h1 className="mt-3 font-extrabold">{post.title}</h1>
-        <p className="mt-5 max-w-2xl text-lg text-muted-foreground">{post.excerpt}</p>
         <p className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
           <span>By {post.author}</span>
           {post.published_at && (
@@ -68,7 +70,31 @@ function ArticlePage() {
       {cover && (
         <img src={cover.src} alt={cover.alt} width={1200} height={688} className="mx-auto aspect-[16/8] max-h-[560px] w-full max-w-6xl object-cover" />
       )}
+      {post.excerpt && (
+        <section aria-labelledby="nutshell" className="mx-auto mt-12 max-w-3xl px-5 sm:px-6">
+          <div className="rounded-lg border-l-4 border-primary bg-chapter p-6 text-chapter-foreground">
+            <h2 id="nutshell" className="text-xl font-bold">In a nutshell</h2>
+            <p className="mt-2 leading-relaxed">{post.excerpt}</p>
+          </div>
+        </section>
+      )}
       <div className="blog-content mx-auto max-w-3xl px-5 py-12 sm:px-6" dangerouslySetInnerHTML={{ __html: blogContentHtml(post.content) }} />
+      {(prev || next) && (
+        <nav aria-label="More articles" className="mx-auto grid max-w-3xl gap-4 px-5 pb-12 sm:grid-cols-2 sm:px-6">
+          {prev ? (
+            <Link to="/blog/$slug" params={{ slug: prev.slug }} className="card-surface flex min-h-11 flex-col rounded-lg p-5">
+              <span className="inline-flex items-center gap-1 text-sm text-secondary"><ArrowLeft className="size-4" /> Previous article</span>
+              <span className="mt-2 font-semibold">{prev.title}</span>
+            </Link>
+          ) : <span />}
+          {next && (
+            <Link to="/blog/$slug" params={{ slug: next.slug }} className="card-surface flex min-h-11 flex-col rounded-lg p-5 sm:text-right">
+              <span className="inline-flex items-center gap-1 text-sm text-secondary sm:justify-end">Next article <ArrowRight className="size-4" /></span>
+              <span className="mt-2 font-semibold">{next.title}</span>
+            </Link>
+          )}
+        </nav>
+      )}
       <aside className="mx-auto max-w-3xl px-5 pb-16 sm:px-6">
         <div className="card-surface rounded-lg p-7 sm:p-8">
           <h2 className="font-display font-bold">Would some one to one support help?</h2>
