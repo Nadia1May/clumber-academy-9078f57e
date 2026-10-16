@@ -44,6 +44,7 @@ function ArticlePage() {
   const readingMinutes = blogReadingMinutes(post.content);
   return (
     <article>
+      <ReadingProgress />
       <header className="mx-auto max-w-4xl px-5 pb-10 pt-14 sm:px-6">
         <Link to="/blog" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-secondary">
           <ArrowLeft className="size-4" /> All articles
