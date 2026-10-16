@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ReadingProgress } from "@/components/reading-progress";
 import { coverFor } from "@/lib/blog-fallbacks";
 import { getPublishedPost } from "@/lib/blog.functions";
 import { blogContentHtml, blogReadingMinutes } from "@/lib/blog-html";
@@ -44,6 +45,7 @@ function ArticlePage() {
   const readingMinutes = blogReadingMinutes(post.content);
   return (
     <article>
+      <ReadingProgress />
       <header className="mx-auto max-w-4xl px-5 pb-10 pt-14 sm:px-6">
         <Link to="/blog" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-secondary">
           <ArrowLeft className="size-4" /> All articles
