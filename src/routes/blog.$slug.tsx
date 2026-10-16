@@ -5,6 +5,7 @@ import { ReadingProgress } from "@/components/reading-progress";
 import { coverFor } from "@/lib/blog-fallbacks";
 import { getPublishedPost, listPublishedPosts } from "@/lib/blog.functions";
 import { blogContentHtml, blogReadingMinutes } from "@/lib/blog-html";
+import { formatBlogDate, resolveCta } from "@/lib/blog-format";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
@@ -46,6 +47,8 @@ function ArticlePage() {
   const { post, prev, next } = Route.useLoaderData();
   const cover = coverFor(post.slug, post.cover_image, post.cover_alt);
   const readingMinutes = blogReadingMinutes(post.content);
+  const cta = resolveCta(post);
+  const ctaExternal = /^https?:/i.test(cta.link);
   return (
     <article>
       <ReadingProgress />
@@ -59,7 +62,7 @@ function ArticlePage() {
           <span>By {post.author}</span>
           {post.published_at && (
             <span className="inline-flex items-center gap-1">
-              <CalendarDays className="size-4" /> {post.published_at}
+              <CalendarDays className="size-4" /> {formatBlogDate(post.published_at)}
             </span>
           )}
           <span className="inline-flex items-center gap-1">
@@ -95,18 +98,21 @@ function ArticlePage() {
           )}
         </nav>
       )}
-      <aside className="mx-auto max-w-3xl px-5 pb-16 sm:px-6">
-        <div className="card-surface rounded-lg p-7 sm:p-8">
-          <h2 className="font-display font-bold">Would some one to one support help?</h2>
-          <p className="mt-3 leading-relaxed text-muted-foreground">
-            If this topic feels heavy right now, a calm chat can help. Book a free consultation and we can talk
-            through what would make learning feel easier.
-          </p>
-          <Button asChild size="lg" className="mt-5">
-            <Link to="/contact">Book a free consultation</Link>
-          </Button>
-        </div>
-      </aside>
+      {post.cta_enabled !== false && (
+        <aside className="mx-auto max-w-3xl px-5 pb-16 sm:px-6">
+          <div className="card-surface rounded-lg p-7 sm:p-8">
+            <h2 className="font-display font-bold">{cta.heading}</h2>
+            <p className="mt-3 whitespace-pre-line leading-relaxed text-muted-foreground">{cta.body}</p>
+            <Button asChild size="lg" className="mt-5">
+              {ctaExternal ? (
+                <a href={cta.link} target="_blank" rel="noopener noreferrer">{cta.label}</a>
+              ) : (
+                <a href={cta.link}>{cta.label}</a>
+              )}
+            </Button>
+          </div>
+        </aside>
+      )}
     </article>
   );
 }
