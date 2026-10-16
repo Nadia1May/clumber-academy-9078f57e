@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ADMIN_PASSCODE_STORAGE_KEY } from "@/lib/admin-config";
 import { adminListPosts, deletePost, savePost, type BlogPost } from "@/lib/blog.functions";
 import { blogContentHtml } from "@/lib/blog-html";
+import { DEFAULT_CTA, formatBlogDate } from "@/lib/blog-format";
 import { ImageField } from "@/components/admin-block-editors";
 
 export const Route = createFileRoute("/admin/blog")({
@@ -43,6 +44,11 @@ type Draft = {
   author: string;
   published: boolean;
   published_at: string | null;
+  cta_enabled: boolean;
+  cta_heading: string;
+  cta_body: string;
+  cta_label: string;
+  cta_link: string;
 };
 
 const emptyDraft = (): Draft => ({
@@ -56,6 +62,11 @@ const emptyDraft = (): Draft => ({
   author: "Nadia",
   published: false,
   published_at: null,
+  cta_enabled: true,
+  cta_heading: DEFAULT_CTA.heading,
+  cta_body: DEFAULT_CTA.body,
+  cta_label: DEFAULT_CTA.label,
+  cta_link: DEFAULT_CTA.link,
 });
 
 const toDraft = (post: BlogPost): Draft => ({
@@ -70,6 +81,11 @@ const toDraft = (post: BlogPost): Draft => ({
   author: post.author,
   published: post.published,
   published_at: post.published_at,
+  cta_enabled: post.cta_enabled !== false,
+  cta_heading: post.cta_heading || DEFAULT_CTA.heading,
+  cta_body: post.cta_body || DEFAULT_CTA.body,
+  cta_label: post.cta_label || DEFAULT_CTA.label,
+  cta_link: post.cta_link || DEFAULT_CTA.link,
 });
 
 const escapeHtml = (s: string) =>
@@ -112,6 +128,7 @@ function BlogManager() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
+  const [filter, setFilter] = useState<"all" | "published" | "draft">("all");
 
   const list = useServerFn(adminListPosts);
   const save = useServerFn(savePost);
@@ -148,7 +165,7 @@ function BlogManager() {
       });
       setDraft(null);
       await load();
-      setStatus(published ? "Article published." : "Draft saved.");
+      setStatus(published ? "Article published." : "Draft saved. It is hidden from the public blog until you publish it.");
     } catch {
       setStatus("Something went wrong saving that article.");
     } finally {
@@ -235,6 +252,45 @@ function BlogManager() {
             <p className="text-sm text-muted-foreground">Click in the article where you want the link, then fill in the boxes above and press Insert link.</p>
           </div>
         </div>
+        <div className="grid gap-4 rounded-lg border border-primary/10 bg-card p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-bold">Call to action at the end of the article</h3>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={draft.cta_enabled} onChange={(e) => update({ cta_enabled: e.target.checked })} /> Show this box
+            </label>
+          </div>
+          {draft.cta_enabled && (
+            <>
+              <div className="grid gap-2">
+                <Label htmlFor="cta-heading">Heading</Label>
+                <Input id="cta-heading" value={draft.cta_heading} onChange={(e) => update({ cta_heading: e.target.value })} />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="cta-body">Message</Label>
+                <Textarea id="cta-body" rows={3} value={draft.cta_body} onChange={(e) => update({ cta_body: e.target.value })} />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label htmlFor="cta-label">Button words</Label>
+                  <Input id="cta-label" value={draft.cta_label} onChange={(e) => update({ cta_label: e.target.value })} />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="cta-link">Button goes to</Label>
+                  <Input id="cta-link" list="cta-link-suggestions" value={draft.cta_link} onChange={(e) => update({ cta_link: e.target.value })} />
+                  <datalist id="cta-link-suggestions">
+                    <option value="/contact" />
+                    <option value="/tuition" />
+                    <option value="/student-hub" />
+                    <option value="/blog" />
+                  </datalist>
+                </div>
+              </div>
+              <Button type="button" variant="ghost" className="justify-self-start" onClick={() => update({ cta_heading: DEFAULT_CTA.heading, cta_body: DEFAULT_CTA.body, cta_label: DEFAULT_CTA.label, cta_link: DEFAULT_CTA.link })}>
+                Reset to the consultation invite
+              </Button>
+            </>
+          )}
+        </div>
         {draft.contentText.trim() && (
           <section className="border-t border-border py-6" aria-label="Article preview">
             <h3 className="mb-6 font-bold">Article preview</h3>
@@ -279,18 +335,28 @@ function BlogManager() {
       {status && <p className="mt-4 rounded-lg border border-primary/15 bg-card px-4 py-3 text-sm">{status}</p>}
 
       <div className="mt-6 grid gap-3">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Show articles">
+          {([["all", "All"], ["published", "Published"], ["draft", "Drafts"]] as const).map(([key, label]) => (
+            <Button key={key} size="sm" variant={filter === key ? "default" : "ghost"} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+              {label} ({key === "all" ? posts.length : posts.filter((p) => (key === "published") === p.published).length})
+            </Button>
+          ))}
+        </div>
         {posts.length === 0 && (
           <p className="rounded-lg border border-primary/10 bg-card p-8 text-muted-foreground">No articles yet.</p>
         )}
-        {posts.map((post) => (
+        {posts.filter((p) => filter === "all" || (filter === "published") === p.published).map((post) => (
           <div
             key={post.id}
             className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-primary/10 bg-card p-5"
           >
             <div>
-              <p className="text-xs text-muted-foreground">
-                {post.category} · {post.published ? "Published" : "Draft"}
-                {post.published_at ? ` · ${post.published_at}` : ""}
+              <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <span className={`rounded-full px-3 py-0.5 text-sm font-semibold ${post.published ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
+                  {post.published ? "Published" : "Draft"}
+                </span>
+                {post.category}
+                {post.published_at ? ` · ${formatBlogDate(post.published_at)}` : ""}
               </p>
               <h3 className="mt-1 font-display text-xl font-bold">{post.title}</h3>
               <p className="mt-1 text-xs text-muted-foreground">/blog/{post.slug}</p>
