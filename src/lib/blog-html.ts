@@ -19,7 +19,7 @@ export function blogContentHtml(content: string[]): string {
     allowProtocolRelative: false,
     transformTags: {
       a: (tagName, attribs) => {
-        if (attribs.target === "_blank") return { tagName, attribs: { ...attribs, target: "_blank", rel: "noopener noreferrer" } };
+        if (attribs["target"] === "_blank") return { tagName, attribs: { ...attribs, target: "_blank", rel: "noopener noreferrer" } };
         const { target: _t, ...rest } = attribs;
         return { tagName, attribs: rest };
       },
