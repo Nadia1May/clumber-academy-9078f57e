@@ -45,6 +45,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <div><p className="font-display text-3xl font-extrabold">Your Path, Your Pace.</p><p className="mt-3 max-w-md text-primary-foreground/75">Supportive online science tuition built around the individual learner.</p></div>
           <div className="md:text-right"><p className="text-xs text-primary-foreground/60">Booking & enquiries</p><a className="mt-3 inline-block break-all font-display text-xl font-semibold hover:text-secondary-tint" href="mailto:clumberacademy@gmail.com">clumberacademy@gmail.com</a></div>
         </div>
+        <div className="mx-auto max-w-7xl border-t border-primary-foreground/15 px-6 py-5">
+          <Link to="/admin" className="inline-flex min-h-11 items-center text-sm text-primary-foreground/75 hover:text-secondary-tint">Admin log in</Link>
+        </div>
       </footer>
     </div>
   );

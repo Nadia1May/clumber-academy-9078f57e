@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ADMIN_PASSCODE_STORAGE_KEY } from "@/lib/admin-config";
 import { adminListPosts, deletePost, savePost, type BlogPost } from "@/lib/blog.functions";
 import { blogContentHtml } from "@/lib/blog-html";
+import { ImageField } from "@/components/admin-block-editors";
 
 export const Route = createFileRoute("/admin/blog")({
   head: () => ({
@@ -168,10 +169,12 @@ function BlogManager() {
             <Textarea id="post-excerpt" rows={2} value={draft.excerpt} onChange={(e) => update({ excerpt: e.target.value })} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-2">
-              <Label htmlFor="post-cover">Cover image URL (optional)</Label>
-              <Input id="post-cover" value={draft.cover_image} onChange={(e) => update({ cover_image: e.target.value })} placeholder="https://…" />
-            </div>
+            <ImageField
+              label="Cover image (optional)"
+              value={draft.cover_image}
+              onChange={(cover_image) => update({ cover_image })}
+              hint="Upload a photo from your device. It is saved with the article."
+            />
             <div className="grid gap-2">
               <Label htmlFor="post-cover-alt">Cover image description</Label>
               <Input id="post-cover-alt" value={draft.cover_alt} onChange={(e) => update({ cover_alt: e.target.value })} />

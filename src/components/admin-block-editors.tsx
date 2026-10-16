@@ -86,7 +86,7 @@ const downscale = (dataUrl: string) =>
     img.src = dataUrl;
   });
 
-export function ImageField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+export function ImageField({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint?: string }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
   const pick = async (file: File | undefined) => {
@@ -114,7 +114,7 @@ export function ImageField({ label, value, onChange }: { label: string; value: s
         )}
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />
       </div>
-      <p className="text-sm text-muted-foreground">Your image is saved inside the worksheet itself, so it always travels with the lesson.</p>
+      <p className="text-sm text-muted-foreground">{hint ?? "Your image is saved inside the worksheet itself, so it always travels with the lesson."}</p>
     </div>
   );
 }
