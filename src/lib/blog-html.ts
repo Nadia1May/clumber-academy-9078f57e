@@ -4,7 +4,7 @@ const escapeText = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "
 
 /** Preserve legacy plain-text paragraphs while accepting formatted article HTML. */
 export function blogContentHtml(content: string[]): string {
-  const source = content.map((part) => /<\/?[a-z][\s>]/i.test(part)
+  const source = content.map((part) => /<\/?[a-z][a-z0-9]*(\s[^>]*)?\/?>/i.test(part)
     ? part
     : part.split(/\n\s*\n/).map((paragraph) => `<p>${escapeText(paragraph).replace(/\n/g, "<br>")}</p>`).join("\n")).join("\n");
   return sanitizeHtml(source, {
