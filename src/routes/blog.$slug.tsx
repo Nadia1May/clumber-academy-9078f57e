@@ -1,5 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3 } from "lucide-react";
+import { useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ReadingProgress } from "@/components/reading-progress";
 import { coverFor } from "@/lib/blog-fallbacks";
@@ -49,6 +51,12 @@ function ArticlePage() {
   const readingMinutes = blogReadingMinutes(post.content);
   const cta = resolveCta(post);
   const ctaExternal = /^https?:/i.test(cta.link);
+  useEffect(() => {
+    const key = `viewed:${post.slug}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    void supabase.rpc("increment_blog_view", { _slug: post.slug });
+  }, [post.slug]);
   return (
     <article>
       <ReadingProgress />

@@ -400,6 +400,7 @@ function BlogManager() {
                 </span>
                 {post.category}
                 {post.published_at ? ` · ${formatBlogDate(post.published_at)}` : ""}
+                {post.published ? ` · ${post.view_count ?? 0} ${post.view_count === 1 ? "read" : "reads"}` : ""}
               </p>
               <h3 className="mt-1 font-display text-xl font-bold">{post.title}</h3>
               <p className="mt-1 text-xs text-muted-foreground">/blog/{post.slug}</p>
