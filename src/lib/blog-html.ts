@@ -16,6 +16,7 @@ export function blogContentHtml(content: string[]): string {
       td: ["colspan", "rowspan"],
     },
     allowedSchemes: ["http", "https", "mailto"],
+    allowedSchemesByTag: { img: ["http", "https", "data"] },
     allowProtocolRelative: false,
     transformTags: {
       a: (tagName, attribs) => {
