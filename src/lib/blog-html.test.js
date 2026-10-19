@@ -12,3 +12,6 @@ describe("blog HTML safety and legacy content", () => {
     expect(blogContentHtml(["Speed < 10 & distance > 5"])).toBe("<p>Speed &lt; 10 &amp; distance &gt; 5</p>");
   });
 });
+test("keeps uploaded pictures in the article body", () => {
+  expect(blogContentHtml(['<img src="data:image/webp;base64,AAAA" alt="cell">'])).toContain('src="data:image/webp;base64,AAAA"');
+});
