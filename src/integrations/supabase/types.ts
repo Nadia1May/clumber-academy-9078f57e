@@ -34,6 +34,7 @@ export type Database = {
           slug: string
           title: string
           updated_at: string
+          view_count: number
         }
         Insert: {
           author?: string
@@ -54,6 +55,7 @@ export type Database = {
           slug: string
           title: string
           updated_at?: string
+          view_count?: number
         }
         Update: {
           author?: string
@@ -74,6 +76,7 @@ export type Database = {
           slug?: string
           title?: string
           updated_at?: string
+          view_count?: number
         }
         Relationships: []
       }
@@ -223,7 +226,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      increment_blog_view: { Args: { _slug: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

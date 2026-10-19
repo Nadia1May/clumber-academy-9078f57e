@@ -21,12 +21,13 @@ export type BlogPost = {
   cta_body: string;
   cta_label: string;
   cta_link: string;
+  view_count?: number;
 };
 
 type Row = Omit<BlogPost, "content"> & { content: unknown };
 
 const COLUMNS =
-  "id, title, slug, excerpt, content, category, cover_image, cover_alt, author, published, published_at, updated_at, cta_enabled, cta_heading, cta_body, cta_label, cta_link";
+  "id, title, slug, excerpt, content, category, cover_image, cover_alt, author, published, published_at, updated_at, cta_enabled, cta_heading, cta_body, cta_label, cta_link, view_count";
 
 const toPost = (row: Row): BlogPost => ({
   ...row,
