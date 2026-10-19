@@ -129,6 +129,7 @@ function BlogManager() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [filter, setFilter] = useState<"all" | "published" | "draft">("all");
+  const [imageAlt, setImageAlt] = useState("");
 
   const list = useServerFn(adminListPosts);
   const save = useServerFn(savePost);
@@ -263,6 +264,27 @@ function BlogManager() {
                 </Button>
               ))}
             </div>
+            <div className="grid gap-3 rounded-lg border border-primary/15 p-4 sm:grid-cols-2 sm:items-start">
+              <ImageField
+                label="Add a picture into the article"
+                value=""
+                hint="Click in the article where the picture should go, then add it."
+                onChange={(src) => {
+                  if (!src) return;
+                  const el = document.getElementById("post-content") as HTMLTextAreaElement | null;
+                  const text = draft.contentText;
+                  const start = el?.selectionStart ?? text.length;
+                  const end = el?.selectionEnd ?? text.length;
+                  update({ contentText: `${text.slice(0, start)}\n<img src="${src}" alt="${escapeHtml(imageAlt.trim())}">\n${text.slice(end)}` });
+                  setImageAlt("");
+                }}
+              />
+              <div className="grid gap-2">
+                <Label htmlFor="body-image-alt">Picture description (helps screen readers)</Label>
+                <Input id="body-image-alt" value={imageAlt} onChange={(e) => setImageAlt(e.target.value)} placeholder="e.g. Labelled diagram of an animal cell" />
+              </div>
+            </div>
+
 
             <Textarea
               id="post-content"
