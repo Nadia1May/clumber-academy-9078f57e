@@ -243,6 +243,27 @@ function BlogManager() {
                 update({ contentText: text.slice(0, start) + html + text.slice(end) });
               }}
             />
+            <div className="flex flex-wrap gap-2">
+              {(["h2", "h3"] as const).map((tag) => (
+                <Button
+                  key={tag}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const el = document.getElementById("post-content") as HTMLTextAreaElement | null;
+                    const text = draft.contentText;
+                    const start = el?.selectionStart ?? text.length;
+                    const end = el?.selectionEnd ?? text.length;
+                    const inner = text.slice(start, end) || "Your heading";
+                    update({ contentText: `${text.slice(0, start)}\n<${tag}>${inner}</${tag}>\n${text.slice(end)}` });
+                  }}
+                >
+                  {tag === "h2" ? "Add Heading 2" : "Add Heading 3"}
+                </Button>
+              ))}
+            </div>
+
             <Textarea
               id="post-content"
               rows={14}
