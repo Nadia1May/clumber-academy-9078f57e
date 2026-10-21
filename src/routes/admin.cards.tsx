@@ -1,0 +1,149 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Copy, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ImageField } from "@/components/admin-block-editors";
+import { ADMIN_PASSCODE_STORAGE_KEY } from "@/lib/admin-config";
+import { EXAM_BOARDS, GENERAL_TOPIC_BOARD, isKs3Subject, KS3_YEARS, SUBJECTS } from "@/lib/worksheet-taxonomy";
+import { adminListTopics, type CurriculumTopic } from "@/lib/worksheets.functions";
+import {
+  adminDeleteRevisionCard,
+  adminListRevisionCards,
+  adminSaveRevisionCard,
+  type RevisionCard,
+} from "@/lib/revision-cards.functions";
+
+export const Route = createFileRoute("/admin/cards")({
+  head: () => ({ meta: [{ title: "Revision cards | Clumber Academy admin" }, { name: "robots", content: "noindex, nofollow" }] }),
+  component: AdminCards,
+});
+
+type Draft = Omit<RevisionCard, "id" | "updated_at"> & { id?: string };
+const blank = (): Draft => ({
+  subjects: [], topics: [], exam_boards: [], year_group: "", higher_only: false, triple_only: false,
+  front: "", back: "", hint: "", image: "", published: false,
+});
+
+const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+
+function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <Button type="button" size="sm" variant={on ? "default" : "ghost"} aria-pressed={on} onClick={onClick}>{children}</Button>;
+}
+
+function AdminCards() {
+  const passcode = typeof window === "undefined" ? "" : sessionStorage.getItem(ADMIN_PASSCODE_STORAGE_KEY) ?? "";
+  const list = useServerFn(adminListRevisionCards);
+  const listTopics = useServerFn(adminListTopics);
+  const save = useServerFn(adminSaveRevisionCard);
+  const remove = useServerFn(adminDeleteRevisionCard);
+  const [cards, setCards] = useState<RevisionCard[]>([]);
+  const [topics, setTopics] = useState<CurriculumTopic[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [filterTopic, setFilterTopic] = useState("");
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [c, t] = await Promise.all([list({ data: { passcode } }), listTopics({ data: { passcode } })]);
+      setCards(c); setTopics(t);
+    } catch { toast.error("Could not load revision cards"); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+
+  // Topics offered for the chosen subjects and boards, deduplicated by title.
+  const topicOptions = useMemo(() => {
+    if (!draft) return [];
+    const boards = draft.exam_boards.filter((b) => b !== "All Boards");
+    const titles = topics
+      .filter((t) => draft.subjects.length === 0 || draft.subjects.includes(t.subject))
+      .filter((t) => boards.length === 0 || t.exam_board === GENERAL_TOPIC_BOARD || boards.includes(t.exam_board))
+      .filter((t) => !draft.year_group || !t.year_group || t.year_group === draft.year_group)
+      .map((t) => t.title);
+    return [...new Set([...titles, ...draft.topics])].sort();
+  }, [draft, topics]);
+
+  const allTopicTitles = useMemo(() => [...new Set(cards.flatMap((c) => c.topics))].sort(), [cards]);
+  const shown = filterTopic ? cards.filter((c) => c.topics.includes(filterTopic)) : cards;
+
+  const submit = async (published: boolean) => {
+    if (!draft) return;
+    if (!draft.front.trim()) { toast.error("Add the front of the card first"); return; }
+    setBusy(true);
+    try {
+      const saved = await save({ data: { passcode, card: { ...draft, published } } });
+      setCards((cur) => [saved, ...cur.filter((c) => c.id !== saved.id)]);
+      setDraft(null);
+      toast.success(published ? "Card published" : "Card saved as a draft");
+    } catch { toast.error("Could not save the card"); }
+    finally { setBusy(false); }
+  };
+
+  const del = async (id: string) => {
+    if (!window.confirm("Delete this card everywhere it is used?")) return;
+    try { await remove({ data: { passcode, id } }); setCards((cur) => cur.filter((c) => c.id !== id)); }
+    catch { toast.error("Could not delete the card"); }
+  };
+
+  if (loading) return <Loader2 className="size-6 animate-spin text-primary" />;
+
+  if (draft) {
+    const showKs3 = draft.subjects.some(isKs3Subject);
+    const showGcse = draft.subjects.some((s) => s.startsWith("GCSE"));
+    return <div className="card-surface grid gap-6 rounded-lg p-6">
+      <h2 className="font-display font-extrabold">{draft.id ? "Edit revision card" : "New revision card"}</h2>
+      <p className="text-sm text-muted-foreground">One card can be reused across several subjects, exam boards and topics. Tick every place it belongs and it will appear in each.</p>
+      <div><Label>Subjects</Label><div className="mt-2 flex flex-wrap gap-2">{SUBJECTS.map((s) => <Pill key={s} on={draft.subjects.includes(s)} onClick={() => setDraft({ ...draft, subjects: toggle(draft.subjects, s) })}>{s}</Pill>)}</div></div>
+      {showKs3 && <div><Label>Year (KS3)</Label><div className="mt-2 flex flex-wrap gap-2">{["", ...KS3_YEARS].map((y) => <Pill key={y || "any"} on={draft.year_group === y} onClick={() => setDraft({ ...draft, year_group: y })}>{y || "Any year"}</Pill>)}</div></div>}
+      <div><Label>Exam boards</Label><p className="text-sm text-muted-foreground">Leave all unticked, or tick All Boards, to show it for every board.</p><div className="mt-2 flex flex-wrap gap-2">{EXAM_BOARDS.map((b) => <Pill key={b} on={draft.exam_boards.includes(b)} onClick={() => setDraft({ ...draft, exam_boards: toggle(draft.exam_boards, b) })}>{b}</Pill>)}</div></div>
+      <div><Label>Topics</Label>
+        {topicOptions.length === 0 ? <p className="mt-1 text-sm text-muted-foreground">No topics yet for these subjects and boards. Add them in Curriculum topics on the Worksheets page.</p>
+          : <div className="mt-2 flex flex-wrap gap-2">{topicOptions.map((t) => <Pill key={t} on={draft.topics.includes(t)} onClick={() => setDraft({ ...draft, topics: toggle(draft.topics, t) })}>{t}</Pill>)}</div>}
+      </div>
+      {showGcse && <div className="grid gap-2 sm:grid-cols-2">
+        <label className="flex items-center gap-2"><input type="checkbox" checked={draft.higher_only} onChange={(e) => setDraft({ ...draft, higher_only: e.target.checked })} /> Higher Tier only</label>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={draft.triple_only} onChange={(e) => setDraft({ ...draft, triple_only: e.target.checked })} /> Triple (Separate) Science only</label>
+      </div>}
+      <div><Label htmlFor="front">Front (question or key term)</Label><Textarea id="front" rows={3} value={draft.front} onChange={(e) => setDraft({ ...draft, front: e.target.value })} /></div>
+      <ImageField label="Picture on the front (optional)" value={draft.image} onChange={(image) => setDraft({ ...draft, image })} />
+      <div><Label htmlFor="back">Back (answer or definition)</Label><Textarea id="back" rows={4} value={draft.back} onChange={(e) => setDraft({ ...draft, back: e.target.value })} /></div>
+      <div><Label htmlFor="hint">Gentle hint (optional)</Label><Input id="hint" value={draft.hint} onChange={(e) => setDraft({ ...draft, hint: e.target.value })} /></div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="brand" disabled={busy} onClick={() => submit(true)}>{busy ? <Loader2 className="animate-spin" /> : <Save />} Publish</Button>
+        <Button variant="outline" disabled={busy} onClick={() => submit(false)}>Save draft</Button>
+        <Button variant="ghost" onClick={() => setDraft(null)}>Cancel</Button>
+      </div>
+    </div>;
+  }
+
+  return <div className="grid gap-6">
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div><h2 className="font-display font-extrabold">Revision cards</h2><p className="mt-1 text-sm text-muted-foreground">Write a card once, then tag every subject, board and topic where it should appear.</p></div>
+      <Button variant="brand" onClick={() => setDraft(blank())}><Plus /> New card</Button>
+    </div>
+    {allTopicTitles.length > 0 && <div className="flex flex-wrap gap-2"><Pill on={!filterTopic} onClick={() => setFilterTopic("")}>All topics</Pill>{allTopicTitles.map((t) => <Pill key={t} on={filterTopic === t} onClick={() => setFilterTopic(t)}>{t}</Pill>)}</div>}
+    {shown.length === 0 ? <p className="rounded-lg border border-primary/10 bg-card p-6 text-muted-foreground">No revision cards yet. Press New card to write your first one.</p>
+      : <div className="grid gap-3 sm:grid-cols-2">{shown.map((card) => <article key={card.id} className="flex flex-col gap-3 rounded-lg border border-primary/10 bg-card p-5">
+        <div className="flex flex-wrap gap-2 text-xs">
+          <span className={`rounded-full px-2 py-1 font-semibold ${card.published ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{card.published ? "Published" : "Draft"}</span>
+          {card.higher_only && <span className="rounded-full border border-secondary px-2 py-1 text-secondary">Higher Tier</span>}
+          {card.triple_only && <span className="rounded-full border border-primary px-2 py-1">Triple Science</span>}
+        </div>
+        <h3 className="font-display font-bold">{card.front}</h3>
+        <p className="line-clamp-2 text-sm text-muted-foreground">{card.back}</p>
+        <p className="text-sm text-muted-foreground">Used in: {[...card.subjects, ...(card.exam_boards.length ? card.exam_boards : ["All Boards"]), ...card.topics].join(", ") || "not tagged yet"}</p>
+        <div className="mt-auto flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => setDraft({ ...card })}><Pencil /> Edit</Button>
+          <Button size="sm" variant="ghost" onClick={() => { const { id: _id, updated_at: _u, ...rest } = card; setDraft({ ...rest, published: false }); }}><Copy /> Duplicate</Button>
+          <Button size="sm" variant="ghost" onClick={() => del(card.id)}><Trash2 /> Delete</Button>
+        </div>
+      </article>)}</div>}
+  </div>;
+}

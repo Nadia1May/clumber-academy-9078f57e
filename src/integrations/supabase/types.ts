@@ -158,6 +158,57 @@ export type Database = {
         }
         Relationships: []
       }
+      revision_cards: {
+        Row: {
+          back: string
+          created_at: string
+          exam_boards: string[]
+          front: string
+          higher_only: boolean
+          hint: string
+          id: string
+          image: string
+          published: boolean
+          subjects: string[]
+          topics: string[]
+          triple_only: boolean
+          updated_at: string
+          year_group: string
+        }
+        Insert: {
+          back?: string
+          created_at?: string
+          exam_boards?: string[]
+          front?: string
+          higher_only?: boolean
+          hint?: string
+          id?: string
+          image?: string
+          published?: boolean
+          subjects?: string[]
+          topics?: string[]
+          triple_only?: boolean
+          updated_at?: string
+          year_group?: string
+        }
+        Update: {
+          back?: string
+          created_at?: string
+          exam_boards?: string[]
+          front?: string
+          higher_only?: boolean
+          hint?: string
+          id?: string
+          image?: string
+          published?: boolean
+          subjects?: string[]
+          topics?: string[]
+          triple_only?: boolean
+          updated_at?: string
+          year_group?: string
+        }
+        Relationships: []
+      }
       worksheets: {
         Row: {
           blocks: Json

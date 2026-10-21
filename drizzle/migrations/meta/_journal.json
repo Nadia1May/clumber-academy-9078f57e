@@ -15,6 +15,13 @@
       "when": 1792400776299,
       "tag": "0001_blog_view_count",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792576820467,
+      "tag": "0002_create_revision_cards",
+      "breakpoints": true
     }
   ]
 }
