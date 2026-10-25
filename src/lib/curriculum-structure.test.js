@@ -1,12 +1,11 @@
 import { expect, test } from "bun:test";
 import { curriculumChapters, lessonSections } from "./curriculum-structure";
-import { worksheetSchema, type Worksheet } from "./worksheet-types";
-import type { CurriculumTopic } from "./worksheets.functions";
+import { worksheetSchema } from "./worksheet-types";
 
-const lesson = (id: string, title: string, number: string, sub_topic = ""): Worksheet => ({
+const lesson = (id, title, number, sub_topic = "") => ({
   ...worksheetSchema.parse({ title: id, chapter_title: title, lesson_number: number, sub_topic, subjects: ["GCSE Physics"], exam_boards: ["Edexcel"] }), id,
 });
-const topic = (title: string, topic_order: number, exam_board = "Edexcel"): CurriculumTopic => ({ id: title + exam_board, title, topic_order, subject: "GCSE Physics", year_group: "", exam_board, higher_only: false, triple_only: false });
+const topic = (title, topic_order, exam_board = "Edexcel") => ({ id: title + exam_board, title, topic_order, subject: "GCSE Physics", year_group: "", exam_board, higher_only: false, triple_only: false });
 
 test("topics use Nadia's saved order, not alphabetical or lesson-number order", () => {
   expect(curriculumChapters([lesson("a", "Atoms", "1"), lesson("m", "Motion", "8")], [topic("Motion", 0), topic("Atoms", 1)]).map((c) => c.title)).toEqual(["Motion", "Atoms"]);

@@ -4,7 +4,7 @@ import type { CurriculumTopic } from "./worksheets.functions";
 
 export type CurriculumChapter = {
   key: string; subject: string; board: string; year: string; title: string;
-  lessons: Worksheet[]; topic?: CurriculumTopic;
+  lessons: Worksheet[]; topic: CurriculumTopic | undefined;
 };
 
 const rank = (value: string, options: readonly string[]) => {
