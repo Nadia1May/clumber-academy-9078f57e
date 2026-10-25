@@ -1,3 +1,5 @@
+import { CurriculumTree } from "@/components/curriculum-tree";
+import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -39,6 +41,10 @@ export const Route = createFileRoute("/admin/worksheets")({
       { title: "Worksheet admin | Clumber Academy" },
       { name: "description", content: "Private worksheet management for Clumber Academy." },
       { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Worksheet admin | Clumber Academy" },
+      { property: "og:description", content: "Private curriculum and worksheet management for Clumber Academy." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AdminWorksheets,
@@ -57,6 +63,7 @@ const emptyDraft = (): Draft => ({
   tiers: [],
   description: "",
   chapter_title: "General",
+  sub_topic: "",
   lesson_number: "",
   lesson_order: 0,
   estimated_minutes: 5,
@@ -288,31 +295,7 @@ function AdminWorksheets() {
     }
   };
 
-  const tree = useMemo(() => {
-    const yearRank = (year: string) => {
-      const index = KS3_YEARS.indexOf(year as (typeof KS3_YEARS)[number]);
-      return index === -1 ? KS3_YEARS.length : index;
-    };
-    const bySubject = new Map<string, Map<string, { chapter: string; year: string; lessons: Worksheet[] }>>();
-    for (const item of filtered) {
-      const subject = item.subjects[0] ?? item.subject ?? "General";
-      const chapter = item.chapter_title || "General";
-      const year = isKs3Subject(subject) ? item.year_group : "";
-      const key = `${year}||${chapter}`;
-      if (!bySubject.has(subject)) bySubject.set(subject, new Map());
-      const chapters = bySubject.get(subject)!;
-      if (!chapters.has(key)) chapters.set(key, { chapter, year, lessons: [] });
-      chapters.get(key)!.lessons.push(item);
-    }
-    return [...bySubject.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([subject, chapters]) => ({
-        subject,
-        chapters: [...chapters.values()]
-          .sort((a, b) => yearRank(a.year) - yearRank(b.year) || a.chapter.localeCompare(b.chapter))
-          .map((group) => ({ ...group, lessons: [...group.lessons].sort(compareLessons) })),
-      }));
-  }, [filtered]);
+  const tree = useMemo(() => curriculumChapters(filtered, topics, filterBoard), [filtered, topics, filterBoard]);
 
   const suggestLessonNumber = (lessons: Worksheet[]) => {
     const last = lessons[lessons.length - 1];
@@ -329,11 +312,12 @@ function AdminWorksheets() {
   };
 
   /** Scope (Higher / Triple) carried by a topic, so lessons added to it inherit the right tags. */
-  const topicScope = (subject: string, chapter: string, year = "") => {
+  const topicScope = (subject: string, chapter: string, year = "", board = GENERAL_TOPIC_BOARD) => {
     const topic = topics.find(
       (item) =>
         item.subject === subject &&
         item.title === chapter &&
+        (item.exam_board === board || item.exam_board === GENERAL_TOPIC_BOARD) &&
         (!isKs3Subject(subject) || item.year_group === year),
     );
     return {
@@ -342,16 +326,17 @@ function AdminWorksheets() {
     };
   };
 
-  const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[], year = "") => {
+  const addLessonToTopic = (subject: string, chapter: string, lessons: Worksheet[], year = "", board = GENERAL_TOPIC_BOARD) => {
     openDraft({
       ...emptyDraft(),
       subject,
       subjects: [subject],
       year_group: year,
       chapter_title: chapter,
+      exam_boards: board === GENERAL_TOPIC_BOARD ? ["All Boards"] : [board],
       lesson_number: suggestLessonNumber(lessons),
       lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
-      ...topicScope(subject, chapter, year),
+      ...topicScope(subject, chapter, year, board),
     });
   };
 
@@ -626,29 +611,18 @@ function AdminWorksheets() {
                 No worksheets match this view yet.
               </p>
             )}
-            {tree.map((group) => (
-              <section key={group.subject} className="grid gap-4">
-                <h3 className="font-display text-xl font-extrabold">{group.subject}</h3>
-                <div className="grid gap-4">
-                  {group.chapters.map((chapterGroup) => (
-                    <div key={`${chapterGroup.year}||${chapterGroup.chapter}`} className="card-surface p-5">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h4 className="font-display text-lg font-bold">
-                          {chapterGroup.year ? `${chapterGroup.year} · ` : ""}{chapterGroup.chapter}
-                        </h4>
-                        <p className="text-xs text-muted-foreground">
-                          {chapterGroup.lessons.length} {chapterGroup.lessons.length === 1 ? "lesson" : "lessons"}
-                        </p>
-                      </div>
-                      <div className="mt-4 grid gap-2">
-                        {chapterGroup.lessons.map((item) => (
+            <CurriculumTree chapters={tree} renderLessons={(chapterGroup) => <>
+              <div className="grid gap-5">
+                {lessonSections(chapterGroup.lessons).map((section) => <div key={section.title} className="grid gap-2">
+                  {section.title && <h4 className="border-b border-primary/20 py-3 text-lg font-bold">{section.title}</h4>}
+                  {section.lessons.map((item) => (
                           <div
                             key={item.id}
                             className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/10 bg-background px-4 py-3"
                           >
                             <div className="flex min-w-0 items-center gap-3">
                               <span className="inline-flex min-w-12 justify-center rounded-lg border border-primary/20 bg-primary/5 px-2 py-1 text-sm font-semibold text-primary">
-                                {item.lesson_number || "—"}
+                                {item.lesson_number || "Not numbered"}
                               </span>
                               <div className="min-w-0">
                                 <p className="font-semibold">{item.title}</p>
@@ -700,20 +674,11 @@ function AdminWorksheets() {
                               </Button>
                             </div>
                           </div>
-                        ))}
-                      </div>
-                      <Button
-                        variant="brand"
-                        className="mt-4"
-                        onClick={() => addLessonToTopic(group.subject, chapterGroup.chapter, chapterGroup.lessons, chapterGroup.year)}
-                      >
-                        <Plus /> Add lesson to this topic
-                      </Button>
-                    </div>
                   ))}
-                </div>
-              </section>
-            ))}
+                </div>)}
+              </div>
+              <Button variant="brand" className="mt-4" onClick={() => addLessonToTopic(chapterGroup.subject, chapterGroup.title, chapterGroup.lessons, chapterGroup.year, chapterGroup.board)}><Plus /> Add lesson to this topic</Button>
+            </>} />
           </div>
         </>
       )}
@@ -861,7 +826,7 @@ function AdminWorksheets() {
                                 item.chapter_title === value &&
                                 (!isKs3Subject(draftSubject) || item.year_group === draft.year_group),
                             );
-                            const matched = topics.find(
+                            const matched = options.find(
                               (topic) =>
                                 topic.subject === draftSubject &&
                                 topic.title === value &&
@@ -869,6 +834,7 @@ function AdminWorksheets() {
                             );
                             update({
                               chapter_title: value,
+                              sub_topic: "",
                               lesson_number: suggestLessonNumber(lessons),
                               lesson_order: lessons.length ? Math.max(...lessons.map((lesson) => lesson.lesson_order)) + 1 : 0,
                               ...(matched && !isKs3Subject(draftSubject)
@@ -916,6 +882,10 @@ function AdminWorksheets() {
                       </>
                     );
                   })()}
+                </div>
+                <div className="grid gap-2 sm:col-span-2">
+                  <Label htmlFor="sub-topic">Sub-topic (optional)</Label>
+                  <Input id="sub-topic" value={draft.sub_topic} maxLength={120} onChange={(e) => update({ sub_topic: e.target.value })} placeholder="e.g. Describing motion" />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="lesson-number">Lesson number</Label>
