@@ -14,6 +14,10 @@ export const Route = createFileRoute("/admin")({
     meta: [
       { title: "Admin portal | Clumber Academy" },
       { name: "description", content: "Private admin area for Clumber Academy." },
+      { property: "og:title", content: "Admin portal | Clumber Academy" },
+      { property: "og:description", content: "Private admin area for Clumber Academy." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

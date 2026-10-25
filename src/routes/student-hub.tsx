@@ -2,11 +2,10 @@ import { CurriculumTree } from "@/components/curriculum-tree";
 import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ChevronDown, Clock3, Eye, ListChecks, Trash2 } from "lucide-react";
+import { CheckCircle2, Clock3, Eye, ListChecks, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RAG_SAVED_EVENT, readSavedRag, removeSavedRag, type SavedRag } from "@/lib/rag-saved";
 import {
-  compareLessons,
   EXAM_BOARDS,
   GCSE_SCIENCE_FILTERS,
   HUB_LEVELS,
