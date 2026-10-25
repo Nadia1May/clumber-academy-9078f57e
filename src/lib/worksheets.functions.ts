@@ -16,6 +16,7 @@ type Row = {
   tiers: string[] | null;
   description: string;
   chapter_title: string;
+  sub_topic: string;
   lesson_number: string;
   lesson_order: number;
   estimated_minutes: number;
@@ -25,7 +26,7 @@ type Row = {
 };
 
 const COLUMNS =
-  "id, title, slug, subject, subjects, year_group, exam_boards, science_types, tiers, description, chapter_title, lesson_number, lesson_order, estimated_minutes, published, blocks, updated_at";
+  "id, title, slug, subject, subjects, year_group, exam_boards, science_types, tiers, description, chapter_title, sub_topic, lesson_number, lesson_order, estimated_minutes, published, blocks, updated_at";
 
 const normaliseSubject = (subject: string) => subject === "KS3 Biology" ? "KS3 Science" : subject;
 
@@ -41,6 +42,7 @@ const toWorksheet = (row: Row): Worksheet => ({
   tiers: row.tiers ?? [],
   description: row.description,
   chapter_title: row.chapter_title || "General",
+  sub_topic: row.sub_topic || "",
   lesson_number: row.lesson_number || "",
   lesson_order: row.lesson_order ?? 0,
   estimated_minutes: row.estimated_minutes ?? 5,
@@ -126,6 +128,7 @@ export const saveWorksheet = createServerFn({ method: "POST" })
       tiers: sheet.tiers,
       description: sheet.description,
       chapter_title: sheet.chapter_title,
+      sub_topic: sheet.sub_topic,
       lesson_number: sheet.lesson_number,
       lesson_order: sheet.lesson_order,
       estimated_minutes: sheet.estimated_minutes,
@@ -164,6 +167,13 @@ export type CurriculumTopic = {
 };
 
 const TOPIC_COLUMNS = "id, subject, year_group, exam_board, title, topic_order, higher_only, triple_only";
+
+export const listCurriculumTopics = createServerFn({ method: "GET" }).handler(async (): Promise<CurriculumTopic[]> => {
+  const client = await publicClient();
+  const { data, error } = await client.from("curriculum_topics").select(TOPIC_COLUMNS).order("topic_order");
+  if (error) throw new Error("Could not load curriculum topics");
+  return (data ?? []) as CurriculumTopic[];
+});
 
 export const adminListTopics = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => z.object({ passcode: z.string() }).parse(data))

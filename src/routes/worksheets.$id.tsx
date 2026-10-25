@@ -36,6 +36,10 @@ export const Route = createFileRoute("/worksheets/$id")({
       ? [
           { title: `${loaderData.title} | Clumber Academy` },
           { name: "description", content: loaderData.description || `Interactive worksheet: ${loaderData.title}` },
+          { property: "og:title", content: `${loaderData.title} | Clumber Academy` },
+          { property: "og:description", content: loaderData.description || `Interactive worksheet: ${loaderData.title}` },
+          { property: "og:type", content: "article" },
+          { name: "twitter:card", content: "summary" },
         ]
       : [{ title: "Worksheet not found | Clumber Academy" }, { name: "robots", content: "noindex" }],
   }),

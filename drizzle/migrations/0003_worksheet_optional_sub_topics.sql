@@ -1,0 +1,2 @@
+ALTER TABLE public.worksheets ADD COLUMN sub_topic text NOT NULL DEFAULT '';
+COMMENT ON COLUMN public.worksheets.sub_topic IS 'Optional quiet section heading within a curriculum topic; empty means directly under the main topic.';

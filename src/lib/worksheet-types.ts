@@ -236,6 +236,7 @@ export const worksheetSchema = z.object({
   tiers: z.array(z.string()).default([]),
   description: z.string().trim().max(1000).default(""),
   chapter_title: z.string().trim().max(120).default("General"),
+  sub_topic: z.string().trim().max(120).default(""),
   lesson_number: z.string().trim().max(20).default(""),
   lesson_order: z.number().int().min(0).max(10000).default(0),
   estimated_minutes: z.number().int().min(1).max(240).default(5),
@@ -257,6 +258,7 @@ export type Worksheet = {
   tiers: string[];
   description: string;
   chapter_title: string;
+  sub_topic: string;
   lesson_number: string;
   lesson_order: number;
   estimated_minutes: number;

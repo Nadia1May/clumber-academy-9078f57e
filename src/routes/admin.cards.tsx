@@ -19,7 +19,15 @@ import {
 } from "@/lib/revision-cards.functions";
 
 export const Route = createFileRoute("/admin/cards")({
-  head: () => ({ meta: [{ title: "Revision cards | Clumber Academy admin" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [
+    { title: "Revision cards | Clumber Academy admin" },
+    { name: "description", content: "Manage reusable science revision cards for Clumber Academy." },
+    { property: "og:title", content: "Revision cards | Clumber Academy admin" },
+    { property: "og:description", content: "Manage reusable science revision cards for Clumber Academy." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   component: AdminCards,
 });
 
