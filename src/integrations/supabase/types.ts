@@ -223,6 +223,7 @@ export type Database = {
           published: boolean
           science_types: string[]
           slug: string
+          sub_topic: string
           subject: string
           subjects: string[]
           tiers: string[]
@@ -243,6 +244,7 @@ export type Database = {
           published?: boolean
           science_types?: string[]
           slug?: string
+          sub_topic?: string
           subject?: string
           subjects?: string[]
           tiers?: string[]
@@ -263,6 +265,7 @@ export type Database = {
           published?: boolean
           science_types?: string[]
           slug?: string
+          sub_topic?: string
           subject?: string
           subjects?: string[]
           tiers?: string[]
