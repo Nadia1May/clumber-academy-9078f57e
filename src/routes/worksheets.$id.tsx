@@ -4,10 +4,12 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResetButton, WorksheetBlocks } from "@/components/worksheet-blocks";
+import { LearningObjectives } from "@/components/learning-objectives";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { getPublishedWorksheet, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-progress";
 import { compareLessons } from "@/lib/worksheet-taxonomy";
+import { objectivesSummary } from "@/lib/worksheet-objectives";
 import { timedTasks } from "@/lib/worksheet-types";
 
 const worksheetQuery = (id: string) =>
@@ -35,9 +37,9 @@ export const Route = createFileRoute("/worksheets/$id")({
     meta: loaderData
       ? [
           { title: `${loaderData.title} | Clumber Academy` },
-          { name: "description", content: loaderData.description || `Interactive worksheet: ${loaderData.title}` },
+          { name: "description", content: objectivesSummary(loaderData.description) || `Interactive worksheet: ${loaderData.title}` },
           { property: "og:title", content: `${loaderData.title} | Clumber Academy` },
-          { property: "og:description", content: loaderData.description || `Interactive worksheet: ${loaderData.title}` },
+          { property: "og:description", content: objectivesSummary(loaderData.description) || `Interactive worksheet: ${loaderData.title}` },
           { property: "og:type", content: "article" },
           { name: "twitter:card", content: "summary" },
         ]
@@ -102,7 +104,7 @@ function WorksheetPage() {
             <ArrowLeft className="size-4" /> Back to the Student Hub
           </Link>
           <h1 className="mt-4 font-display font-extrabold">{worksheet.title}</h1>
-          {worksheet.description && <p className="mt-3 max-w-2xl text-primary-foreground/85">{worksheet.description}</p>}
+          <LearningObjectives text={worksheet.description} />
           <p className="mt-4 text-sm text-primary-foreground/75">
             About {worksheet.estimated_minutes} minutes · take it entirely at your own pace
           </p>

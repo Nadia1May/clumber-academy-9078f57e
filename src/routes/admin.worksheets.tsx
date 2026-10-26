@@ -784,8 +784,18 @@ function AdminWorksheets() {
                 <TagPicker label="Level" options={TIERS} selected={draft.tiers} onChange={(tiers) => update({ tiers })} />
               ) : null}
               <div className="grid gap-2">
-                <Label htmlFor="description">Description</Label>
-                <Textarea id="description" value={draft.description} onChange={(e) => update({ description: e.target.value })} />
+                <Label htmlFor="description">Learning objectives</Label>
+                <p className="text-sm text-muted-foreground">
+                  What a student should be able to do by the end. One per line, starting with a verb, for example “Define scalar and
+                  vector quantities”.
+                </p>
+                <Textarea
+                  id="description"
+                  rows={4}
+                  value={draft.description}
+                  onChange={(e) => update({ description: e.target.value })}
+                  placeholder={"Define scalar and vector quantities\nUse the equation v = u + at\nRead a velocity-time graph"}
+                />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2 sm:col-span-2">
@@ -951,7 +961,7 @@ function DraftPreview({ draft }: { draft: Draft }) {
       <div className="rounded-lg bg-secondary p-6 text-secondary-foreground">
         <p className="text-xs">{draft.subjects.join(", ") || draft.subject}</p>
         <h2 className="mt-2 font-display text-2xl font-extrabold">{draft.title || "Untitled worksheet"}</h2>
-        {draft.description && <p className="mt-2 text-secondary-foreground/85">{draft.description}</p>}
+        <LearningObjectives text={draft.description} />
       </div>
       {tasks.length > 0 && (
         <div className="sticky top-20 z-40 mt-4">
