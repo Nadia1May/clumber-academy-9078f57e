@@ -1,9 +1,9 @@
 # Roadmap
 
-- [ ] Preserve saved topic order in curriculum trees and dropdowns.
-- [ ] Add collapsible KS3 years and curriculum topics with expand/collapse controls.
-- [ ] Save optional lesson sub-topics and show quiet dividers in admin and Student Hub.
-- [ ] Verify curriculum organisation and lesson saving.
+- [x] Preserve saved topic order in curriculum trees and dropdowns.
+- [x] Add collapsible KS3 years and curriculum topics with expand/collapse controls.
+- [x] Save optional lesson sub-topics and show quiet dividers in admin and Student Hub.
+- [x] Verify curriculum organisation and lesson saving.
 
 - [x] Support safe HTML blog articles, HTML editing and live article previews while preserving existing posts.
 
