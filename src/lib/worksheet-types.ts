@@ -8,6 +8,8 @@ export const conceptBlock = z.object({
   title: z.string().default(""),
   text: z.string().default(""),
   callout: z.string().default(""),
+  image: z.string().default(""),
+  image_alt: z.string().default(""),
 });
 
 export const revealBlock = z.object({

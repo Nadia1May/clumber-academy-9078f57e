@@ -133,6 +133,8 @@ export function BlockEditor({ block, onChange }: { block: WorksheetBlock; onChan
       <>
         <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
         <Field label="Explanation" area value={block.text} onChange={(text) => onChange({ ...block, text })} />
+        <ImageField label="Picture or diagram (optional)" hint="Upload a photo or diagram from your device." value={block.image ?? ""} onChange={(image) => onChange({ ...block, image })} />
+        {block.image && <Field label="Short picture description (for screen readers)" value={block.image_alt ?? ""} onChange={(image_alt) => onChange({ ...block, image_alt })} />}
         <Field label="Callout (optional)" area value={block.callout} onChange={(callout) => onChange({ ...block, callout })} />
       </>
     );
