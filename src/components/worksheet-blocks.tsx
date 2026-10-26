@@ -64,6 +64,9 @@ function ConceptBlock({ block }: { block: Extract<WorksheetBlock, { kind: "conce
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       {block.text && <p className="mt-3 max-w-2xl whitespace-pre-line leading-relaxed text-foreground/85">{block.text}</p>}
+      {block.image && (
+        <img src={block.image} alt={block.image_alt ?? ""} className="mt-5 max-h-96 w-auto max-w-full rounded-lg border border-primary/10 object-contain" />
+      )}
       {block.callout && (
         <div className="mt-5 flex gap-3 rounded-lg border border-secondary/30 bg-secondary/10 p-4">
           <Sparkles className="mt-0.5 size-5 shrink-0 text-secondary" />

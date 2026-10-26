@@ -8,6 +8,8 @@ export const conceptBlock = z.object({
   title: z.string().default(""),
   text: z.string().default(""),
   callout: z.string().default(""),
+  image: z.string().default(""),
+  image_alt: z.string().default(""),
 });
 
 export const revealBlock = z.object({
@@ -322,7 +324,7 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
   const id = Math.random().toString(36).slice(2, 10);
   switch (kind) {
     case "concept":
-      return { kind, id, title: "", text: "", callout: "" };
+      return { kind, id, title: "", text: "", callout: "", image: "", image_alt: "" };
     case "reveal":
       return { kind, id, title: "", steps: [{ label: "Step 1", text: "" }] };
     case "selfcheck":
