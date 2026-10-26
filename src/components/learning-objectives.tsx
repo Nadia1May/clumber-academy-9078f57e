@@ -10,7 +10,9 @@ export function LearningObjectives({ text }: { text: string }) {
   if (items.length === 0) return null;
   return (
     <div className="mt-4 max-w-2xl">
-      <p className="text-sm font-semibold opacity-90">By the end of this lesson, you will be able to:</p>
+      <p className="text-sm font-semibold opacity-90">
+        {items.length > 1 ? "By the end of this lesson, you will be able to:" : "In this lesson:"}
+      </p>
       {items.length === 1 ? (
         <p className="mt-2 opacity-85">{items[0]}</p>
       ) : (
