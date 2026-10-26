@@ -1,4 +1,5 @@
 import { CurriculumTree } from "@/components/curriculum-tree";
+import { LearningObjectives } from "@/components/learning-objectives";
 import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
