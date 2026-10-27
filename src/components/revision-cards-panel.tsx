@@ -1,37 +1,64 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ArrowRight, RotateCcw, SkipForward } from "lucide-react";
+import { finishCard, skipCard } from "@/lib/card-deck";
 import { CARD_CONFIDENCE_EVENT, readCardConfidence, setCardConfidence, type Confidence } from "@/lib/card-confidence";
 import type { RevisionCard } from "@/lib/revision-cards.functions";
 import { EXAM_BOARDS, GCSE_SCIENCE_FILTERS, HUB_LEVELS, KS3_YEARS, LEVEL_SUBJECTS, type HubLevel } from "@/lib/worksheet-taxonomy";
 
 const RATINGS: { value: Confidence; label: string; className: string }[] = [
-  { value: "red", label: "Not yet", className: "border-secondary bg-secondary text-secondary-foreground" },
-  { value: "amber", label: "Getting there", className: "border-secondary-bright/60 bg-secondary-bright/20 text-secondary" },
-  { value: "green", label: "Feeling good", className: "border-primary bg-primary text-primary-foreground" },
+  { value: "red", label: "Not yet", className: "bg-secondary" },
+  { value: "amber", label: "Getting there", className: "bg-secondary-tint" },
+  { value: "green", label: "Feeling good", className: "bg-primary" },
 ];
 
-function FlipCard({ card, rating }: { card: RevisionCard; rating: Confidence | undefined }) {
+function FlipCard({ card, rating, onRate }: { card: RevisionCard; rating: Confidence | undefined; onRate: (rating: Confidence) => void }) {
   const [flipped, setFlipped] = useState(false);
   const [hint, setHint] = useState(false);
-  return <article className="card-surface flex flex-col gap-4 rounded-lg p-5">
-    <button type="button" onClick={() => setFlipped((f) => !f)} aria-label={flipped ? "Show the front" : "Show the answer"} className="min-h-32 rounded-lg border border-primary/15 bg-background p-4 text-left">
-      <p className="text-sm text-secondary">{flipped ? "Answer" : "Question"}</p>
-      {flipped ? <p className="mt-2 whitespace-pre-line">{card.back || "No answer written yet."}</p> : <>
-        <p className="mt-2 whitespace-pre-line font-display text-xl font-bold">{card.front}</p>
-        {card.image && <img src={card.image} alt="" className="mt-3 max-h-40 w-auto rounded-lg object-contain" />}
-      </>}
-      <p className="mt-3 text-sm text-muted-foreground">{flipped ? "Tap to see the question" : "Tap to flip"}</p>
-    </button>
-    {card.hint && !flipped && (hint ? <p className="text-sm text-muted-foreground">Hint: {card.hint}</p> : <Button variant="ghost" size="sm" className="self-start" onClick={() => setHint(true)}>Show a gentle hint</Button>)}
-    <div className="flex flex-wrap gap-2 text-sm">
+  return <article className="min-w-0">
+    <div className="flip-scene">
+      <div className={`flip-inner h-[360px] sm:h-[420px] ${flipped ? "is-flipped" : ""}`}>
+        <div className="flip-face card-surface flex flex-col rounded-lg p-5 sm:p-8" aria-hidden={flipped} inert={flipped}>
+          <p className="border-b border-primary/15 pb-3 text-sm text-secondary">Question</p>
+          <div className="min-h-0 flex-1 overflow-y-auto py-6 text-center">
+            <p className="whitespace-pre-line break-words font-display text-xl font-bold">{card.front}</p>
+            {card.image && <img src={card.image} alt="" className="mx-auto mt-4 max-h-44 max-w-full rounded-lg object-contain" />}
+            {card.hint && (hint ? <p className="mt-4 text-sm text-muted-foreground">Hint: {card.hint}</p> : <Button variant="calm" size="sm" className="mt-4" onClick={() => setHint(true)}>Show a gentle hint</Button>)}
+          </div>
+          <Button variant="calm" className="min-h-11 self-center" onClick={() => setFlipped(true)}>Show the answer</Button>
+        </div>
+        <div className="flip-face flip-back card-surface flex flex-col rounded-lg p-5 sm:p-8" aria-hidden={!flipped} inert={!flipped}>
+          <p className="border-b border-primary/15 pb-3 text-sm text-secondary">Answer</p>
+          <div className="min-h-0 flex-1 overflow-y-auto py-6 text-center"><p className="whitespace-pre-line break-words">{card.back || "No answer written yet."}</p></div>
+          <Button variant="calm" className="min-h-11 self-center" onClick={() => setFlipped(false)}>Show the front</Button>
+        </div>
+      </div>
+    </div>
+    <div role="group" aria-label="How confident do you feel?" className="mt-3 flex flex-wrap justify-center gap-1">
+      {RATINGS.map((r) => <Button key={r.value} variant="calm" title={r.label} aria-pressed={rating === r.value} onClick={() => onRate(r.value)} className={`min-h-11 border-transparent px-3 text-sm ${rating === r.value ? "border-primary/25 bg-primary/5" : ""}`}><span className={`size-2.5 shrink-0 rounded-full ${r.className}`} aria-hidden="true" />{r.label}</Button>)}
+    </div>
+    <div className="mt-3 flex flex-wrap justify-center gap-2 text-sm">
       {card.higher_only && <span className="rounded-full bg-secondary px-2 py-1 font-semibold text-secondary-foreground">Higher Tier</span>}
       {card.triple_only && <span className="rounded-full bg-primary px-2 py-1 font-semibold text-primary-foreground">Triple Science</span>}
       {card.topics.map((t) => <span key={t} className="rounded-full border border-primary/15 px-2 py-1">{t}</span>)}
     </div>
-    <div><p className="text-sm font-semibold">How confident do you feel?</p>
-      <div className="mt-2 flex flex-wrap gap-2">{RATINGS.map((r) => <button key={r.value} type="button" aria-pressed={rating === r.value} onClick={() => setCardConfidence(card.id, r.value)} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-opacity ${r.className} ${rating && rating !== r.value ? "opacity-40" : ""}`}>{r.label}</button>)}</div>
-    </div>
   </article>;
+}
+
+function CardDeck({ cards, ratings }: { cards: RevisionCard[]; ratings: Record<string, Confidence> }) {
+  const [queue, setQueue] = useState(() => cards.map((card) => card.id));
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const card = cards.find((item) => item.id === queue[0]);
+  if (!card) return <div className="py-10 text-center"><p className="font-display text-xl font-bold">This round is complete.</p><Button variant="calm" className="mt-4 min-h-11" onClick={() => { setQueue(cards.map((item) => item.id)); setSkipped([]); }}><RotateCcw />Review again</Button></div>;
+  const advance = () => { setQueue(finishCard); setSkipped((ids) => ids.filter((id) => id !== card.id)); };
+  return <div className="mx-auto mt-6 max-w-2xl">
+    <div className="mb-3 flex flex-wrap justify-between gap-2 text-sm text-muted-foreground" role="status"><span>{queue.length} {queue.length === 1 ? "card" : "cards"} remaining</span>{skipped.includes(card.id) && <span>Back to a skipped card</span>}</div>
+    <FlipCard key={card.id} card={card} rating={ratings[card.id]} onRate={(value) => { setCardConfidence(card.id, value); advance(); }} />
+    <div className="mt-5 flex flex-wrap justify-between gap-2">
+      <Button variant="calm" className="min-h-11" disabled={queue.length < 2} onClick={() => { setQueue(skipCard); setSkipped((ids) => ids.includes(card.id) ? ids : [...ids, card.id]); }}><SkipForward />Skip</Button>
+      <Button variant="calm" className="min-h-11" onClick={advance}>{queue.length === 1 ? "Finish round" : "Next card"}<ArrowRight /></Button>
+    </div>
+  </div>;
 }
 
 export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
@@ -88,7 +115,6 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
       {([["all", `All (${inTopic.length})`], ["red", `Not yet (${count("red")})`], ["amber", `Getting there (${count("amber")})`], ["green", `Feeling good (${count("green")})`], ["unrated", "Not rated"]] as const).map(([v, label]) => <Button key={v} size="sm" variant={focus === v ? "default" : "ghost"} aria-pressed={focus === v} onClick={() => setFocus(v)}>{label}</Button>)}
     </div>}
     {shown.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">{inTopic.length === 0 ? "Revision cards for this selection are being written. Try another topic or board." : "No cards here right now. Pick another group above."}</p>
-      : <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{shown.map((c) => <FlipCard key={c.id} card={c} rating={ratings[c.id]} />)}</div>}
-    <p className="mt-6 text-sm text-muted-foreground">Your confidence ratings stay private on this device. Tap a rating again to clear it.</p>
+      : <CardDeck key={shown.map((c) => c.id).join(",")} cards={shown} ratings={ratings} />}
   </div>;
 }
