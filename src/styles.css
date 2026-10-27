@@ -197,6 +197,13 @@
 
 @utility animate-rise { animation: rise 650ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 
+/* Real-card 3D flip for revision cards */
+.flip-scene { perspective: 1400px; }
+.flip-inner { position: relative; transform-style: preserve-3d; transition: transform 650ms cubic-bezier(0.4, 0.2, 0.2, 1); }
+.flip-inner.is-flipped { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+
 /* Cards lift off the warm cream page with a soft green-tinted edge and
    shadow, keeping the palette calm and glare-free for dyslexic readers. */
 @utility card-surface {
