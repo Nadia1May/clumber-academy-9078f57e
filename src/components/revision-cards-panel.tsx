@@ -17,20 +17,20 @@ function FlipCard({ card, rating, onRate }: { card: RevisionCard; rating: Confid
   const [hint, setHint] = useState(false);
   return <article className="min-w-0">
     <div className="flip-scene">
-      <div className={`flip-inner h-[360px] sm:h-[420px] ${flipped ? "is-flipped" : ""}`}>
-        <div className="flip-face card-surface flex flex-col rounded-lg p-5 sm:p-8" aria-hidden={flipped} inert={flipped}>
-          <p className="border-b border-primary/15 pb-3 text-sm text-secondary">Question</p>
-          <div className="min-h-0 flex-1 overflow-y-auto py-6 text-center">
-            <p className="whitespace-pre-line break-words font-display text-xl font-bold">{card.front}</p>
-            {card.image && <img src={card.image} alt="" className="mx-auto mt-4 max-h-44 max-w-full rounded-lg object-contain" />}
-            {card.hint && (hint ? <p className="mt-4 text-sm text-muted-foreground">Hint: {card.hint}</p> : <Button variant="calm" size="sm" className="mt-4" onClick={() => setHint(true)}>Show a gentle hint</Button>)}
+      <div className={`flip-inner h-[min(240px,45vh)] sm:h-[min(280px,50vh)] ${flipped ? "is-flipped" : ""}`}>
+        <div className="flip-face card-surface flex flex-col rounded-lg p-4 sm:p-5" aria-hidden={flipped} inert={flipped}>
+          <p className="border-b border-primary/15 pb-2 text-sm text-secondary">Question</p>
+          <div className="min-h-0 flex-1 overflow-y-auto py-3 text-center">
+            <p className="whitespace-pre-line break-words font-display text-lg font-bold">{card.front}</p>
+            {card.image && <img src={card.image} alt="" className="mx-auto mt-3 max-h-28 max-w-full rounded-lg object-contain" />}
+            {card.hint && (hint ? <p className="mt-3 text-sm text-muted-foreground">Hint: {card.hint}</p> : <Button variant="calm" size="sm" className="mt-3" onClick={() => setHint(true)}>Show a gentle hint</Button>)}
           </div>
-          <Button variant="calm" className="min-h-11 self-center" onClick={() => setFlipped(true)}>Show the answer</Button>
+          <Button variant="calm" size="sm" className="self-center" onClick={() => setFlipped(true)}>Show the answer</Button>
         </div>
-        <div className="flip-face flip-back card-surface flex flex-col rounded-lg p-5 sm:p-8" aria-hidden={!flipped} inert={!flipped}>
-          <p className="border-b border-primary/15 pb-3 text-sm text-secondary">Answer</p>
-          <div className="min-h-0 flex-1 overflow-y-auto py-6 text-center"><p className="whitespace-pre-line break-words">{card.back || "No answer written yet."}</p></div>
-          <Button variant="calm" className="min-h-11 self-center" onClick={() => setFlipped(false)}>Show the front</Button>
+        <div className="flip-face flip-back card-surface flex flex-col rounded-lg p-4 sm:p-5" aria-hidden={!flipped} inert={!flipped}>
+          <p className="border-b border-primary/15 pb-2 text-sm text-secondary">Answer</p>
+          <div className="min-h-0 flex-1 overflow-y-auto py-3 text-center"><p className="whitespace-pre-line break-words">{card.back || "No answer written yet."}</p></div>
+          <Button variant="calm" size="sm" className="self-center" onClick={() => setFlipped(false)}>Show the front</Button>
         </div>
       </div>
     </div>
@@ -51,10 +51,10 @@ function CardDeck({ cards, ratings }: { cards: RevisionCard[]; ratings: Record<s
   const card = cards.find((item) => item.id === queue[0]);
   if (!card) return <div className="py-10 text-center"><p className="font-display text-xl font-bold">This round is complete.</p><Button variant="calm" className="mt-4 min-h-11" onClick={() => { setQueue(cards.map((item) => item.id)); setSkipped([]); }}><RotateCcw />Review again</Button></div>;
   const advance = () => { setQueue(finishCard); setSkipped((ids) => ids.filter((id) => id !== card.id)); };
-  return <div className="mx-auto mt-6 max-w-2xl">
-    <div className="mb-3 flex flex-wrap justify-between gap-2 text-sm text-muted-foreground" role="status"><span>{queue.length} {queue.length === 1 ? "card" : "cards"} remaining</span>{skipped.includes(card.id) && <span>Back to a skipped card</span>}</div>
+  return <div className="mx-auto mt-4 max-w-lg">
+    <div className="mb-2 flex flex-wrap justify-between gap-2 text-sm text-muted-foreground" role="status"><span>{queue.length} {queue.length === 1 ? "card" : "cards"} remaining</span>{skipped.includes(card.id) && <span>Back to a skipped card</span>}</div>
     <FlipCard key={card.id} card={card} rating={ratings[card.id]} onRate={(value) => { setCardConfidence(card.id, value); advance(); }} />
-    <div className="mt-5 flex flex-wrap justify-between gap-2">
+    <div className="mt-3 flex flex-wrap justify-between gap-2">
       <Button variant="calm" className="min-h-11" disabled={queue.length < 2} onClick={() => { setQueue(skipCard); setSkipped((ids) => ids.includes(card.id) ? ids : [...ids, card.id]); }}><SkipForward />Skip</Button>
       <Button variant="calm" className="min-h-11" onClick={advance}>{queue.length === 1 ? "Finish round" : "Next card"}<ArrowRight /></Button>
     </div>
