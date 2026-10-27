@@ -11,3 +11,4 @@
 
 - Blog bodies retain the existing string-array storage and render through the shared HTML sanitizer, so formatted articles are safe and legacy plain-text posts stay readable.
 - Curriculum trees share board/subject/year-aware grouping from curriculum-structure and the CurriculumTree renderer, so admin and students follow saved topic order without merging independent curricula; worksheet sub_topic remains optional and renders as a non-collapsible divider.
+- Revision card sessions use a browser-local ordered queue with shared card-deck helpers, so skipping and completing cards have testable, consistent behaviour without modifying saved content.

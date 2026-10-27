@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add physical flashcard flips, subtle bottom confidence controls, and skip-to-end review, verified with sample cards; current public selection has no published cards.
+
 - [x] Preserve saved topic order in curriculum trees and dropdowns.
 - [x] Add collapsible KS3 years and curriculum topics with expand/collapse controls.
 - [x] Save optional lesson sub-topics and show quiet dividers in admin and Student Hub.
