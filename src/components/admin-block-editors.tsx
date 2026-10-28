@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { ChevronDown, ImagePlus, Plus } from "lucide-react";
+import { Bold, ChevronDown, ImagePlus, Italic, List, Plus, Underline } from "lucide-react";
+import { applyFormat } from "@/lib/rich-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,16 +26,62 @@ export function Field({
     <div className="grid gap-2">
       <Label>{label}</Label>
       {area ? (
-        <Textarea
-          value={value}
-          rows={rows ?? 4}
-          spellCheck={mono ? false : undefined}
-          className={mono ? "font-mono text-sm" : undefined}
-          onChange={(e) => onChange(e.target.value)}
-        />
+        mono ? (
+          <Textarea value={value} rows={rows ?? 4} spellCheck={false} className="font-mono text-sm" onChange={(e) => onChange(e.target.value)} />
+        ) : (
+          <FormattedTextarea value={value} rows={rows ?? 4} onChange={onChange} />
+        )
       ) : (
         <Input value={value} onChange={(e) => onChange(e.target.value)} />
       )}
+    </div>
+  );
+}
+
+const FORMATS = [
+  { format: "bold", label: "Bold", Icon: Bold },
+  { format: "italic", label: "Italics", Icon: Italic },
+  { format: "underline", label: "Underline", Icon: Underline },
+  { format: "bullet", label: "Bullet points", Icon: List },
+] as const;
+
+export function FormattedTextarea({ value, rows, onChange }: { value: string; rows: number; onChange: (value: string) => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const apply = (format: (typeof FORMATS)[number]["format"]) => {
+    const el = ref.current;
+    if (!el) return;
+    const next = applyFormat(value, el.selectionStart, el.selectionEnd, format);
+    onChange(next.value);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(next.start, next.end);
+    });
+  };
+  return (
+    <div className="grid gap-1.5">
+      <div role="toolbar" aria-label="Text formatting" className="flex flex-wrap gap-1">
+        {FORMATS.map(({ format, label, Icon }) => (
+          <Button key={format} type="button" variant="outline" size="sm" className="h-9 w-9 p-0" title={label} aria-label={label} onMouseDown={(e) => e.preventDefault()} onClick={() => apply(format)}>
+            <Icon className="size-4" />
+          </Button>
+        ))}
+      </div>
+      <Textarea
+        ref={ref}
+        value={value}
+        rows={rows}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (!(e.ctrlKey || e.metaKey)) return;
+          const key = e.key.toLowerCase();
+          const format = key === "b" ? "bold" : key === "i" ? "italic" : key === "u" ? "underline" : null;
+          if (format) {
+            e.preventDefault();
+            apply(format);
+          }
+        }}
+      />
+      <p className="text-sm text-muted-foreground">Select words, then tap a button. Start a line with "- " for a bullet point.</p>
     </div>
   );
 }

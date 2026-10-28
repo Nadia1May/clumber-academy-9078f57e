@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { RichText } from "@/components/rich-text";
 import {
   ChevronDown,
   Download,
@@ -63,14 +64,14 @@ function ConceptBlock({ block }: { block: Extract<WorksheetBlock, { kind: "conce
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
-      {block.text && <p className="mt-3 max-w-2xl whitespace-pre-line leading-relaxed text-foreground/85">{block.text}</p>}
+      {block.text && <RichText className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={block.text} />}
       {block.image && (
         <img src={block.image} alt={block.image_alt ?? ""} className="mt-5 max-h-96 w-auto max-w-full rounded-lg border border-primary/10 object-contain" />
       )}
       {block.callout && (
         <div className="mt-5 flex gap-3 rounded-lg border border-secondary/30 bg-secondary/10 p-4">
           <Sparkles className="mt-0.5 size-5 shrink-0 text-secondary" />
-          <p className="whitespace-pre-line">{block.callout}</p>
+          <RichText className="" text={block.callout} />
         </div>
       )}
     </>
@@ -98,7 +99,7 @@ function RevealBlock({ block }: { block: Extract<WorksheetBlock, { kind: "reveal
               <ChevronDown className={`size-5 shrink-0 transition-transform ${open.includes(index) ? "rotate-180" : ""}`} />
             </button>
             {open.includes(index) && (
-              <p className="whitespace-pre-line border-t border-primary/10 px-4 py-4 leading-relaxed">{step.text}</p>
+              <RichText className="border-t border-primary/10 px-4 py-4 leading-relaxed" text={step.text} />
             )}
           </div>
         ))}
@@ -188,7 +189,7 @@ function ScavengerBlock({ block }: { block: Extract<WorksheetBlock, { kind: "sca
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
-      {block.intro && <p className="mt-3 max-w-2xl whitespace-pre-line leading-relaxed text-foreground/85">{block.intro}</p>}
+      {block.intro && <RichText className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={block.intro} />}
       {block.sources.length > 0 && (
         <div className="mt-5 rounded-lg border border-primary/10 bg-background p-4">
           <p className="flex items-center gap-2 text-sm font-semibold">
@@ -250,7 +251,7 @@ function BreatherBlock({ block }: { block: Extract<WorksheetBlock, { kind: "brea
         <Wind className="size-6 text-primary motion-safe:animate-pulse" />
       </span>
       <h2 className="mt-4 font-display font-bold">{block.title || "A short breather"}</h2>
-      {block.text && <p className="mx-auto mt-3 max-w-md whitespace-pre-line leading-relaxed text-foreground/85">{block.text}</p>}
+      {block.text && <RichText className="mx-auto mt-3 max-w-md leading-relaxed text-foreground/85" text={block.text} />}
     </div>
   );
 }
@@ -489,7 +490,7 @@ function ErrorReasoningBlock({ block }: { block: Extract<WorksheetBlock, { kind:
       {block.scenario && (
         <div className="mt-5 rounded-lg border border-dashed border-secondary/50 bg-secondary/5 p-5">
           <p className="text-xs font-semibold text-secondary">A student's working</p>
-          <p className="mt-2 whitespace-pre-line leading-relaxed">{block.scenario}</p>
+          <RichText className="mt-2 leading-relaxed" text={block.scenario} />
         </div>
       )}
       <div className="mt-5 grid gap-3">
@@ -512,7 +513,7 @@ function ErrorReasoningBlock({ block }: { block: Extract<WorksheetBlock, { kind:
               <p className="mt-3 border-t border-primary/10 pt-3 text-sm text-muted-foreground">{question.hint}</p>
             )}
             {question.answer && answers.includes(index) && (
-              <p className="mt-3 whitespace-pre-line border-t border-primary/10 pt-3 text-sm leading-relaxed">{question.answer}</p>
+              <RichText className="mt-3 border-t border-primary/10 pt-3 text-sm leading-relaxed" text={question.answer} />
             )}
           </div>
         ))}
@@ -544,7 +545,7 @@ function SolutionsBlock({ block }: { block: Extract<WorksheetBlock, { kind: "sol
               <ChevronDown className={`size-5 shrink-0 transition-transform ${open.includes(index) ? "rotate-180" : ""}`} />
             </button>
             {open.includes(index) && (
-              <p className="whitespace-pre-line border-t border-primary/10 px-4 py-4 leading-relaxed">{item.text}</p>
+              <RichText className="border-t border-primary/10 px-4 py-4 leading-relaxed" text={item.text} />
             )}
           </div>
         ))}
@@ -771,7 +772,7 @@ function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "ann
           <Sparkles className="mt-0.5 size-5 shrink-0 text-secondary" />
           <div>
             <p className="font-semibold">{pin.label || `Pin ${(openPin ?? 0) + 1}`}</p>
-            {pin.note && <p className="mt-1 whitespace-pre-line text-foreground/85">{pin.note}</p>}
+            {pin.note && <RichText className="mt-1 text-foreground/85" text={pin.note} />}
           </div>
         </div>
       )}
