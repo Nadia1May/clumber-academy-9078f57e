@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, RotateCcw, SkipForward } from "lucide-react";
+import { ArrowRight, Lightbulb, RotateCcw, SkipForward } from "lucide-react";
 import { finishCard, skipCard } from "@/lib/card-deck";
 import { CARD_CONFIDENCE_EVENT, readCardConfidence, setCardConfidence, type Confidence } from "@/lib/card-confidence";
 import type { RevisionCard } from "@/lib/revision-cards.functions";
@@ -15,33 +15,44 @@ const RATINGS: { value: Confidence; label: string; className: string }[] = [
 function FlipCard({ card, rating, onRate }: { card: RevisionCard; rating: Confidence | undefined; onRate: (rating: Confidence) => void }) {
   const [flipped, setFlipped] = useState(false);
   const [hint, setHint] = useState(false);
+  const topicLabel = card.topics[0];
+  const corner = (tone: string) => topicLabel && <span className={`max-w-[60%] truncate rounded-full px-2 py-0.5 text-sm ${tone}`} title={card.topics.join(", ")}>{topicLabel}</span>;
   return <article className="min-w-0">
     <div className="flip-scene">
-      <div className={`flip-inner h-[min(240px,45vh)] sm:h-[min(280px,50vh)] ${flipped ? "is-flipped" : ""}`}>
-        <div className="flip-face card-surface flex flex-col rounded-lg p-4 sm:p-5" aria-hidden={flipped} inert={flipped}>
-          <p className="border-b border-primary/15 pb-2 text-sm text-secondary">Question</p>
-          <div className="min-h-0 flex-1 overflow-y-auto py-3 text-center">
-            <p className="whitespace-pre-line break-words font-display text-lg font-bold">{card.front}</p>
-            {card.image && <img src={card.image} alt="" className="mx-auto mt-3 max-h-28 max-w-full rounded-lg object-contain" />}
-            {card.hint && (hint ? <p className="mt-3 text-sm text-muted-foreground">Hint: {card.hint}</p> : <Button variant="calm" size="sm" className="mt-3" onClick={() => setHint(true)}>Show a gentle hint</Button>)}
+      <div className={`flip-inner ${flipped ? "is-flipped" : ""}`}>
+        <div className="flip-face flex min-h-52 flex-col rounded-xl bg-secondary p-4 text-secondary-foreground shadow-lg sm:p-5" aria-hidden={flipped} inert={flipped}>
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm opacity-90">Question</p>
+            {corner("bg-secondary-foreground/15")}
           </div>
-          <Button variant="calm" size="sm" className="self-center" onClick={() => setFlipped(true)}>Show the answer</Button>
+          <div className="flex-1 py-3 text-center">
+            <p className="whitespace-pre-line break-words font-display text-lg font-bold">{card.front}</p>
+            {card.image && <img src={card.image} alt="" className="mx-auto mt-3 max-h-48 max-w-full rounded-lg bg-secondary-foreground object-contain p-1" />}
+            {card.hint && hint && <p className="mx-auto mt-3 max-w-sm rounded-lg bg-secondary-foreground/15 px-3 py-2 text-sm">{card.hint}</p>}
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            {card.hint ? <button type="button" onClick={() => setHint((v) => !v)} aria-pressed={hint} aria-label={hint ? "Hide the hint" : "Show a gentle hint"} title="Gentle hint" className="grid size-11 place-items-center rounded-full bg-secondary-foreground text-secondary transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-secondary-foreground"><Lightbulb className="size-5" fill={hint ? "currentColor" : "none"} /></button> : <span className="size-11" />}
+            <Button size="sm" className="bg-secondary-foreground text-secondary hover:bg-secondary-foreground/90" onClick={() => setFlipped(true)}>Show the answer</Button>
+            <span className="size-11" />
+          </div>
         </div>
-        <div className="flip-face flip-back card-surface flex flex-col rounded-lg p-4 sm:p-5" aria-hidden={!flipped} inert={!flipped}>
-          <p className="border-b border-primary/15 pb-2 text-sm text-secondary">Answer</p>
-          <div className="min-h-0 flex-1 overflow-y-auto py-3 text-center"><p className="whitespace-pre-line break-words">{card.back || "No answer written yet."}</p></div>
-          <Button variant="calm" size="sm" className="self-center" onClick={() => setFlipped(false)}>Show the front</Button>
+        <div className="flip-face flip-back flex min-h-52 flex-col rounded-xl bg-primary p-4 text-primary-foreground shadow-lg sm:p-5" aria-hidden={!flipped} inert={!flipped}>
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-sm opacity-90">Answer</p>
+            {corner("bg-primary-foreground/15")}
+          </div>
+          <div className="flex-1 py-3 text-center"><p className="whitespace-pre-line break-words">{card.back || "No answer written yet."}</p></div>
+          <Button size="sm" className="self-center bg-primary-foreground text-primary hover:bg-primary-foreground/90" onClick={() => setFlipped(false)}>Show the front</Button>
         </div>
       </div>
     </div>
     <div role="group" aria-label="How confident do you feel?" className="mt-3 flex flex-wrap justify-center gap-1">
       {RATINGS.map((r) => <Button key={r.value} variant="calm" title={r.label} aria-pressed={rating === r.value} onClick={() => onRate(r.value)} className={`min-h-11 border-transparent px-3 text-sm ${rating === r.value ? "border-primary/25 bg-primary/5" : ""}`}><span className={`size-2.5 shrink-0 rounded-full ${r.className}`} aria-hidden="true" />{r.label}</Button>)}
     </div>
-    <div className="mt-3 flex flex-wrap justify-center gap-2 text-sm">
+    {(card.higher_only || card.triple_only) && <div className="mt-2 flex flex-wrap justify-center gap-2 text-sm">
       {card.higher_only && <span className="rounded-full bg-secondary px-2 py-1 font-semibold text-secondary-foreground">Higher Tier</span>}
       {card.triple_only && <span className="rounded-full bg-primary px-2 py-1 font-semibold text-primary-foreground">Triple Science</span>}
-      {card.topics.map((t) => <span key={t} className="rounded-full border border-primary/15 px-2 py-1">{t}</span>)}
-    </div>
+    </div>}
   </article>;
 }
 
