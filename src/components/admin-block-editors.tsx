@@ -187,7 +187,7 @@ export type LessonTags = {
   triple_only: boolean;
 };
 
-function QuickCardCreator({ lesson, onCreated, onCancel }: { lesson?: LessonTags; onCreated: (id: string) => void; onCancel: () => void }) {
+function QuickCardCreator({ lesson, onCreated, onCancel }: { lesson?: LessonTags | undefined; onCreated: (id: string) => void; onCancel: () => void }) {
   const save = useServerFn(adminSaveRevisionCard);
   const queryClient = useQueryClient();
   const [front, setFront] = useState("");
