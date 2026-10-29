@@ -1276,6 +1276,7 @@ export function WorksheetBlocks({
               taskNumber={taskNumber}
               onSelect={isTask && onTaskClick ? () => onTaskClick(block.id) : undefined}
               worksheet={worksheet}
+              extraTime={extraTime}
             />
           </div>
         );
