@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { Bold, ChevronDown, ImagePlus, Italic, List, Plus, Underline } from "lucide-react";
 import { applyFormat } from "@/lib/rich-text";
+import { useQuery } from "@tanstack/react-query";
+import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -171,6 +173,37 @@ function RemoveButton({ onClick, label }: { onClick: () => void; label: string }
     <Button variant="ghost" onClick={onClick}>
       {label}
     </Button>
+  );
+}
+
+function LinkedCardsEditor({ block, onChange }: { block: Extract<WorksheetBlock, { kind: "linkedcards" }>; onChange: (block: WorksheetBlock) => void }) {
+  const [search, setSearch] = useState("");
+  const { data: cards = [], isLoading } = useQuery({ queryKey: ["revision-cards", "published"], queryFn: () => listPublishedRevisionCards() });
+  const term = search.trim().toLowerCase();
+  const shown = cards.filter((c) => !term || c.front.toLowerCase().includes(term) || c.topics.some((t) => t.toLowerCase().includes(term)));
+  const toggle = (id: string) =>
+    onChange({ ...block, card_ids: block.card_ids.includes(id) ? block.card_ids.filter((x) => x !== id) : [...block.card_ids, id] });
+  return (
+    <>
+      <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+      <Field label="Introduction (optional)" area rows={2} value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
+      <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+      <div className="grid gap-2">
+        <Label htmlFor={`${block.id}-search`}>Choose cards ({block.card_ids.length} linked)</Label>
+        <Input id={`${block.id}-search`} placeholder="Search by question or topic" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <p className="text-sm text-muted-foreground">Only published revision cards are listed. Cards appear in the order you tick them.</p>
+        <div className="grid max-h-80 gap-1 overflow-y-auto rounded-lg border border-primary/10 p-2">
+          {isLoading && <p className="p-2 text-sm text-muted-foreground">Loading cards…</p>}
+          {!isLoading && shown.length === 0 && <p className="p-2 text-sm text-muted-foreground">No published cards found.</p>}
+          {shown.map((card) => (
+            <label key={card.id} className="flex cursor-pointer items-start gap-3 rounded-md p-2 hover:bg-primary/5">
+              <input type="checkbox" className="mt-1 size-4 accent-[var(--primary)]" checked={block.card_ids.includes(card.id)} onChange={() => toggle(card.id)} />
+              <span className="min-w-0"><span className="block text-sm font-medium">{card.front}</span>{card.topics.length > 0 && <span className="block text-sm text-muted-foreground">{card.topics.join(", ")}</span>}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -390,6 +423,33 @@ export function BlockEditor({ block, onChange }: { block: WorksheetBlock; onChan
         <Button variant="ghost" onClick={() => onChange({ ...block, questions: [...block.questions, { text: "", hint: "", answer: "" }] })}><Plus /> Add question</Button>
       </>
     );
+  }
+  if (block.kind === "exam") {
+    const setQ = (index: number, patch: Partial<(typeof block.questions)[number]>) =>
+      onChange({ ...block, questions: block.questions.map((q, i) => (i === index ? { ...q, ...patch } : q)) });
+    return (
+      <>
+        <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        {block.questions.map((question, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
+            <Field label={`Question ${index + 1}`} area rows={3} value={question.text} onChange={(text) => setQ(index, { text })} />
+            <ImageField label="Picture or diagram (optional)" value={question.image} onChange={(image) => setQ(index, { image })} />
+            <div className="grid gap-2">
+              <Label htmlFor={`${block.id}-marks-${index}`}>Marks</Label>
+              <Input id={`${block.id}-marks-${index}`} type="number" min="0" max="50" value={question.marks} onChange={(e) => setQ(index, { marks: Math.max(0, Math.min(50, Math.round(Number(e.target.value) || 0))) })} />
+            </div>
+            <Field label="Hint (optional)" area rows={2} value={question.hint} onChange={(hint) => setQ(index, { hint })} />
+            <Field label="Mark scheme" area rows={4} value={question.markscheme} onChange={(markscheme) => setQ(index, { markscheme })} />
+            <RemoveButton label="Remove question" onClick={() => onChange({ ...block, questions: block.questions.filter((_, i) => i !== index) })} />
+          </div>
+        ))}
+        <Button variant="ghost" onClick={() => onChange({ ...block, questions: [...block.questions, { text: "", image: "", marks: 2, hint: "", markscheme: "" }] })}><Plus /> Add question</Button>
+      </>
+    );
+  }
+  if (block.kind === "linkedcards") {
+    return <LinkedCardsEditor block={block} onChange={onChange} />;
   }
   if (block.kind === "solutions") {
     return (

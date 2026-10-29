@@ -72,6 +72,18 @@ function CardDeck({ cards, ratings }: { cards: RevisionCard[]; ratings: Record<s
   </div>;
 }
 
+/** A self-contained deck used inside lessons, with the same flip, skip and private ratings. */
+export function LessonCardDeck({ cards }: { cards: RevisionCard[] }) {
+  const [ratings, setRatings] = useState<Record<string, Confidence>>({});
+  useEffect(() => {
+    const sync = () => setRatings(readCardConfidence());
+    sync();
+    window.addEventListener(CARD_CONFIDENCE_EVENT, sync);
+    return () => window.removeEventListener(CARD_CONFIDENCE_EVENT, sync);
+  }, []);
+  return <CardDeck key={cards.map((c) => c.id).join(",")} cards={cards} ratings={ratings} />;
+}
+
 export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
   const [level, setLevel] = useState<HubLevel>("GCSE Science");
   const [science, setScience] = useState("All sciences");
