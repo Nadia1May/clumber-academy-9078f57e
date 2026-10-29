@@ -2,10 +2,12 @@ import { z } from "zod";
 
 const minutesField = z.number().min(0).max(120).default(0);
 
+// Reading blocks are timed too, so existing lessons pick up a sensible reading time.
 export const conceptBlock = z.object({
   kind: z.literal("concept"),
   id: z.string(),
   title: z.string().default(""),
+  minutes: z.number().min(0).max(120).default(3),
   text: z.string().default(""),
   callout: z.string().default(""),
   image: z.string().default(""),
@@ -16,6 +18,7 @@ export const revealBlock = z.object({
   kind: z.literal("reveal"),
   id: z.string(),
   title: z.string().default(""),
+  minutes: z.number().min(0).max(120).default(4),
   steps: z.array(z.object({ label: z.string().default(""), text: z.string().default("") })).default([]),
 });
 
@@ -360,9 +363,9 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
   const id = Math.random().toString(36).slice(2, 10);
   switch (kind) {
     case "concept":
-      return { kind, id, title: "", text: "", callout: "", image: "", image_alt: "" };
+      return { kind, id, title: "", minutes: 3, text: "", callout: "", image: "", image_alt: "" };
     case "reveal":
-      return { kind, id, title: "", steps: [{ label: "Step 1", text: "" }] };
+      return { kind, id, title: "", minutes: 4, steps: [{ label: "Step 1", text: "" }] };
     case "selfcheck":
       return {
         kind,
