@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import { Bold, ChevronDown, ImagePlus, Italic, List, Plus, Underline } from "lucide-react";
 import { applyFormat } from "@/lib/rich-text";
-import { useQuery } from "@tanstack/react-query";
-import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { adminSaveRevisionCard, listPublishedRevisionCards } from "@/lib/revision-cards.functions";
+import { getStoredAdminPasscode } from "@/lib/admin-config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -526,7 +528,7 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
     );
   }
   if (block.kind === "linkedcards") {
-    return <LinkedCardsEditor block={block} onChange={onChange} />;
+    return <LinkedCardsEditor block={block} onChange={onChange} lesson={lesson} />;
   }
   if (block.kind === "solutions") {
     return (
