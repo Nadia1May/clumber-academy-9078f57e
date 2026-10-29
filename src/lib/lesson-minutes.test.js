@@ -13,8 +13,19 @@ describe("lessonMinutes", () => {
   it("gives concept chunks 3 and step-by-step reveals 4 reading minutes", () => {
     expect(lessonMinutes([newBlock("concept"), newBlock("reveal")])).toBe(7);
   });
-  it("labels reading tasks as Task N: Read heading", () => {
-    expect(timedTasks([{ ...newBlock("concept"), title: "Microscopes" }])[0].title).toBe("Task 1: Read Microscopes");
+  it("labels reading tasks by their heading, never with task numbers", () => {
+    const tasks = timedTasks([
+      { ...newBlock("concept"), title: "Microscopes" },
+      { ...newBlock("oddoneout"), title: "Level 1: Spot the Odd One Out", minutes: 2 },
+      { ...newBlock("scavenger"), title: "Task 2: Microscope scavenger hunt", minutes: 8 },
+      { ...newBlock("truefalse"), minutes: 3 },
+    ]);
+    expect(tasks.map((task) => task.title)).toEqual([
+      "Read Microscopes",
+      "Level 1: Spot the Odd One Out",
+      "Microscope scavenger hunt",
+      "True or false",
+    ]);
   });
 });
 

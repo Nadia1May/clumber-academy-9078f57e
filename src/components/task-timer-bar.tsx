@@ -99,7 +99,7 @@ export function TaskTimerBar({
             This lesson has {tasks.length} gentle {tasks.length === 1 ? "task" : "tasks"}, about {Math.round(total)} minutes in total.
           </p>
           <Button variant="brand" onClick={() => onStartTask(tasks[0]!.id)}>
-            <Play /> Start Task 1
+            <Play /> Start the first task
           </Button>
         </div>
       )}
@@ -130,7 +130,7 @@ export function TaskTimerBar({
           <p className="flex items-center gap-2">
             <Check className="size-5 text-primary" />
             <span>
-              <span className="font-semibold">Task {activeIndex + 1} complete, lovely work.</span>{" "}
+              <span className="font-semibold">Task complete, lovely work.</span>{" "}
               <span className="text-muted-foreground">{nextTask ? "Ready for the next task when you are." : "That was the last task, well done."}</span>
             </span>
           </p>

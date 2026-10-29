@@ -43,11 +43,11 @@ function Shell({
   );
 }
 
-function TaskBadge({ number, minutes }: { number: number; minutes: number }) {
+function TaskBadge({ minutes }: { minutes: number }) {
   const label = minutes < 1 ? `${Math.round(minutes * 60)} seconds` : `${minutes} min`;
   return (
     <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-secondary/10 px-3 py-1 text-xs font-semibold text-secondary">
-      Task {number} · {label}
+      {label}
     </p>
   );
 }
@@ -1201,7 +1201,7 @@ export function BlockRenderer({
   const minutes = blockMinutes(block);
   return (
     <Shell dim={dim} active={active} onSelect={onSelect}>
-      {taskNumber !== undefined && minutes > 0 && <TaskBadge number={taskNumber} minutes={minutes} />}
+      {taskNumber !== undefined && minutes > 0 && <TaskBadge minutes={minutes} />}
       {block.kind === "concept" && <ConceptBlock block={block} />}
       {block.kind === "reveal" && <RevealBlock block={block} />}
       {block.kind === "selfcheck" && <SelfCheckBlock block={block} />}
