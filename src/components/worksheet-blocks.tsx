@@ -1238,12 +1238,14 @@ export function WorksheetBlocks({
   worksheet,
   activeTaskId,
   onTaskClick,
+  extraTime = "none",
 }: {
   blocks: WorksheetBlock[];
   focusMode: boolean;
   worksheet?: WorksheetRef | undefined;
   activeTaskId?: string | null | undefined;
   onTaskClick?: ((id: string) => void) | undefined;
+  extraTime?: ExtraTime | undefined;
 }) {
   const [active, setActive] = useState(0);
   const taskNumbers = useMemo(() => {
