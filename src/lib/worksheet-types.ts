@@ -201,6 +201,33 @@ export const wordTapBlock = z.object({
   bank: z.array(z.string()).default([]),
 });
 
+export const examBlock = z.object({
+  kind: z.literal("exam"),
+  id: z.string(),
+  title: z.string().default("Exam questions"),
+  minutes: minutesField,
+  questions: z
+    .array(
+      z.object({
+        text: z.string().default(""),
+        image: z.string().default(""),
+        marks: z.number().int().min(0).max(50).default(1),
+        hint: z.string().default(""),
+        markscheme: z.string().default(""),
+      }),
+    )
+    .default([]),
+});
+
+export const linkedCardsBlock = z.object({
+  kind: z.literal("linkedcards"),
+  id: z.string(),
+  title: z.string().default("Revision cards"),
+  intro: z.string().default(""),
+  minutes: minutesField,
+  card_ids: z.array(z.string()).default([]),
+});
+
 export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   conceptBlock,
   revealBlock,
@@ -221,6 +248,8 @@ export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   categorySortBlock,
   sequenceBlock,
   wordTapBlock,
+  examBlock,
+  linkedCardsBlock,
 ]);
 
 export type WorksheetBlock = z.infer<typeof worksheetBlockSchema>;
@@ -241,7 +270,7 @@ export const worksheetSchema = z.object({
   sub_topic: z.string().trim().max(120).default(""),
   lesson_number: z.string().trim().max(20).default(""),
   lesson_order: z.number().int().min(0).max(10000).default(0),
-  estimated_minutes: z.number().int().min(1).max(240).default(5),
+  estimated_minutes: z.number().int().min(0).max(1000).default(0),
   published: z.boolean().default(false),
   blocks: z.array(worksheetBlockSchema).default([]),
 });
@@ -289,6 +318,8 @@ export const blockLabels: Record<BlockKind, string> = {
   categorysort: "Category sort",
   sequence: "Sequence ordering",
   wordtap: "Keyword tap or gap fill",
+  exam: "Exam questions",
+  linkedcards: "Linked revision cards",
 };
 
 /** Teacher-facing drawer groups. Students never see these level names, only the task titles. */
@@ -317,6 +348,11 @@ export const blockCategories: { label: string; hint: string; kinds: BlockKind[] 
     label: "Level 3, context and error reasoning",
     hint: "Applying ideas and fixing mistakes, with answers kept in the vault.",
     kinds: ["errormath", "solutions"],
+  },
+  {
+    label: "Lesson pack finish",
+    hint: "Close the lesson with its revision cards and real exam style questions.",
+    kinds: ["linkedcards", "exam"],
   },
 ];
 
@@ -436,6 +472,10 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
         sentences: [{ text: "", targets: [] }],
         bank: [],
       };
+    case "exam":
+      return { kind, id, title: "Exam questions", minutes: 5, questions: [{ text: "", image: "", marks: 2, hint: "", markscheme: "" }] };
+    case "linkedcards":
+      return { kind, id, title: "Revision cards", intro: "", minutes: 3, card_ids: [] };
   }
 };
 
@@ -461,3 +501,7 @@ export const timedTasks = (blocks: WorksheetBlock[]) =>
       title: ("title" in block && block.title.trim()) || `Task ${index + 1}`,
       minutes: blockMinutes(block),
     }));
+
+/** Lesson length shown to students, always the sum of the task minutes, rounded to whole minutes. */
+export const lessonMinutes = (blocks: WorksheetBlock[]): number =>
+  Math.round(blocks.reduce((sum, block) => sum + blockMinutes(block), 0));

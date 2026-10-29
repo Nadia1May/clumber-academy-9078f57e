@@ -15,6 +15,7 @@ import { BlockDrawer, BlockEditor } from "@/components/admin-block-editors";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
 import { EXAM_BOARDS, GENERAL_TOPIC_BOARD, isCoreLesson, isHigherOnly, isKs3Subject, isTripleOnly, KS3_YEARS, SUBJECTS, TIERS, TOPIC_BOARDS } from "@/lib/worksheet-taxonomy";
 import {
+  lessonMinutes,
   blockLabels,
   cloneBlock,
   newBlock,
@@ -628,7 +629,7 @@ function AdminWorksheets() {
                               <div className="min-w-0">
                                 <p className="font-semibold">{item.title}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  {item.estimated_minutes} min · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
+                                  {lessonMinutes(item.blocks)} min · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
                                   {item.exam_boards.length > 0 ? ` · ${item.exam_boards.join(", ")}` : ""}
                                 </p>
                                 <p className="mt-1 flex flex-wrap gap-1 text-xs">
@@ -907,8 +908,8 @@ function AdminWorksheets() {
                   <Input id="lesson-order" type="number" min="0" value={draft.lesson_order} onChange={(e) => update({ lesson_order: Number(e.target.value) || 0 })} />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="estimated-minutes">Estimated time (minutes)</Label>
-                  <Input id="estimated-minutes" type="number" min="1" max="240" value={draft.estimated_minutes} onChange={(e) => update({ estimated_minutes: Math.max(1, Number(e.target.value) || 5) })} />
+                  <p className="text-sm font-medium">Lesson length</p>
+                  <p className="rounded-md border border-primary/15 px-3 py-2 text-sm">About {lessonMinutes(draft.blocks)} minutes, added up from your task times</p>
                 </div>
               </div>
             </div>
