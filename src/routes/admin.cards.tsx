@@ -119,9 +119,17 @@ function AdminCards() {
         <label className="flex items-center gap-2"><input type="checkbox" checked={draft.higher_only} onChange={(e) => setDraft({ ...draft, higher_only: e.target.checked })} /> Higher Tier only</label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={draft.triple_only} onChange={(e) => setDraft({ ...draft, triple_only: e.target.checked })} /> Triple (Separate) Science only</label>
       </div>}
-      <div><Label htmlFor="front">Front (question or key term)</Label><Textarea id="front" rows={3} value={draft.front} onChange={(e) => setDraft({ ...draft, front: e.target.value })} /></div>
-      <ImageField label="Picture on the front (optional)" value={draft.image} onChange={(image) => setDraft({ ...draft, image })} />
-      <div><Label htmlFor="back">Back (answer or definition)</Label><Textarea id="back" rows={4} value={draft.back} onChange={(e) => setDraft({ ...draft, back: e.target.value })} /></div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid content-start gap-3 rounded-lg border border-secondary/30 p-4">
+          <p className="font-display text-lg font-bold">Front</p>
+          <div><Label htmlFor="front">Question or key term</Label><Textarea id="front" rows={4} value={draft.front} onChange={(e) => setDraft({ ...draft, front: e.target.value })} /></div>
+          <ImageField label="Picture (optional)" value={draft.image} onChange={(image) => setDraft({ ...draft, image })} />
+        </div>
+        <div className="grid content-start gap-3 rounded-lg border border-primary/30 p-4">
+          <p className="font-display text-lg font-bold">Back</p>
+          <div><Label htmlFor="back">Answer or definition</Label><Textarea id="back" rows={4} value={draft.back} onChange={(e) => setDraft({ ...draft, back: e.target.value })} /></div>
+        </div>
+      </div>
       <div><Label htmlFor="hint">Gentle hint (optional)</Label><Input id="hint" value={draft.hint} onChange={(e) => setDraft({ ...draft, hint: e.target.value })} /></div>
       <div className="flex flex-wrap gap-2">
         <Button variant="brand" disabled={busy} onClick={() => submit(true)}>{busy ? <Loader2 className="animate-spin" /> : <Save />} Publish</Button>
@@ -138,20 +146,38 @@ function AdminCards() {
     </div>
     {allTopicTitles.length > 0 && <div className="flex flex-wrap gap-2"><Pill on={!filterTopic} onClick={() => setFilterTopic("")}>All topics</Pill>{allTopicTitles.map((t) => <Pill key={t} on={filterTopic === t} onClick={() => setFilterTopic(t)}>{t}</Pill>)}</div>}
     {shown.length === 0 ? <p className="rounded-lg border border-primary/10 bg-card p-6 text-muted-foreground">No revision cards yet. Press New card to write your first one.</p>
-      : <div className="grid gap-3 sm:grid-cols-2">{shown.map((card) => <article key={card.id} className="flex flex-col gap-3 rounded-lg border border-primary/10 bg-card p-5">
-        <div className="flex flex-wrap gap-2 text-xs">
-          <span className={`rounded-full px-2 py-1 font-semibold ${card.published ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{card.published ? "Published" : "Draft"}</span>
-          {card.higher_only && <span className="rounded-full border border-secondary px-2 py-1 text-secondary">Higher Tier</span>}
-          {card.triple_only && <span className="rounded-full border border-primary px-2 py-1">Triple Science</span>}
-        </div>
-        <h3 className="font-display font-bold">{card.front}</h3>
-        <p className="line-clamp-2 text-sm text-muted-foreground">{card.back}</p>
-        <p className="text-sm text-muted-foreground">Used in: {[...card.subjects, ...(card.exam_boards.length ? card.exam_boards : ["All Boards"]), ...card.topics].join(", ") || "not tagged yet"}</p>
-        <div className="mt-auto flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" onClick={() => setDraft({ ...card })}><Pencil /> Edit</Button>
-          <Button size="sm" variant="ghost" onClick={() => { const { id: _id, updated_at: _u, ...rest } = card; setDraft({ ...rest, published: false }); }}><Copy /> Duplicate</Button>
-          <Button size="sm" variant="ghost" onClick={() => del(card.id)}><Trash2 /> Delete</Button>
-        </div>
-      </article>)}</div>}
+      : <div className="overflow-x-auto rounded-lg border border-primary/15 bg-card">
+        <table className="w-full min-w-[640px] border-collapse text-left">
+          <thead>
+            <tr className="border-b border-primary/15">
+              <th className="w-[42%] p-4 font-display font-bold">Front (question)</th>
+              <th className="w-[42%] p-4 font-display font-bold">Back (answer)</th>
+              <th className="p-4 font-display font-bold">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((card) => <tr key={card.id} className="border-b border-primary/10 align-top last:border-0">
+              <td className="p-4">
+                <div className="mb-2 flex flex-wrap gap-2 text-xs">
+                  <span className={`rounded-full px-2 py-1 font-semibold ${card.published ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{card.published ? "Published" : "Draft"}</span>
+                  {card.higher_only && <span className="rounded-full border border-secondary px-2 py-1 text-secondary">Higher Tier</span>}
+                  {card.triple_only && <span className="rounded-full border border-primary px-2 py-1">Triple Science</span>}
+                </div>
+                <p className="font-semibold whitespace-pre-line">{card.front}</p>
+                {card.image && <img src={card.image} alt="" className="mt-2 max-h-28 rounded-md object-contain" />}
+                <p className="mt-2 text-sm text-muted-foreground">{card.topics.join(", ") || "No topic yet"}</p>
+              </td>
+              <td className="p-4"><p className="whitespace-pre-line">{card.back}</p></td>
+              <td className="p-4">
+                <div className="flex flex-col gap-1">
+                  <Button size="sm" variant="outline" onClick={() => setDraft({ ...card })}><Pencil /> Edit</Button>
+                  <Button size="sm" variant="ghost" onClick={() => { const { id: _id, updated_at: _u, ...rest } = card; setDraft({ ...rest, published: false }); }}><Copy /> Duplicate</Button>
+                  <Button size="sm" variant="ghost" onClick={() => del(card.id)}><Trash2 /> Delete</Button>
+                </div>
+              </td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>}
   </div>;
 }
