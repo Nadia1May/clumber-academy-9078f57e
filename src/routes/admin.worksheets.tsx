@@ -2,7 +2,7 @@ import { CurriculumTree } from "@/components/curriculum-tree";
 import { LearningObjectives } from "@/components/learning-objectives";
 import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowDown, ArrowUp, Check, Copy, FolderCog, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -130,6 +130,8 @@ function AdminWorksheets() {
   const [newTopicForDraft, setNewTopicForDraft] = useState(false);
   const [draftTopicTitle, setDraftTopicTitle] = useState("");
   const [editorTab, setEditorTab] = useState<"edit" | "preview">("edit");
+  const [autoState, setAutoState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const lastSaved = useRef("");
 
   const list = useServerFn(adminListWorksheets);
   const save = useServerFn(saveWorksheet);
@@ -308,6 +310,8 @@ function AdminWorksheets() {
   };
 
   const openDraft = (next: Draft) => {
+    lastSaved.current = JSON.stringify(next);
+    setAutoState("idle");
     setDraft(next);
     setEditorTab("edit");
     setStatus("");
@@ -359,6 +363,26 @@ function AdminWorksheets() {
       next[target] = a;
       return { ...current, blocks: next };
     });
+
+  /* Draft lessons save themselves quietly a moment after typing stops. Published lessons only change when Publish is pressed. */
+  useEffect(() => {
+    if (!draft || draft.published || !draft.title.trim()) return;
+    const snapshot = JSON.stringify(draft);
+    if (snapshot === lastSaved.current) return;
+    const timer = window.setTimeout(async () => {
+      setAutoState("saving");
+      try {
+        const { id } = await save({ data: { passcode: getStoredAdminPasscode(), worksheet: { ...draft, published: false } } });
+        lastSaved.current = JSON.stringify({ ...draft, id });
+        if (!draft.id) setDraft((current) => (current && !current.id ? { ...current, id } : current));
+        setAutoState("saved");
+      } catch {
+        setAutoState("error");
+      }
+    }, 1500);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft]);
 
   const publish = async (published: boolean) => {
     if (!draft) return;
@@ -945,8 +969,21 @@ function AdminWorksheets() {
                 {busy ? <Loader2 className="animate-spin" /> : <Save />} Publish worksheet
               </Button>
               <Button variant="brand" size="lg" disabled={busy} onClick={() => void publish(false)}>Save as draft</Button>
-              <Button variant="ghost" size="lg" onClick={() => setDraft(null)}>Cancel</Button>
+              <Button variant="ghost" size="lg" onClick={() => { setDraft(null); void load(); }}>Close</Button>
             </div>
+            <p className="text-sm text-muted-foreground" role="status">
+              {draft.published
+                ? "This lesson is live, so changes are only saved when you press Publish worksheet."
+                : !draft.title.trim()
+                  ? "Add a title and your draft will start saving automatically."
+                  : autoState === "saving"
+                    ? "Saving…"
+                    : autoState === "error"
+                      ? "Could not save just now, it will try again when you next type. You can also press Save as draft."
+                      : autoState === "saved"
+                        ? "All changes saved as a draft."
+                        : "Drafts save automatically as you type."}
+            </p>
           </div>
           )}
         </div>
