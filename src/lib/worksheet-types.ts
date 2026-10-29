@@ -499,11 +499,15 @@ export const blockMinutes = (block: WorksheetBlock): number => ("minutes" in blo
 export const timedTasks = (blocks: WorksheetBlock[]) =>
   blocks
     .filter((block) => blockMinutes(block) > 0)
-    .map((block, index) => ({
+    .map((block, index) => {
+      const heading = ("title" in block && block.title.trim()) || "";
+      const reading = block.kind === "concept" || block.kind === "reveal";
+      return {
       id: block.id,
-      title: ("title" in block && block.title.trim()) || `Task ${index + 1}`,
+      title: reading ? `Task ${index + 1}: Read ${heading || "the explanation"}` : heading || `Task ${index + 1}`,
       minutes: blockMinutes(block),
-    }));
+      };
+    });
 
 /** Lesson length shown to students, always the sum of the task minutes, rounded to whole minutes. */
 export const lessonMinutes = (blocks: WorksheetBlock[]): number =>
