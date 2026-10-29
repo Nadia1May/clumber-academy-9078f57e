@@ -505,3 +505,7 @@ export const timedTasks = (blocks: WorksheetBlock[]) =>
 /** Lesson length shown to students, always the sum of the task minutes, rounded to whole minutes. */
 export const lessonMinutes = (blocks: WorksheetBlock[]): number =>
   Math.round(blocks.reduce((sum, block) => sum + blockMinutes(block), 0));
+
+// The stored column only accepts 1 to 240, so new or untimed drafts still save.
+export const storedLessonMinutes = (blocks: WorksheetBlock[]): number =>
+  Math.min(240, Math.max(1, lessonMinutes(blocks)));

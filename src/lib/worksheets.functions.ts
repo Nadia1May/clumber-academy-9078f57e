@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { DEFAULT_ADMIN_PASSCODE } from "@/lib/admin-config";
 import { slugify } from "@/lib/worksheet-taxonomy";
-import { lessonMinutes, parseBlocks, worksheetSchema, type Worksheet } from "@/lib/worksheet-types";
+import { lessonMinutes, parseBlocks, storedLessonMinutes, worksheetSchema, type Worksheet } from "@/lib/worksheet-types";
 
 type Row = {
   id: string;
@@ -131,7 +131,7 @@ export const saveWorksheet = createServerFn({ method: "POST" })
       sub_topic: sheet.sub_topic,
       lesson_number: sheet.lesson_number,
       lesson_order: sheet.lesson_order,
-      estimated_minutes: lessonMinutes(sheet.blocks),
+      estimated_minutes: storedLessonMinutes(sheet.blocks),
       published: sheet.published,
       blocks: sheet.blocks,
     };
