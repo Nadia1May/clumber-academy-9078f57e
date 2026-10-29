@@ -499,13 +499,14 @@ export const blockMinutes = (block: WorksheetBlock): number => ("minutes" in blo
 export const timedTasks = (blocks: WorksheetBlock[]) =>
   blocks
     .filter((block) => blockMinutes(block) > 0)
-    .map((block, index) => {
-      const heading = ("title" in block && block.title.trim()) || "";
+    .map((block) => {
+      // Old lessons may still carry a "Task 3:" prefix, which students never see.
+      const heading = ("title" in block && block.title.trim().replace(/^Task\s*\d+\s*[:.]\s*/i, "")) || "";
       const reading = block.kind === "concept" || block.kind === "reveal";
       return {
-      id: block.id,
-      title: reading ? `Task ${index + 1}: Read ${heading || "the explanation"}` : heading || `Task ${index + 1}`,
-      minutes: blockMinutes(block),
+        id: block.id,
+        title: reading ? `Read ${heading || "the explanation"}` : heading || blockLabels[block.kind],
+        minutes: blockMinutes(block),
       };
     });
 

@@ -99,7 +99,7 @@ export function TaskTimerBar({
             This lesson has {tasks.length} gentle {tasks.length === 1 ? "task" : "tasks"}, about {Math.round(total)} minutes in total.
           </p>
           <Button variant="brand" onClick={() => onStartTask(tasks[0]!.id)}>
-            <Play /> Start Task 1
+            <Play /> Start the first task
           </Button>
         </div>
       )}
