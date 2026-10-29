@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { lessonMinutes, newBlock } from "./worksheet-types";
 
 describe("lessonMinutes", () => {
