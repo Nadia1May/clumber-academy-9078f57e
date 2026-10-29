@@ -110,9 +110,16 @@ export const adminListWorksheets = createServerFn({ method: "POST" })
   });
 
 export const saveWorksheet = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) =>
-    z.object({ passcode: z.string(), worksheet: worksheetSchema }).parse(data),
-  )
+  .inputValidator((data: unknown) => {
+    const parsed = z.object({ passcode: z.string(), worksheet: worksheetSchema }).safeParse(data);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const where = issue ? issue.path.join(" > ") : "unknown";
+      console.error("[saveWorksheet] validation failed", JSON.stringify(parsed.error.issues.slice(0, 5)));
+      throw new Error(`Part of this lesson could not be read (${where}: ${issue?.message ?? "invalid"}).`);
+    }
+    return parsed.data;
+  })
   .handler(async ({ data }) => {
     checkPasscode(data.passcode);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -120,7 +127,7 @@ export const saveWorksheet = createServerFn({ method: "POST" })
     const payload = {
       title: sheet.title,
       slug: sheet.slug.trim() ? slugify(sheet.slug) : slugify(sheet.title),
-    subject: sheet.subjects[0] ?? sheet.subject,
+      subject: sheet.subjects[0] ?? sheet.subject,
       subjects: sheet.subjects,
       year_group: sheet.year_group,
       exam_boards: sheet.exam_boards,
@@ -137,11 +144,17 @@ export const saveWorksheet = createServerFn({ method: "POST" })
     };
     if (sheet.id) {
       const { error } = await supabaseAdmin.from("worksheets").update(payload).eq("id", sheet.id);
-      if (error) throw new Error("Could not save the worksheet");
+      if (error) {
+        console.error("[saveWorksheet] update failed", error);
+        throw new Error(`Could not save the worksheet (${error.message}).`);
+      }
       return { id: sheet.id };
     }
     const { data: row, error } = await supabaseAdmin.from("worksheets").insert(payload).select("id").single();
-    if (error) throw new Error("Could not save the worksheet");
+    if (error) {
+      console.error("[saveWorksheet] insert failed", error);
+      throw new Error(`Could not save the worksheet (${error.message}).`);
+    }
     return { id: (row as { id: string }).id };
   });
 
