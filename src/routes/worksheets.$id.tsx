@@ -11,6 +11,7 @@ import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-prog
 import { compareLessons } from "@/lib/worksheet-taxonomy";
 import { objectivesSummary } from "@/lib/worksheet-objectives";
 import { timedTasks } from "@/lib/worksheet-types";
+import { EXTRA_TIME_OPTIONS, PROFILE_EVENT, readStudentProfile, scaledMinutes, type ExtraTime } from "@/lib/student-profile";
 
 const worksheetQuery = (id: string) =>
   queryOptions({
@@ -64,6 +65,18 @@ function WorksheetPage() {
   const [resetKey, setResetKey] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const [extraTime, setExtraTime] = useState<ExtraTime>("none");
+
+  useEffect(() => {
+    const sync = () => setExtraTime(readStudentProfile()?.extraTime ?? "none");
+    sync();
+    window.addEventListener(PROFILE_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(PROFILE_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   useEffect(() => {
     if (readWorksheetProgress()[worksheet.id] !== "completed") {
@@ -72,7 +85,15 @@ function WorksheetPage() {
     setCompleted(readWorksheetProgress()[worksheet.id] === "completed");
   }, [worksheet.id]);
 
-  const tasks = useMemo(() => timedTasks(worksheet.blocks), [worksheet.blocks]);
+  // Self-paced students get no countdowns at all; extra time scales every activity.
+  const tasks = useMemo(
+    () =>
+      extraTime === "self"
+        ? []
+        : timedTasks(worksheet.blocks).map((task) => ({ ...task, minutes: scaledMinutes(task.minutes, extraTime) ?? task.minutes })),
+    [worksheet.blocks, extraTime],
+  );
+  const paceLabel = EXTRA_TIME_OPTIONS.find((option) => option.value === extraTime)?.label;
 
   const sequence = useMemo(() => {
     const subject = worksheet.subjects[0] ?? worksheet.subject;
@@ -106,7 +127,8 @@ function WorksheetPage() {
           <h1 className="mt-4 font-display font-extrabold">{worksheet.title}</h1>
           <LearningObjectives text={worksheet.description} />
           <p className="mt-4 text-sm text-primary-foreground/75">
-            About {worksheet.estimated_minutes} minutes · take it entirely at your own pace
+            About {extraTime === "self" ? worksheet.estimated_minutes : scaledMinutes(worksheet.estimated_minutes, extraTime)} minutes, reading has no timer, take it at your own pace
+            {extraTime !== "none" && <span className="block mt-1">Set up for you: {paceLabel}. You can change this in the Student Hub.</span>}
           </p>
         </div>
       </section>
@@ -138,7 +160,8 @@ function WorksheetPage() {
             focusMode={focusMode}
             worksheet={{ id: worksheet.id, title: worksheet.title }}
             activeTaskId={activeTaskId}
-            onTaskClick={setActiveTaskId}
+            onTaskClick={extraTime === "self" ? undefined : setActiveTaskId}
+            extraTime={extraTime}
           />
         </div>
 

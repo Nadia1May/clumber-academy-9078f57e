@@ -13,3 +13,4 @@
 - Curriculum trees share board/subject/year-aware grouping from curriculum-structure and the CurriculumTree renderer, so admin and students follow saved topic order without merging independent curricula; worksheet sub_topic remains optional and renders as a non-collapsible divider.
 - Revision card sessions use a browser-local ordered queue with shared card-deck helpers, so skipping and completing cards have testable, consistent behaviour without modifying saved content.
 - Lesson text boxes store plain text with light markers (**bold**, *italic*, __underline__, "- " bullets) parsed by src/lib/rich-text into React elements, so formatting needs no stored HTML and old lessons read unchanged.
+- Student profile (stage, year, board, extra time) lives in browser localStorage via src/lib/student-profile, so lessons adapt without logins; timers scale through scaledMinutes.

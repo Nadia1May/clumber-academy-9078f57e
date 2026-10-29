@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { removeSavedRag, writeSavedRag } from "@/lib/rag-saved";
-import { blockMinutes, type WorksheetBlock } from "@/lib/worksheet-types";
+import { blockMinutes, isReadingBlock, type WorksheetBlock } from "@/lib/worksheet-types";
+import { scaledMinutes, type ExtraTime } from "@/lib/student-profile";
 import { useQuery } from "@tanstack/react-query";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { LessonCardDeck } from "@/components/revision-cards-panel";
@@ -43,11 +44,11 @@ function Shell({
   );
 }
 
-function TaskBadge({ number, minutes }: { number: number; minutes: number }) {
-  const label = minutes < 1 ? `${Math.round(minutes * 60)} seconds` : `${minutes} min`;
+function TaskBadge({ number, minutes, reading }: { number?: number | undefined; minutes: number | null; reading?: boolean }) {
+  const label = minutes === null ? "your own pace" : minutes < 1 ? `${Math.round(minutes * 60)} seconds` : `${minutes} min`;
   return (
     <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-secondary/10 px-3 py-1 text-xs font-semibold text-secondary">
-      Task {number} · {label}
+      {reading ? `Reading · about ${label}, no timer` : `Task ${number} · ${label}`}
     </p>
   );
 }
@@ -1190,6 +1191,7 @@ export function BlockRenderer({
   taskNumber,
   onSelect,
   worksheet,
+  extraTime = "none",
 }: {
   block: WorksheetBlock;
   dim?: boolean | undefined;
@@ -1197,11 +1199,14 @@ export function BlockRenderer({
   taskNumber?: number | undefined;
   onSelect?: (() => void) | undefined;
   worksheet?: WorksheetRef | undefined;
+  extraTime?: ExtraTime | undefined;
 }) {
   const minutes = blockMinutes(block);
+  const reading = isReadingBlock(block);
   return (
     <Shell dim={dim} active={active} onSelect={onSelect}>
-      {taskNumber !== undefined && minutes > 0 && <TaskBadge number={taskNumber} minutes={minutes} />}
+      {minutes > 0 && reading && <TaskBadge reading minutes={extraTime === "self" ? null : minutes} />}
+      {taskNumber !== undefined && minutes > 0 && !reading && <TaskBadge number={taskNumber} minutes={scaledMinutes(minutes, extraTime)} />}
       {block.kind === "concept" && <ConceptBlock block={block} />}
       {block.kind === "reveal" && <RevealBlock block={block} />}
       {block.kind === "selfcheck" && <SelfCheckBlock block={block} />}
@@ -1233,12 +1238,14 @@ export function WorksheetBlocks({
   worksheet,
   activeTaskId,
   onTaskClick,
+  extraTime = "none",
 }: {
   blocks: WorksheetBlock[];
   focusMode: boolean;
   worksheet?: WorksheetRef | undefined;
   activeTaskId?: string | null | undefined;
   onTaskClick?: ((id: string) => void) | undefined;
+  extraTime?: ExtraTime | undefined;
 }) {
   const [active, setActive] = useState(0);
   const taskNumbers = useMemo(() => {
@@ -1269,6 +1276,7 @@ export function WorksheetBlocks({
               taskNumber={taskNumber}
               onSelect={isTask && onTaskClick ? () => onTaskClick(block.id) : undefined}
               worksheet={worksheet}
+              extraTime={extraTime}
             />
           </div>
         );
