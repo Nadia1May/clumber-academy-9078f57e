@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { removeSavedRag, writeSavedRag } from "@/lib/rag-saved";
-import { blockMinutes, type WorksheetBlock } from "@/lib/worksheet-types";
+import { blockMinutes, isReadingBlock, type WorksheetBlock } from "@/lib/worksheet-types";
+import { scaledMinutes, type ExtraTime } from "@/lib/student-profile";
 import { useQuery } from "@tanstack/react-query";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { LessonCardDeck } from "@/components/revision-cards-panel";
