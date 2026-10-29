@@ -291,6 +291,7 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
     return (
       <>
         <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
         <Field label="Explanation" area value={block.text} onChange={(text) => onChange({ ...block, text })} />
         <ImageField label="Picture or diagram (optional)" hint="Upload a photo or diagram from your device." value={block.image ?? ""} onChange={(image) => onChange({ ...block, image })} />
         {block.image && <Field label="Short picture description (for screen readers)" value={block.image_alt ?? ""} onChange={(image_alt) => onChange({ ...block, image_alt })} />}
@@ -302,6 +303,7 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
     return (
       <>
         <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
+        <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
         {block.steps.map((step, index) => (
           <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
             <Field label={`Step ${index + 1} label`} value={step.label} onChange={(label) => onChange({ ...block, steps: block.steps.map((s, i) => (i === index ? { ...s, label } : s)) })} />
