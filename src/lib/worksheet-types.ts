@@ -495,17 +495,19 @@ export const cloneBlock = (block: WorksheetBlock): WorksheetBlock => ({
 /** Minutes allocated to a block, 0 for untimed blocks. */
 export const blockMinutes = (block: WorksheetBlock): number => ("minutes" in block ? block.minutes : 0);
 
-/** Timed blocks become tasks in the lesson task bar, in worksheet order. */
+/** Reading sections show a gentle time guide but never get a countdown. */
+export const isReadingBlock = (block: WorksheetBlock) => block.kind === "concept" || block.kind === "reveal";
+
+/** Timed activities become tasks in the lesson task bar, in worksheet order. Reading is never timed. */
 export const timedTasks = (blocks: WorksheetBlock[]) =>
   blocks
-    .filter((block) => blockMinutes(block) > 0)
+    .filter((block) => blockMinutes(block) > 0 && !isReadingBlock(block))
     .map((block) => {
       // Old lessons may still carry a "Task 3:" prefix, which students never see.
       const heading = ("title" in block && block.title.trim().replace(/^Task\s*\d+\s*[:.]\s*/i, "")) || "";
-      const reading = block.kind === "concept" || block.kind === "reveal";
       return {
         id: block.id,
-        title: reading ? `Read ${heading || "the explanation"}` : heading || blockLabels[block.kind],
+        title: heading || blockLabels[block.kind],
         minutes: blockMinutes(block),
       };
     });
