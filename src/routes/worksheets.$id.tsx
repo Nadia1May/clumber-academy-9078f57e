@@ -160,7 +160,8 @@ function WorksheetPage() {
             focusMode={focusMode}
             worksheet={{ id: worksheet.id, title: worksheet.title }}
             activeTaskId={activeTaskId}
-            onTaskClick={setActiveTaskId}
+            onTaskClick={extraTime === "self" ? undefined : setActiveTaskId}
+            extraTime={extraTime}
           />
         </div>
 

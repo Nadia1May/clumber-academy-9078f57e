@@ -20,6 +20,8 @@ import { readWorksheetProgress, type LessonState } from "@/lib/worksheet-progres
 import { listCurriculumTopics, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { RevisionCardsPanel } from "@/components/revision-cards-panel";
+import { StudentProfileCard } from "@/components/student-profile-card";
+import { PROFILE_EVENT, readStudentProfile, type StudentProfile } from "@/lib/student-profile";
 
 export const Route = createFileRoute("/student-hub")({
   head: () => ({ meta: [
@@ -51,6 +53,21 @@ function StudentHub() {
   const [includeTriple, setIncludeTriple] = useState(false);
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
   const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
+  const [profile, setProfile] = useState<StudentProfile | null>(null);
+
+  useEffect(() => {
+    const apply = () => {
+      const saved = readStudentProfile();
+      setProfile(saved);
+      if (!saved) return;
+      if ((HUB_LEVELS as readonly string[]).includes(saved.level)) setLevel(saved.level as HubLevel);
+      setBoard(saved.board || "All Boards");
+      setYear((KS3_YEARS as readonly string[]).includes(saved.year) ? saved.year : "All years");
+    };
+    apply();
+    window.addEventListener(PROFILE_EVENT, apply);
+    return () => window.removeEventListener(PROFILE_EVENT, apply);
+  }, []);
 
   useEffect(() => {
     const sync = () => setProgress(readWorksheetProgress());
@@ -86,6 +103,7 @@ function StudentHub() {
 
   return <div>
     <section className="border-b border-secondary/15 bg-secondary/10 py-14"><div className="mx-auto max-w-7xl px-5 sm:px-6"><p className="text-xs text-secondary">Student Hub</p><h1 className="mt-4 max-w-4xl font-extrabold text-primary">Your science curriculum, one calm step at a time.</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></div></section>
+    <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><StudentProfileCard key={profile ? JSON.stringify(profile) : "new"} profile={profile} /></div>
     <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><div role="tablist" aria-label="Student Hub sections" className="flex flex-wrap gap-2">
       <Button role="tab" size="lg" aria-selected={hubTab === "roadmap"} variant={hubTab === "roadmap" ? "default" : "ghost"} onClick={() => setHubTab("roadmap")}>Curriculum roadmap</Button>
       <Button role="tab" size="lg" aria-selected={hubTab === "cards"} variant={hubTab === "cards" ? "default" : "ghost"} onClick={() => setHubTab("cards")}>Revision cards</Button>
