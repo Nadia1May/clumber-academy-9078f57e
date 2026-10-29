@@ -962,7 +962,18 @@ function AdminWorksheets() {
                   </div>
                 </div>
                 <div className="mt-4 grid gap-3">
-                  <BlockEditor block={block} onChange={(next) => updateBlock(index, next)} />
+                  <BlockEditor
+                    block={block}
+                    onChange={(next) => updateBlock(index, next)}
+                    lesson={{
+                      subjects: draft.subjects.length ? draft.subjects : [draft.subject],
+                      topic: draft.chapter_title,
+                      exam_boards: draft.exam_boards,
+                      year_group: draft.year_group,
+                      higher_only: isHigherOnly(draft.tiers),
+                      triple_only: isTripleOnly(draft.science_types),
+                    }}
+                  />
                 </div>
               </div>
             ))}

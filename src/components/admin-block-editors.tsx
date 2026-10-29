@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import { Bold, ChevronDown, ImagePlus, Italic, List, Plus, Underline } from "lucide-react";
 import { applyFormat } from "@/lib/rich-text";
-import { useQuery } from "@tanstack/react-query";
-import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { adminSaveRevisionCard, listPublishedRevisionCards } from "@/lib/revision-cards.functions";
+import { getStoredAdminPasscode } from "@/lib/admin-config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -176,7 +178,75 @@ function RemoveButton({ onClick, label }: { onClick: () => void; label: string }
   );
 }
 
-function LinkedCardsEditor({ block, onChange }: { block: Extract<WorksheetBlock, { kind: "linkedcards" }>; onChange: (block: WorksheetBlock) => void }) {
+export type LessonTags = {
+  subjects: string[];
+  topic: string;
+  exam_boards: string[];
+  year_group: string;
+  higher_only: boolean;
+  triple_only: boolean;
+};
+
+function QuickCardCreator({ lesson, onCreated, onCancel }: { lesson?: LessonTags | undefined; onCreated: (id: string) => void; onCancel: () => void }) {
+  const save = useServerFn(adminSaveRevisionCard);
+  const queryClient = useQueryClient();
+  const [front, setFront] = useState("");
+  const [back, setBack] = useState("");
+  const [hint, setHint] = useState("");
+  const [image, setImage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const topic = lesson?.topic && lesson.topic !== "General" ? lesson.topic : "";
+  const submit = async () => {
+    if (!front.trim()) { setError("Add the front of the card first."); return; }
+    setBusy(true); setError("");
+    try {
+      const saved = await save({
+        data: {
+          passcode: getStoredAdminPasscode(),
+          card: {
+            subjects: lesson?.subjects.filter(Boolean) ?? [],
+            topics: topic ? [topic] : [],
+            exam_boards: lesson?.exam_boards ?? [],
+            year_group: lesson?.year_group ?? "",
+            higher_only: lesson?.higher_only ?? false,
+            triple_only: lesson?.triple_only ?? false,
+            front, back, hint, image,
+            published: true,
+          },
+        },
+      });
+      await queryClient.invalidateQueries({ queryKey: ["revision-cards"] });
+      onCreated(saved.id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save the card.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="grid gap-3 rounded-lg border border-primary/15 bg-card p-4">
+      <p className="font-semibold">New revision card</p>
+      <p className="text-sm text-muted-foreground">
+        Tagged automatically from this lesson{topic ? `: ${topic}` : ""}{lesson?.year_group ? `, ${lesson.year_group}` : ""}. It also appears in the Revision Cards tab and the Student Hub.
+      </p>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Field label="Front (question)" area rows={3} value={front} onChange={setFront} />
+        <Field label="Back (answer)" area rows={3} value={back} onChange={setBack} />
+      </div>
+      <Field label="Hint (optional)" value={hint} onChange={setHint} />
+      <ImageField label="Picture (optional)" value={image} onChange={setImage} />
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button variant="brand" onClick={submit} disabled={busy}>{busy ? "Saving…" : "Save & link to lesson"}</Button>
+        <Button variant="ghost" onClick={onCancel} disabled={busy}>Cancel</Button>
+      </div>
+    </div>
+  );
+}
+
+function LinkedCardsEditor({ block, onChange, lesson }: { block: Extract<WorksheetBlock, { kind: "linkedcards" }>; onChange: (block: WorksheetBlock) => void; lesson?: LessonTags | undefined }) {
+  const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState("");
   const { data: cards = [], isLoading } = useQuery({ queryKey: ["revision-cards", "published"], queryFn: () => listPublishedRevisionCards() });
   const term = search.trim().toLowerCase();
@@ -202,12 +272,21 @@ function LinkedCardsEditor({ block, onChange }: { block: Extract<WorksheetBlock,
             </label>
           ))}
         </div>
+        {creating ? (
+          <QuickCardCreator
+            lesson={lesson}
+            onCancel={() => setCreating(false)}
+            onCreated={(id) => { onChange({ ...block, card_ids: [...block.card_ids, id] }); setCreating(false); }}
+          />
+        ) : (
+          <Button variant="ghost" className="justify-self-start" onClick={() => setCreating(true)}><Plus /> Create new card</Button>
+        )}
       </div>
     </>
   );
 }
 
-export function BlockEditor({ block, onChange }: { block: WorksheetBlock; onChange: (block: WorksheetBlock) => void }) {
+export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock; onChange: (block: WorksheetBlock) => void; lesson?: LessonTags | undefined }) {
   if (block.kind === "concept") {
     return (
       <>
@@ -449,7 +528,7 @@ export function BlockEditor({ block, onChange }: { block: WorksheetBlock; onChan
     );
   }
   if (block.kind === "linkedcards") {
-    return <LinkedCardsEditor block={block} onChange={onChange} />;
+    return <LinkedCardsEditor block={block} onChange={onChange} lesson={lesson} />;
   }
   if (block.kind === "solutions") {
     return (
