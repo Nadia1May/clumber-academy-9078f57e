@@ -14,6 +14,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { removeSavedRag, writeSavedRag } from "@/lib/rag-saved";
 import { blockMinutes, type WorksheetBlock } from "@/lib/worksheet-types";
+import { useQuery } from "@tanstack/react-query";
+import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
+import { LessonCardDeck } from "@/components/revision-cards-panel";
 
 export type WorksheetRef = { id: string; title: string };
 
@@ -518,6 +521,59 @@ function ErrorReasoningBlock({ block }: { block: Extract<WorksheetBlock, { kind:
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+function ExamBlock({ block }: { block: Extract<WorksheetBlock, { kind: "exam" }> }) {
+  const [hints, setHints] = useState<number[]>([]);
+  const [schemes, setSchemes] = useState<number[]>([]);
+  const toggle = (list: number[], setter: (next: number[]) => void, index: number) =>
+    setter(list.includes(index) ? list.filter((i) => i !== index) : [...list, index]);
+  const total = block.questions.reduce((sum, q) => sum + q.marks, 0);
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      <p className="mt-2 text-sm text-muted-foreground">Have a go on paper first, then open the mark scheme to check. {total > 0 && `${total} marks in total.`}</p>
+      <div className="mt-5 grid gap-3">
+        {block.questions.map((question, index) => (
+          <div key={index} className="rounded-lg border border-primary/10 bg-background p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex gap-3"><span className="font-display font-bold text-secondary">{index + 1}.</span><RichText className="leading-relaxed" text={question.text} /></div>
+              <span className="shrink-0 rounded-full border border-primary/15 px-2 py-0.5 text-sm">{question.marks} {question.marks === 1 ? "mark" : "marks"}</span>
+            </div>
+            {question.image && <img src={question.image} alt="" className="mt-3 max-h-72 max-w-full rounded-lg object-contain" />}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {question.hint && (
+                <Button variant="ghost" size="sm" onClick={() => toggle(hints, setHints, index)}>
+                  <Lightbulb /> {hints.includes(index) ? "Hide hint" : "Need a hint?"}
+                </Button>
+              )}
+              {question.markscheme && (
+                <Button variant="ghost" size="sm" onClick={() => toggle(schemes, setSchemes, index)}>
+                  <ChevronDown /> {schemes.includes(index) ? "Hide the mark scheme" : "Show the mark scheme"}
+                </Button>
+              )}
+            </div>
+            {question.hint && hints.includes(index) && <p className="mt-3 border-t border-primary/10 pt-3 text-sm text-muted-foreground">{question.hint}</p>}
+            {question.markscheme && schemes.includes(index) && (
+              <div className="mt-3 border-t border-primary/10 pt-3"><p className="text-sm font-semibold">Mark scheme</p><RichText className="mt-1 text-sm leading-relaxed" text={question.markscheme} /></div>
+            )}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function LinkedCardsBlock({ block }: { block: Extract<WorksheetBlock, { kind: "linkedcards" }> }) {
+  const { data, isLoading } = useQuery({ queryKey: ["revision-cards", "published"], queryFn: () => listPublishedRevisionCards() });
+  const cards = (data ?? []).filter((c) => block.card_ids.includes(c.id)).sort((a, b) => block.card_ids.indexOf(a.id) - block.card_ids.indexOf(b.id));
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      {block.intro && <RichText className="mt-2 text-muted-foreground" text={block.intro} />}
+      {isLoading ? <p className="mt-4 text-sm text-muted-foreground">Loading your cards…</p> : cards.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No cards linked yet.</p> : <LessonCardDeck cards={cards} />}
     </>
   );
 }
@@ -1165,6 +1221,8 @@ export function BlockRenderer({
       {block.kind === "categorysort" && <CategorySortBlock block={block} />}
       {block.kind === "sequence" && <SequenceBlock block={block} />}
       {block.kind === "wordtap" && <WordTapBlock block={block} />}
+      {block.kind === "exam" && <ExamBlock block={block} />}
+      {block.kind === "linkedcards" && <LinkedCardsBlock block={block} />}
     </Shell>
   );
 }
