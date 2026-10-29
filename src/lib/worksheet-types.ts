@@ -389,7 +389,7 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
       return {
         kind,
         id,
-        title: "Task 1: Scavenger hunt",
+        title: "Scavenger hunt",
         intro: "",
         minutes: 8,
         sources: [{ label: "", detail: "" }],

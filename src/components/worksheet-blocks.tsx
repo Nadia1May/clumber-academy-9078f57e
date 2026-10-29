@@ -1201,7 +1201,7 @@ export function BlockRenderer({
   const minutes = blockMinutes(block);
   return (
     <Shell dim={dim} active={active} onSelect={onSelect}>
-      {taskNumber !== undefined && minutes > 0 && <TaskBadge number={taskNumber} minutes={minutes} />}
+      {taskNumber !== undefined && minutes > 0 && <TaskBadge minutes={minutes} />}
       {block.kind === "concept" && <ConceptBlock block={block} />}
       {block.kind === "reveal" && <RevealBlock block={block} />}
       {block.kind === "selfcheck" && <SelfCheckBlock block={block} />}
