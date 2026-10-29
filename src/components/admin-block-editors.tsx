@@ -245,7 +245,7 @@ function QuickCardCreator({ lesson, onCreated, onCancel }: { lesson?: LessonTags
   );
 }
 
-function LinkedCardsEditor({ block, onChange, lesson }: { block: Extract<WorksheetBlock, { kind: "linkedcards" }>; onChange: (block: WorksheetBlock) => void; lesson?: LessonTags }) {
+function LinkedCardsEditor({ block, onChange, lesson }: { block: Extract<WorksheetBlock, { kind: "linkedcards" }>; onChange: (block: WorksheetBlock) => void; lesson?: LessonTags | undefined }) {
   const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState("");
   const { data: cards = [], isLoading } = useQuery({ queryKey: ["revision-cards", "published"], queryFn: () => listPublishedRevisionCards() });
@@ -286,7 +286,7 @@ function LinkedCardsEditor({ block, onChange, lesson }: { block: Extract<Workshe
   );
 }
 
-export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock; onChange: (block: WorksheetBlock) => void; lesson?: LessonTags }) {
+export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock; onChange: (block: WorksheetBlock) => void; lesson?: LessonTags | undefined }) {
   if (block.kind === "concept") {
     return (
       <>
