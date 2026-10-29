@@ -131,6 +131,7 @@ function AdminWorksheets() {
   const [draftTopicTitle, setDraftTopicTitle] = useState("");
   const [editorTab, setEditorTab] = useState<"edit" | "preview">("edit");
   const [autoState, setAutoState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveError, setSaveError] = useState("");
   const lastSaved = useRef("");
 
   const list = useServerFn(adminListWorksheets);
@@ -376,7 +377,10 @@ function AdminWorksheets() {
         lastSaved.current = JSON.stringify({ ...draft, id });
         if (!draft.id) setDraft((current) => (current && !current.id ? { ...current, id } : current));
         setAutoState("saved");
-      } catch {
+        setSaveError("");
+      } catch (error) {
+        console.error("Autosave failed", error);
+        setSaveError(error instanceof Error ? error.message : String(error));
         setAutoState("error");
       }
     }, 1500);
@@ -397,8 +401,9 @@ function AdminWorksheets() {
       setDraft(null);
       await load();
       setStatus(published ? "Worksheet published." : "Draft saved.");
-    } catch {
-      setStatus("Something went wrong saving that worksheet.");
+    } catch (error) {
+      console.error("Save failed", error);
+      setStatus(`Something went wrong saving that worksheet. ${error instanceof Error ? error.message : ""}`.trim());
     } finally {
       setBusy(false);
     }
@@ -979,7 +984,7 @@ function AdminWorksheets() {
                   : autoState === "saving"
                     ? "Saving…"
                     : autoState === "error"
-                      ? "Could not save just now, it will try again when you next type. You can also press Save as draft."
+                      ? `Could not save just now, it will try again when you next type. You can also press Save as draft.${saveError ? ` Reason: ${saveError}` : ""}`
                       : autoState === "saved"
                         ? "All changes saved as a draft."
                         : "Drafts save automatically as you type."}
