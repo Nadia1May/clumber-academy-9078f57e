@@ -444,7 +444,7 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
     case "solutions":
       return { kind, id, title: "Solutions vault", intro: "", items: [{ label: "", text: "" }] };
     case "annotator":
-      return { kind, id, title: "", intro: "", minutes: 0, image: "", pins: [] };
+      return { kind, id, title: "", intro: "", minutes: 3, image: "", pins: [] };
     case "categorysort":
       return {
         kind,
