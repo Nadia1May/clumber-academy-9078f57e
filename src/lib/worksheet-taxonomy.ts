@@ -67,3 +67,11 @@ export const compareLessons = (a: LessonOrder, b: LessonOrder) => {
   }
   return a.lesson_order - b.lesson_order || a.title.localeCompare(b.title);
 };
+
+/** Guide years per stage (never mandatory). KS3 has no exam board. */
+export const STAGE_YEARS: Record<HubLevel, readonly string[]> = {
+  "KS3 Science": KS3_YEARS,
+  "GCSE Science": ["Year 10", "Year 11"],
+  "A-Level Biology": ["Year 12", "Year 13"],
+};
+export const stageHasBoard = (level: string) => level !== "KS3 Science";
