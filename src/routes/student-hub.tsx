@@ -61,7 +61,7 @@ function StudentHub() {
       setProfile(saved);
       if (!saved) return;
       if ((HUB_LEVELS as readonly string[]).includes(saved.level)) setLevel(saved.level as HubLevel);
-      setBoard(saved.board || "All Boards");
+      setBoard(saved.level === "KS3 Science" ? "All Boards" : saved.board || "All Boards");
       setYear((KS3_YEARS as readonly string[]).includes(saved.year) ? saved.year : "All years");
     };
     apply();
@@ -113,7 +113,7 @@ function StudentHub() {
       <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display font-extrabold">Curriculum roadmap</h2><p className="mt-2 max-w-2xl text-muted-foreground">Topics are grouped into chapters, with short lessons you can revisit whenever you like.</p></div></div>
       <div className="mt-7 border-y border-primary/15 py-6">
         <p className="text-sm font-semibold">Choose your level</p>
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} className="shrink-0" aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); setYear("All years"); }}>{tab}</Button>)}</div>
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} className="shrink-0" aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); setYear("All years"); if (tab === "KS3 Science") setBoard("All Boards"); }}>{tab}</Button>)}</div>
         {level === "KS3 Science" && <>
           <p className="mt-5 text-sm font-semibold">Choose your year</p>
           <div className="mt-3 flex flex-wrap gap-2">{["All years", ...KS3_YEARS].map((option) => <Button key={option} variant={year === option ? "default" : "ghost"} size="sm" aria-pressed={year === option} onClick={() => setYear(option)}>{option}</Button>)}</div>
@@ -134,8 +134,8 @@ function StudentHub() {
             </div>
           </div>
         </>}
-        <p className="mt-5 text-sm font-semibold">Exam board (optional, leave on All Boards if unsure)</p>
-        <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((option) => <Button key={option} variant={board === option ? "brand" : "ghost"} size="sm" aria-pressed={board === option} onClick={() => setBoard(option)}>{option}</Button>)}</div>
+        {level !== "KS3 Science" && <><p className="mt-5 text-sm font-semibold">Exam board (optional, leave on All Boards if unsure)</p>
+        <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((option) => <Button key={option} variant={board === option ? "brand" : "ghost"} size="sm" aria-pressed={board === option} onClick={() => setBoard(option)}>{option}</Button>)}</div></>}
       </div>
       {chapters.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">Lessons for this specification are being crafted! In the meantime, explore our core topics above.</p> : <div className="mt-8"><CurriculumTree chapters={chapters} renderLessons={(chapter, chapterIndex) => <div className="grid gap-5">
         {lessonSections(chapter.lessons).map((section) => <div key={section.title} className="grid gap-2">

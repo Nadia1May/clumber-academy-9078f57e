@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EXAM_BOARDS, HUB_LEVELS, KS3_YEARS } from "@/lib/worksheet-taxonomy";
+import { EXAM_BOARDS, HUB_LEVELS, STAGE_YEARS, stageHasBoard, type HubLevel } from "@/lib/worksheet-taxonomy";
 import { EXTRA_TIME_OPTIONS, writeStudentProfile, type StudentProfile } from "@/lib/student-profile";
 
-const YEARS = [...KS3_YEARS, "Year 10", "Year 11", "Year 12", "Year 13"];
 
 /** A private, browser-only profile. Set once, and every lesson quietly fits the student. */
 export function StudentProfileCard({ profile }: { profile: StudentProfile | null }) {
@@ -15,10 +14,13 @@ export function StudentProfileCard({ profile }: { profile: StudentProfile | null
   const open = editing || !profile;
   const pace = EXTRA_TIME_OPTIONS.find((o) => o.value === profile?.extraTime)?.label;
 
+  const years = STAGE_YEARS[draft.level as HubLevel] ?? [];
+  const setLevel = (level: string) =>
+    setDraft({ ...draft, level, year: (STAGE_YEARS[level as HubLevel] ?? []).includes(draft.year) ? draft.year : "", board: stageHasBoard(level) ? draft.board : "All Boards" });
   const pick = (key: keyof StudentProfile, options: readonly string[], labels?: Record<string, string>) => (
     <div className="mt-2 flex flex-wrap gap-2">
       {options.map((option) => (
-        <Button key={option} size="sm" variant={draft[key] === option ? "default" : "ghost"} aria-pressed={draft[key] === option} onClick={() => setDraft({ ...draft, [key]: option })}>
+        <Button key={option} size="sm" variant={draft[key] === option ? "default" : "ghost"} aria-pressed={draft[key] === option} onClick={() => (key === "level" ? setLevel(option) : setDraft({ ...draft, [key]: option }))}>
           {labels?.[option] ?? option}
         </Button>
       ))}
@@ -34,7 +36,7 @@ export function StudentProfileCard({ profile }: { profile: StudentProfile | null
             <h2 id="my-profile" className="font-display text-xl font-bold">My learning profile</h2>
             {profile && !open ? (
               <p className="mt-1 text-sm text-muted-foreground">
-                {[profile.level, profile.year, profile.board, pace].filter(Boolean).join(", ")}
+                {[profile.level, profile.year, stageHasBoard(profile.level) ? profile.board : "", pace].filter(Boolean).join(", ")}
               </p>
             ) : (
               <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
@@ -48,15 +50,15 @@ export function StudentProfileCard({ profile }: { profile: StudentProfile | null
       {open && (
         <div className="mt-4 grid gap-4">
           <div><p className="text-sm font-semibold">My stage</p>{pick("level", HUB_LEVELS)}</div>
-          <div><p className="text-sm font-semibold">My year (optional)</p>{pick("year", ["", ...YEARS], { "": "Not sure" })}</div>
-          <div><p className="text-sm font-semibold">My exam board</p>{pick("board", EXAM_BOARDS)}</div>
+          <div><p className="text-sm font-semibold">My year (optional)</p>{pick("year", ["", ...years], { "": "Skip, any year" })}<p className="mt-1 text-sm text-muted-foreground">Just a guide, pick whatever fits you.</p></div>
+          {stageHasBoard(draft.level) && <div><p className="text-sm font-semibold">My exam board</p>{pick("board", EXAM_BOARDS)}</div>}
           <div>
             <p className="text-sm font-semibold">How I like my time</p>
             <p className="text-sm text-muted-foreground">Reading never has a timer. Activities can match your access arrangements, or have no countdown at all.</p>
             {pick("extraTime", EXTRA_TIME_OPTIONS.map((o) => o.value), Object.fromEntries(EXTRA_TIME_OPTIONS.map((o) => [o.value, o.label])))}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="brand" onClick={() => { writeStudentProfile(draft); setEditing(false); }}>Save my profile</Button>
+            <Button variant="brand" onClick={() => { writeStudentProfile(stageHasBoard(draft.level) ? draft : { ...draft, board: "All Boards" }); setEditing(false); }}>Save my profile</Button>
             {profile && <Button variant="ghost" onClick={() => { setDraft(profile); setEditing(false); }}>Cancel</Button>}
           </div>
         </div>
