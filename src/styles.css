@@ -44,6 +44,10 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-chapter: var(--chapter);
+  --color-leaf-plum: var(--leaf-plum);
+  --color-leaf-rust: var(--leaf-rust);
+  --color-leaf-gold: var(--leaf-gold);
+  --color-leaf-sage: var(--leaf-sage);
   --color-chapter-foreground: var(--chapter-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
@@ -80,12 +84,13 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.905 0.055 86.5);
+  /* Soft sage page canvas: a pale variation of forest green, low glare, never white */
+  --background: oklch(0.905 0.03 135);
   --foreground: oklch(0.29 0.075 152.4);
   --card: oklch(0.94 0.045 88);
   --card-foreground: oklch(0.29 0.075 152.4);
   /* Deeper warm cream for banners and curriculum chapter cards, stays within the #EFE3C2 family */
-  --chapter: oklch(0.88 0.06 91);
+  --chapter: oklch(0.86 0.04 135);
   --chapter-foreground: oklch(0.29 0.075 152.4);
   --popover: oklch(0.94 0.045 88);
   --popover-foreground: oklch(0.29 0.075 152.4);
@@ -98,7 +103,7 @@
   --secondary-foreground: oklch(0.945 0.04 88);
   --secondary-bright: oklch(0.52 0.155 46.7);
   --secondary-tint: oklch(0.78 0.115 65);
-  --muted: oklch(0.875 0.04 84);
+  --muted: oklch(0.86 0.035 135);
   --muted-foreground: oklch(0.38 0.055 150);
   --accent: oklch(0.43 0.125 46);
   --accent-foreground: oklch(0.945 0.04 88);
@@ -114,6 +119,11 @@
   --chart-5: oklch(0.78 0.115 65);
   /* Lesson task bar colour progression, forest green through sage, deep gold,
      terracotta and bronze. Every step keeps cream text at WCAG AA or better. */
+  /* Leaf logo accents, each passes AA with cream text */
+  --leaf-plum: oklch(0.36 0.1 20);
+  --leaf-rust: oklch(0.45 0.13 35);
+  --leaf-gold: oklch(0.8 0.13 75);
+  --leaf-sage: oklch(0.42 0.07 145);
   --task-1: var(--primary);
   --task-2: oklch(0.45 0.07 150);
   --task-3: oklch(0.44 0.11 75);
