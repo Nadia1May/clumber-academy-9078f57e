@@ -33,7 +33,7 @@ export function CurriculumTree({ chapters, renderLessons }: {
         const open = expanded.has(chapter.key);
         const higher = chapter.topic?.higher_only || chapter.lessons.some((lesson) => isHigherOnly(lesson.tiers));
         const triple = chapter.topic?.triple_only || chapter.lessons.some((lesson) => isTripleOnly(lesson.science_types));
-        return <section key={chapter.key} className="overflow-hidden rounded-lg border border-primary/15 bg-chapter shadow-sm">
+        return <section key={chapter.key} className="overflow-hidden rounded-2xl border border-primary/15 bg-chapter shadow-card">
           <Button variant="ghost" aria-expanded={open} onClick={() => toggle(chapter.key)} className="h-auto min-h-16 w-full justify-between gap-4 whitespace-normal rounded-none p-5 text-left sm:p-6">
             <span className="min-w-0"><span className="block font-display text-xl font-bold">{chapter.title}</span>
               <span className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -48,8 +48,8 @@ export function CurriculumTree({ chapters, renderLessons }: {
       })}</div>;
       return <section key={key} className="grid gap-4">
         {first.year ? <>
-          <Button variant="ghost" aria-expanded={yearOpen} onClick={() => toggle(key)} className="h-auto w-full justify-between whitespace-normal border-b border-primary/20 px-0 py-4 text-left text-xl font-bold">
-            <span>{first.year}<span className="ml-3 text-sm font-normal text-muted-foreground">{first.board}</span></span><ChevronDown className={yearOpen ? "rotate-180" : ""} />
+          <Button variant="ghost" aria-expanded={yearOpen} onClick={() => toggle(key)} className="card-surface h-auto min-h-16 w-full justify-between gap-4 whitespace-normal rounded-2xl px-6 py-4 text-left font-display text-xl font-bold">
+            <span className="min-w-0">{first.year}<span className="ml-3 text-sm font-normal text-muted-foreground">{first.board}</span></span><ChevronDown className={`shrink-0 ${yearOpen ? "rotate-180" : ""}`} />
           </Button>{yearOpen && content}
         </> : <><h3 className="font-display font-bold">{first.subject} <span className="text-base font-normal text-muted-foreground">· {first.board}</span></h3>{content}</>}
       </section>;
