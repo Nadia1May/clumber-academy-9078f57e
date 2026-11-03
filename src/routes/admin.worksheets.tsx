@@ -4,7 +4,7 @@ import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp, Check, Copy, FolderCog, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, FolderCog, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -301,6 +301,16 @@ function AdminWorksheets() {
   };
 
   const tree = useMemo(() => curriculumChapters(filtered, topics, filterBoard), [filtered, topics, filterBoard]);
+  const [openBoards, setOpenBoards] = useState<Set<string>>(new Set());
+  /** Admin groups curricula by board: KS3 first, then each exam board, then general. */
+  const boardGroups = (chapters: typeof tree) => {
+    const label = (c: (typeof tree)[number]) =>
+      isKs3Subject(c.subject) ? "KS3 (National Curriculum)" : c.board === GENERAL_TOPIC_BOARD ? "All Boards / General" : c.board;
+    const order = ["KS3 (National Curriculum)", ...EXAM_BOARDS, "All Boards / General"];
+    const map = new Map<string, typeof tree>();
+    chapters.forEach((c) => { const k = label(c); map.set(k, [...(map.get(k) ?? []), c]); });
+    return [...map].sort(([a], [b]) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  };
 
   const suggestLessonNumber = (lessons: Worksheet[]) => {
     const last = lessons[lessons.length - 1];
@@ -642,7 +652,25 @@ function AdminWorksheets() {
                 No worksheets match this view yet.
               </p>
             )}
-            <CurriculumTree chapters={tree} renderLessons={(chapterGroup) => <>
+            {boardGroups(tree).map(([boardLabel, boardChapters]) => {
+              const open = openBoards.has(boardLabel);
+              const lessonsInBoard = new Map(boardChapters.flatMap((c) => c.lessons).map((l) => [l.id, l]));
+              const drafts = [...lessonsInBoard.values()].filter((l) => !l.published).length;
+              return <section key={boardLabel} className="grid gap-4">
+                <Button
+                  variant="ghost"
+                  aria-expanded={open}
+                  onClick={() => setOpenBoards((current) => { const next = new Set(current); if (next.has(boardLabel)) next.delete(boardLabel); else next.add(boardLabel); return next; })}
+                  className="card-surface h-auto min-h-16 w-full justify-between gap-4 whitespace-normal rounded-2xl px-6 py-4 text-left"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-display text-2xl font-extrabold">{boardLabel}</span>
+                    <span className="mt-1 block text-sm font-normal text-muted-foreground">{lessonsInBoard.size} {lessonsInBoard.size === 1 ? "lesson" : "lessons"} ({drafts} {drafts === 1 ? "draft" : "drafts"})</span>
+                  </span>
+                  <ChevronDown className={`shrink-0 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
+                </Button>
+                {open && <div className="border-l-4 border-secondary/40 pl-3 sm:pl-5">
+            <CurriculumTree chapters={boardChapters} renderLessons={(chapterGroup) => <>
               <div className="grid gap-5">
                 {lessonSections(chapterGroup.lessons).map((section) => <div key={section.title} className="grid gap-2">
                   {section.title && <h4 className="border-b border-primary/20 py-3 text-lg font-bold">{section.title}</h4>}
@@ -710,6 +738,9 @@ function AdminWorksheets() {
               </div>
               <Button variant="brand" className="mt-4" onClick={() => addLessonToTopic(chapterGroup.subject, chapterGroup.title, chapterGroup.lessons, chapterGroup.year, chapterGroup.board)}><Plus /> Add lesson to this topic</Button>
             </>} />
+                </div>}
+              </section>;
+            })}
           </div>
         </>
       )}
