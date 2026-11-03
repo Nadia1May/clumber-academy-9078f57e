@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { compareLessons } from "@/lib/worksheet-taxonomy";
+import { KS3_SPEC } from "@/lib/ks3-spec";
 import { OCR_GATEWAY_SPEC } from "@/lib/ocr-gateway-spec";
 import {
   SPEC_EVENT, SPEC_LESSONS, SPEC_RATINGS, clearSpecRatings, ratingLabel, readSpecOrigin, readSpecRatings,
@@ -34,8 +36,9 @@ function RatingButtons({ code, current }: { code: string; current?: SpecRating |
   </div>;
 }
 
-export function ConfidenceTracker({ publishedIds, board }: { publishedIds: string[]; board: string }) {
-  if (board !== "OCR") return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">{board === "" ? "The KS3 confidence tracker is coming soon." : board === "All Boards" ? "Choose your exam board to see your tracker." : `The ${board} tracker is coming soon.`}</p><p className="mt-2 text-muted-foreground">{board === "All Boards" ? "Pick your board in My learning profile or the roadmap filters. OCR is ready now." : "Right now only the OCR tracker is ready."}</p></div>;
+export function ConfidenceTracker({ publishedIds, board, year = "All years", lessons = [] }: { publishedIds: string[]; board: string; year?: string; lessons?: { id: string; slug: string }[] }) {
+  if (board === "") return <Ks3Tracker year={year} lessons={lessons} />;
+  if (board !== "OCR") return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">{board === "All Boards" ? "Choose your exam board to see your tracker." : `The ${board} tracker is coming soon.`}</p><p className="mt-2 text-muted-foreground">{board === "All Boards" ? "Pick your board in My learning profile or the roadmap filters. OCR is ready now." : "Right now only the OCR tracker is ready."}</p></div>;
   return <OcrTracker publishedIds={publishedIds} />;
 }
 
@@ -99,4 +102,27 @@ export function LessonConfidencePrompt({ lessonId }: { lessonId: string }) {
     </div>)}
     <Link to="/student-hub" search={{ tab: "confidence" }} className="mt-4 inline-block text-sm font-semibold text-secondary underline">Back to my confidence map</Link>
   </section>;
+}
+
+function Ks3Tracker({ year, lessons }: { year: string; lessons: { id: string; slug: string }[] }) {
+  const ratings = useSpecRatings();
+  const years = KS3_SPEC.filter((y) => year === "All years" || y.year === year);
+  const idFor = (slug: string) => lessons.find((l) => l.slug === slug)?.id;
+  const all = years.flatMap((y) => y.topics.flatMap((t) => t.points));
+  const rated = all.filter((p) => ratings[p.code]).length;
+  return <div className="grid gap-6">
+    <div className="rounded-2xl card-surface p-5"><p className="font-semibold">KS3 Science{year !== "All years" ? `, ${year}` : ", Years 7 to 9"}</p><p className="text-sm text-muted-foreground">{rated} of {all.length} lessons reflected on. No scores, just a map for you.</p></div>
+    {years.map((y) => <section key={y.year}>
+      <h3 className="mb-3 flex items-center gap-2 font-display font-bold"><FlaskConical className="size-5 text-secondary" />{y.year}</h3>
+      <div className="grid gap-2">{y.topics.map((t) => <details key={t.title} className="group rounded-2xl card-surface">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold"><span className="min-w-0">{t.title}</span><span className="flex shrink-0 items-center gap-2 text-sm font-normal text-muted-foreground">{t.points.filter((p) => ratings[p.code]).length}/{t.points.length}<ChevronDown className="size-4 transition-transform group-open:rotate-180" /></span></summary>
+        <ul className="grid gap-2 px-4 pb-4">{[...t.points].sort((a, b) => compareLessons({ lesson_number: a.number, lesson_order: 0, title: a.title }, { lesson_number: b.number, lesson_order: 0, title: b.title })).map((p) => { const id = idFor(p.slug); return <li key={p.code} className="grid gap-3 rounded-xl bg-background p-4">
+          <p className="font-semibold"><span className="text-secondary">{p.number}</span> {p.title}</p>
+          {p.objectives.length > 0 && <ul className="list-disc pl-5 text-muted-foreground">{p.objectives.map((o) => <li key={o}>{o}</li>)}</ul>}
+          <div className="flex flex-wrap items-center justify-between gap-2"><RatingButtons code={p.code} current={ratings[p.code]} />
+            {id ? <Button asChild size="sm" variant="brand"><Link to="/worksheets/$id" params={{ id }} onClick={() => rememberSpecOrigin({ code: p.code, lessonId: id, rating: ratings[p.code] ?? null })}>Open lesson</Link></Button> : <span className="text-sm text-muted-foreground">Lesson coming soon</span>}</div>
+        </li>; })}</ul>
+      </details>)}</div>
+    </section>)}
+  </div>;
 }
