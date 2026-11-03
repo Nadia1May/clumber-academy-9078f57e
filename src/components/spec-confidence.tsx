@@ -35,7 +35,7 @@ function RatingButtons({ code, current }: { code: string; current?: SpecRating |
 }
 
 export function ConfidenceTracker({ publishedIds, board }: { publishedIds: string[]; board: string }) {
-  if (board !== "OCR") return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">{board === "" ? "Exam checklists are for GCSE and A-Level." : board === "All Boards" ? "Choose your exam board to see your checklist." : `The ${board} checklist is coming soon.`}</p><p className="mt-2 text-muted-foreground">{board === "All Boards" ? "Pick your board in My learning profile or the roadmap filters. OCR is ready now." : "Right now only the OCR checklist is ready."}</p></div>;
+  if (board !== "OCR") return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">{board === "" ? "The KS3 confidence tracker is coming soon." : board === "All Boards" ? "Choose your exam board to see your tracker." : `The ${board} tracker is coming soon.`}</p><p className="mt-2 text-muted-foreground">{board === "All Boards" ? "Pick your board in My learning profile or the roadmap filters. OCR is ready now." : "Right now only the OCR tracker is ready."}</p></div>;
   return <OcrTracker publishedIds={publishedIds} />;
 }
 
