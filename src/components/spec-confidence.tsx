@@ -43,7 +43,7 @@ export function ConfidenceTracker({ publishedIds }: { publishedIds: string[] }) 
   const group = (r: SpecRating) => all.filter((p) => ratings[p.code] === r);
 
   const lessonLinks = (code: string) => lessonsFor(code).map((id, i) => <Button key={id} asChild size="sm" variant="brand">
-    <Link to="/worksheets/$id" params={{ id }} onClick={() => rememberSpecOrigin({ code, lessonId: id, rating: ratings[code] ?? null })}>Open lesson {lessonsFor(code).length > 1 ? i + 1 : ""}</Link>
+    <Link to="/worksheets/$id" params={{ id }} onClick={() => rememberSpecOrigin({ code, lessonId: id, rating: ratings[code] ?? null })}>Confidence booster {lessonsFor(code).length > 1 ? i + 1 : ""}</Link>
   </Button>);
 
   return <div>

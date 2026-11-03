@@ -2,8 +2,8 @@
 
 # North star
 
-Neurodivergent science students understand their topics and feel ready for their exams.
+Neurodivergent science students feel confident in their ability.
 
 ## Metric
 
-Lesson packs completed each week
+Syllabus points marked "Got it" each week
