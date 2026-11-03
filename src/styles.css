@@ -84,15 +84,16 @@
 
 :root {
   --radius: 0.5rem;
-  /* Warm linen canvas (#FAF6EF family, slightly toned down), low glare, never white */
-  --background: oklch(0.955 0.018 85);
-  --foreground: oklch(0.29 0.075 152.4);
-  --card: oklch(0.94 0.045 88);
+  /* Deep forest green canvas (#123524 family, a touch darker so green panels still read),
+     cream text on the canvas. Cards are #EFE3C2 and re-theme their own text to green below. */
+  --background: oklch(0.245 0.06 152.4);
+  --foreground: oklch(0.91 0.055 86.5);
+  --card: oklch(0.91 0.055 86.5);
   --card-foreground: oklch(0.29 0.075 152.4);
-  /* Deeper warm cream for banners and curriculum chapter cards, stays within the #EFE3C2 family */
-  --chapter: oklch(0.9 0.045 86);
+  /* Slightly deeper cream for chapter cards, within the #EFE3C2 family */
+  --chapter: oklch(0.87 0.06 84);
   --chapter-foreground: oklch(0.29 0.075 152.4);
-  --popover: oklch(0.94 0.045 88);
+  --popover: oklch(0.91 0.055 86.5);
   --popover-foreground: oklch(0.29 0.075 152.4);
   --primary: oklch(0.29 0.075 152.4);
   --primary-foreground: oklch(0.91 0.055 86.5);
@@ -103,14 +104,14 @@
   --secondary-foreground: oklch(0.945 0.04 88);
   --secondary-bright: oklch(0.52 0.155 46.7);
   --secondary-tint: oklch(0.78 0.115 65);
-  --muted: oklch(0.91 0.03 85);
-  --muted-foreground: oklch(0.37 0.05 150);
+  --muted: oklch(0.32 0.06 152.4);
+  --muted-foreground: oklch(0.86 0.04 86);
   --accent: oklch(0.43 0.125 46);
   --accent-foreground: oklch(0.945 0.04 88);
   --destructive: oklch(0.43 0.125 46);
   --destructive-foreground: oklch(0.945 0.04 88);
-  --border: oklch(0.29 0.075 152.4 / 16%);
-  --input: oklch(0.29 0.075 152.4 / 22%);
+  --border: oklch(0.91 0.055 86.5 / 18%);
+  --input: oklch(0.91 0.055 86.5 / 28%);
   --ring: oklch(0.43 0.125 46);
   --chart-1: oklch(0.52 0.155 46.7);
   --chart-2: oklch(0.29 0.075 152.4);
@@ -215,13 +216,29 @@
 .flip-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip-back { transform: rotateY(180deg); }
 
-/* Cards lift off the warm cream page with a soft green-tinted edge and
-   shadow, keeping the palette calm and glare-free for dyslexic readers. */
+/* Cream cards float on the green canvas with a crisp edge and deep shadow. */
 @utility card-surface {
   background-color: var(--card);
   border: 1px solid color-mix(in oklab, var(--primary) 16%, transparent);
-  box-shadow: 0 10px 24px -16px color-mix(in oklab, var(--primary) 40%, transparent);
+  box-shadow: 0 18px 40px -20px oklch(0.1 0.03 152 / 70%);
 }
+
+/* Anything sitting on a cream surface switches back to green text tokens,
+   so text inside cards stays AAA without touching every component. */
+.bg-card, .bg-chapter, .bg-popover, .bg-sidebar, .card-surface,
+[data-slot="card"], [data-slot="popover-content"], [data-slot="select-content"],
+[data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="dropdown-menu-content"] {
+  color: var(--card-foreground);
+  --foreground: oklch(0.29 0.075 152.4);
+  --muted-foreground: oklch(0.37 0.05 150);
+  --muted: oklch(0.87 0.045 86);
+  --background: oklch(0.94 0.045 88);
+  --border: oklch(0.29 0.075 152.4 / 16%);
+  --input: oklch(0.29 0.075 152.4 / 22%);
+}
+
+/* Forest green panels on the green canvas get a soft cream outline so they still float. */
+.bg-primary { box-shadow: inset 0 0 0 1px oklch(0.91 0.055 86.5 / 14%); }
 
 .blog-content { font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
 .blog-content > * + * { margin-top: 1.5rem; }
