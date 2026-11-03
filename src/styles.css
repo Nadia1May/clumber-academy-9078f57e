@@ -84,13 +84,13 @@
 
 :root {
   --radius: 0.5rem;
-  /* Soft sage page canvas: a pale variation of forest green, low glare, never white */
-  --background: oklch(0.905 0.03 135);
+  /* Warm linen canvas (#FAF6EF family, slightly toned down), low glare, never white */
+  --background: oklch(0.955 0.018 85);
   --foreground: oklch(0.29 0.075 152.4);
   --card: oklch(0.94 0.045 88);
   --card-foreground: oklch(0.29 0.075 152.4);
   /* Deeper warm cream for banners and curriculum chapter cards, stays within the #EFE3C2 family */
-  --chapter: oklch(0.86 0.04 135);
+  --chapter: oklch(0.9 0.045 86);
   --chapter-foreground: oklch(0.29 0.075 152.4);
   --popover: oklch(0.94 0.045 88);
   --popover-foreground: oklch(0.29 0.075 152.4);
@@ -103,8 +103,8 @@
   --secondary-foreground: oklch(0.945 0.04 88);
   --secondary-bright: oklch(0.52 0.155 46.7);
   --secondary-tint: oklch(0.78 0.115 65);
-  --muted: oklch(0.86 0.035 135);
-  --muted-foreground: oklch(0.38 0.055 150);
+  --muted: oklch(0.91 0.03 85);
+  --muted-foreground: oklch(0.37 0.05 150);
   --accent: oklch(0.43 0.125 46);
   --accent-foreground: oklch(0.945 0.04 88);
   --destructive: oklch(0.43 0.125 46);
