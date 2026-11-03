@@ -1,4 +1,4 @@
-/** KS3 confidence tracker, built from the National Curriculum and the KS3 lesson drafts. Each point links to its lesson by slug. */
+/** KS3 confidence tracker: one point per bite-sized lesson, grouped by year and topic. Each point links to its lesson by slug. */
 export type Ks3Point = { code: string; number: string; title: string; slug: string; objectives: string[] };
 export type Ks3Year = { year: string; topics: { title: string; points: Ks3Point[] }[] };
 export const KS3_SPEC: Ks3Year[] = [
@@ -20,15 +20,6 @@ export const KS3_SPEC: Ks3Year[] = [
       ]
      },
      {
-      "code": "KS3-plant-and-animal-cells",
-      "number": "2",
-      "title": "Plant vs animal cells",
-      "slug": "plant-and-animal-cells",
-      "objectives": [
-       "Cell organelles (nucleus, cell membrane, cytoplasm, cell wall, vacuole, chloroplasts, mitochondria)."
-      ]
-     },
-     {
       "code": "KS3-preparing-microscope-slide-focusing-safely",
       "number": "1.2",
       "title": "Preparing a Microscope Slide & Focusing Safely",
@@ -38,15 +29,6 @@ export const KS3_SPEC: Ks3Year[] = [
        "Explain why coverslips must be lowered gently at an angle",
        "Outline the step-by-step method to focus a specimen safely without cracking the slide",
        "Identify air bubbles under a lens and explain how to avoid them"
-      ]
-     },
-     {
-      "code": "KS3-organisation",
-      "number": "3",
-      "title": "Organisation",
-      "slug": "organisation",
-      "objectives": [
-       "cells > tissues >organs > organ systems > organisms"
       ]
      },
      {
@@ -61,21 +43,83 @@ export const KS3_SPEC: Ks3Year[] = [
       ]
      },
      {
-      "code": "KS3-unicellular-organisms",
-      "number": "4",
-      "title": "Unicellular organisms",
-      "slug": "unicellular-organisms",
+      "code": "KS3-animal-cells",
+      "number": "2.1",
+      "title": "Animal Cells",
+      "slug": "animal-cells",
       "objectives": [
-       "Unicellular organisms and their structural adaptations."
+       "Name the parts of an animal cell.",
+       "Describe the job of the nucleus, cell membrane, cytoplasm and mitochondria."
+      ]
+     },
+     {
+      "code": "KS3-plant-cells",
+      "number": "2.2",
+      "title": "Plant Cells",
+      "slug": "plant-cells",
+      "objectives": [
+       "Name the parts of a plant cell.",
+       "Describe the job of the cell wall, vacuole and chloroplasts."
+      ]
+     },
+     {
+      "code": "KS3-comparing-plant-and-animal-cells",
+      "number": "2.3",
+      "title": "Comparing Plant & Animal Cells",
+      "slug": "comparing-plant-and-animal-cells",
+      "objectives": [
+       "Identify which parts are found in both plant and animal cells.",
+       "Explain why only plant cells have chloroplasts and a cell wall."
+      ]
+     },
+     {
+      "code": "KS3-specialised-cells",
+      "number": "2.4",
+      "title": "Specialised Cells",
+      "slug": "specialised-cells",
+      "objectives": [
+       "Describe how sperm, red blood, nerve and root hair cells are adapted to their jobs.",
+       "Link the shape of a cell to its function."
+      ]
+     },
+     {
+      "code": "KS3-levels-of-organisation",
+      "number": "3.1",
+      "title": "Levels of Organisation",
+      "slug": "levels-of-organisation",
+      "objectives": [
+       "Put cells, tissues, organs, organ systems and organisms in order.",
+       "Give an example of each level in the human body."
+      ]
+     },
+     {
+      "code": "KS3-organ-systems-working-together",
+      "number": "3.2",
+      "title": "Organ Systems Working Together",
+      "slug": "organ-systems-working-together",
+      "objectives": [
+       "Name major human organ systems and their jobs.",
+       "Explain how two organ systems work together."
       ]
      },
      {
       "code": "KS3-diffusion",
-      "number": "5",
+      "number": "4.1",
       "title": "Diffusion",
       "slug": "diffusion",
       "objectives": [
-       "Introduction to diffusion across cell membranes"
+       "Describe diffusion as particles moving from high to low concentration.",
+       "Give examples of substances that diffuse into and out of cells."
+      ]
+     },
+     {
+      "code": "KS3-unicellular-organisms",
+      "number": "4.2",
+      "title": "Unicellular Organisms",
+      "slug": "unicellular-organisms",
+      "objectives": [
+       "Describe how amoeba and euglena carry out life processes in one cell.",
+       "Explain how unicellular organisms survive without organ systems."
       ]
      }
     ]
@@ -84,21 +128,53 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "The Skeletal & Muscular Systems",
     "points": [
      {
-      "code": "KS3-skeleton",
-      "number": "1",
-      "title": "The Skeleton",
-      "slug": "skeleton",
+      "code": "KS3-structure-of-the-skeleton",
+      "number": "1.1",
+      "title": "Structure of the Skeleton",
+      "slug": "structure-of-the-skeleton",
       "objectives": [
-       "Structure and four main functions of the skeleton: support, protection, movement, and making blood cells"
+       "Name the main bones of the human skeleton.",
+       "Describe the four jobs of the skeleton."
       ]
      },
      {
-      "code": "KS3-biomechanics",
-      "number": "2",
-      "title": "Biomechanics",
-      "slug": "biomechanics",
+      "code": "KS3-bones-and-blood-cells",
+      "number": "1.2",
+      "title": "Bones & Blood Cells",
+      "slug": "bones-and-blood-cells",
       "objectives": [
-       "Antagonistic muscle pairs and measuring muscle force."
+       "Describe the structure of a bone, including bone marrow.",
+       "Explain how bone marrow makes blood cells."
+      ]
+     },
+     {
+      "code": "KS3-joints",
+      "number": "1.3",
+      "title": "Joints",
+      "slug": "joints",
+      "objectives": [
+       "Describe hinge, ball and socket and fixed joints.",
+       "Explain how cartilage and ligaments protect a joint."
+      ]
+     },
+     {
+      "code": "KS3-antagonistic-muscles",
+      "number": "2.1",
+      "title": "Antagonistic Muscles",
+      "slug": "antagonistic-muscles",
+      "objectives": [
+       "Explain how muscles work in pairs to move bones.",
+       "Describe the biceps and triceps as an antagonistic pair."
+      ]
+     },
+     {
+      "code": "KS3-measuring-muscle-force",
+      "number": "2.2",
+      "title": "Measuring Muscle Force",
+      "slug": "measuring-muscle-force",
+      "objectives": [
+       "Describe how to measure the force a muscle exerts.",
+       "Explain how levers in the body increase movement."
       ]
      }
     ]
@@ -107,21 +183,63 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Reproduction in Plants and Humans",
     "points": [
      {
-      "code": "KS3-human-reproduction",
-      "number": "1",
-      "title": "Human reproduction",
-      "slug": "human-reproduction",
+      "code": "KS3-reproductive-systems",
+      "number": "1.1",
+      "title": "Reproductive Systems",
+      "slug": "reproductive-systems",
       "objectives": [
-       "Male and female reproductive systems, gametes, fertilisation, gestation, placenta function, and birth."
+       "Name the parts of the male and female reproductive systems.",
+       "Describe the job of each part."
       ]
      },
      {
-      "code": "KS3-plant-reproduction",
-      "number": "2",
-      "title": "Plant reproduction",
-      "slug": "plant-reproduction",
+      "code": "KS3-the-menstrual-cycle",
+      "number": "1.2",
+      "title": "The Menstrual Cycle",
+      "slug": "the-menstrual-cycle",
       "objectives": [
-       "Flower structure, insect and wind pollination, seed/fruit formation, and dispersal mechanisms"
+       "Describe the main stages of the menstrual cycle.",
+       "Explain when fertilisation is most likely."
+      ]
+     },
+     {
+      "code": "KS3-fertilisation-and-gestation",
+      "number": "1.3",
+      "title": "Fertilisation & Gestation",
+      "slug": "fertilisation-and-gestation",
+      "objectives": [
+       "Describe how fertilisation happens.",
+       "Explain how the placenta supports a developing foetus."
+      ]
+     },
+     {
+      "code": "KS3-flower-structure",
+      "number": "2.1",
+      "title": "Flower Structure",
+      "slug": "flower-structure",
+      "objectives": [
+       "Name the reproductive parts of a flower.",
+       "Describe the job of the stamen and carpel."
+      ]
+     },
+     {
+      "code": "KS3-pollination-and-fertilisation",
+      "number": "2.2",
+      "title": "Pollination & Fertilisation",
+      "slug": "pollination-and-fertilisation",
+      "objectives": [
+       "Describe insect and wind pollination.",
+       "Explain how fertilisation happens in plants."
+      ]
+     },
+     {
+      "code": "KS3-seed-dispersal",
+      "number": "2.3",
+      "title": "Seed Dispersal",
+      "slug": "seed-dispersal",
+      "objectives": [
+       "Describe ways seeds and fruits are dispersed.",
+       "Explain why seed dispersal helps plants survive."
       ]
      }
     ]
@@ -130,21 +248,53 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Ecosystems: Relationships & Feeding",
     "points": [
      {
-      "code": "KS3-interdependence",
-      "number": "1",
-      "title": "Interdependence",
-      "slug": "interdependence",
+      "code": "KS3-food-chains",
+      "number": "1.1",
+      "title": "Food Chains",
+      "slug": "food-chains",
       "objectives": [
-       "Interdependence in ecosystems, food chains, and food webs"
+       "Build a food chain using producers and consumers.",
+       "Explain what the arrows in a food chain show."
+      ]
+     },
+     {
+      "code": "KS3-food-webs",
+      "number": "1.2",
+      "title": "Food Webs",
+      "slug": "food-webs",
+      "objectives": [
+       "Interpret a food web.",
+       "Predict what happens when one population changes."
+      ]
+     },
+     {
+      "code": "KS3-toxins-in-food-chains",
+      "number": "1.3",
+      "title": "Toxins in Food Chains",
+      "slug": "toxins-in-food-chains",
+      "objectives": [
+       "Describe how toxic materials build up in a food chain.",
+       "Explain why top predators are most affected."
+      ]
+     },
+     {
+      "code": "KS3-organisms-depending-on-each-other",
+      "number": "2.1",
+      "title": "Organisms Depending on Each Other",
+      "slug": "organisms-depending-on-each-other",
+      "objectives": [
+       "Describe how organisms depend on each other for food and shelter.",
+       "Explain why changes to one species affect others."
       ]
      },
      {
       "code": "KS3-insect-pollinators",
-      "number": "2",
-      "title": "Insect pollinators",
+      "number": "2.2",
+      "title": "Insect Pollinators",
       "slug": "insect-pollinators",
       "objectives": [
-       "Role of insect pollinators in ecosystems and food security"
+       "Explain why insect pollinators matter for food security.",
+       "Describe threats facing pollinators."
       ]
      }
     ]
@@ -153,30 +303,73 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "The Particulate Nature of Matter",
     "points": [
      {
-      "code": "KS3-states-of-matter",
-      "number": "1",
-      "title": "States of matter",
-      "slug": "states-of-matter",
+      "code": "KS3-solids-liquids-and-gases",
+      "number": "1.1",
+      "title": "Solids, Liquids & Gases",
+      "slug": "solids-liquids-and-gases",
       "objectives": [
-       "States of matter (solid, liquid, gas) and properties explained through particle arrangements and motion"
+       "Describe the arrangement and movement of particles in each state.",
+       "Use the particle model to explain properties of each state."
       ]
      },
      {
-      "code": "KS3-changes-of-state",
-      "number": "2",
-      "title": "Changes of state",
-      "slug": "changes-of-state",
+      "code": "KS3-density",
+      "number": "1.2",
+      "title": "Density",
+      "slug": "density",
       "objectives": [
-       "Changes of state, conservation of mass, and heating/cooling curves"
+       "Explain density using the particle model.",
+       "Compare the density of solids, liquids and gases."
+      ]
+     },
+     {
+      "code": "KS3-melting-and-freezing",
+      "number": "2.1",
+      "title": "Melting & Freezing",
+      "slug": "melting-and-freezing",
+      "objectives": [
+       "Describe melting and freezing using particles.",
+       "Explain what a melting point is."
+      ]
+     },
+     {
+      "code": "KS3-boiling-evaporation-and-condensation",
+      "number": "2.2",
+      "title": "Boiling, Evaporation & Condensation",
+      "slug": "boiling-evaporation-and-condensation",
+      "objectives": [
+       "Compare boiling and evaporation.",
+       "Describe condensation and sublimation."
+      ]
+     },
+     {
+      "code": "KS3-conservation-of-mass-in-changes-of-state",
+      "number": "2.3",
+      "title": "Conservation of Mass in Changes of State",
+      "slug": "conservation-of-mass-in-changes-of-state",
+      "objectives": [
+       "Explain why mass stays the same when a substance changes state.",
+       "Recognise changes of state as physical changes."
+      ]
+     },
+     {
+      "code": "KS3-diffusion-in-liquids-and-gases",
+      "number": "3.1",
+      "title": "Diffusion in Liquids & Gases",
+      "slug": "diffusion-in-liquids-and-gases",
+      "objectives": [
+       "Describe diffusion using the particle model.",
+       "Explain why diffusion is faster when it is warmer."
       ]
      },
      {
       "code": "KS3-gas-pressure",
-      "number": "3",
-      "title": "Gas pressure",
+      "number": "3.2",
+      "title": "Gas Pressure",
       "slug": "gas-pressure",
       "objectives": [
-       "Gas pressure and diffusion in terms of particles"
+       "Explain gas pressure as particles colliding with surfaces.",
+       "Describe how temperature changes gas pressure."
       ]
      }
     ]
@@ -185,30 +378,83 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Pure & Impure Substances",
     "points": [
      {
-      "code": "KS3-pure-substances-vs-mixtures",
-      "number": "1",
-      "title": "Pure substances vs. mixtures",
-      "slug": "pure-substances-vs-mixtures",
+      "code": "KS3-pure-substances",
+      "number": "1.1",
+      "title": "Pure Substances",
+      "slug": "pure-substances",
       "objectives": [
-       "Defining pure substances vs. mixtures."
+       "Define a pure substance in science.",
+       "Use melting and boiling points to identify pure substances."
       ]
      },
      {
-      "code": "KS3-solutions",
-      "number": "2",
-      "title": "Solutions",
-      "slug": "solutions",
+      "code": "KS3-mixtures",
+      "number": "1.2",
+      "title": "Mixtures",
+      "slug": "mixtures",
       "objectives": [
-       "Solutions: solutes, solvents, dissolving, and saturation"
+       "Describe what a mixture is.",
+       "Tell apart pure substances and mixtures."
       ]
      },
      {
-      "code": "KS3-separation-techniques",
-      "number": "3",
-      "title": "Separation techniques",
-      "slug": "separation-techniques",
+      "code": "KS3-dissolving",
+      "number": "2.1",
+      "title": "Dissolving",
+      "slug": "dissolving",
       "objectives": [
-       "Separation techniques: filtration, evaporation, simple distillation, and chromatography"
+       "Use the words solute, solvent and solution.",
+       "Explain dissolving using the particle model."
+      ]
+     },
+     {
+      "code": "KS3-solubility",
+      "number": "2.2",
+      "title": "Solubility",
+      "slug": "solubility",
+      "objectives": [
+       "Describe what solubility means.",
+       "Explain how temperature affects solubility."
+      ]
+     },
+     {
+      "code": "KS3-filtration",
+      "number": "3.1",
+      "title": "Filtration",
+      "slug": "filtration",
+      "objectives": [
+       "Describe how filtration separates an insoluble solid.",
+       "Set up a filtration safely."
+      ]
+     },
+     {
+      "code": "KS3-evaporation-and-crystallisation",
+      "number": "3.2",
+      "title": "Evaporation & Crystallisation",
+      "slug": "evaporation-and-crystallisation",
+      "objectives": [
+       "Describe how to get a solid from a solution.",
+       "Compare evaporation and crystallisation."
+      ]
+     },
+     {
+      "code": "KS3-distillation",
+      "number": "3.3",
+      "title": "Distillation",
+      "slug": "distillation",
+      "objectives": [
+       "Describe how simple distillation separates a liquid.",
+       "Explain the job of the condenser."
+      ]
+     },
+     {
+      "code": "KS3-chromatography",
+      "number": "3.4",
+      "title": "Chromatography",
+      "slug": "chromatography",
+      "objectives": [
+       "Describe how chromatography separates dyes.",
+       "Interpret a chromatogram."
       ]
      }
     ]
@@ -217,30 +463,43 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Acids, Alkalis & Neutralisation",
     "points": [
      {
-      "code": "KS3-ph-scale",
-      "number": "1",
-      "title": "pH scale",
-      "slug": "ph-scale",
+      "code": "KS3-everyday-acids-and-alkalis",
+      "number": "1.1",
+      "title": "Everyday Acids & Alkalis",
+      "slug": "everyday-acids-and-alkalis",
       "objectives": [
-       "The pH scale and indicators"
+       "Name common acids and alkalis in the home and lab.",
+       "Describe hazards and safety symbols for acids and alkalis."
       ]
      },
      {
-      "code": "KS3-acids-alkalis-and-neutralisation",
-      "number": "2",
-      "title": "Acids, alkalis, and neutralisation",
-      "slug": "acids-alkalis-and-neutralisation",
+      "code": "KS3-indicators-and-the-ph-scale",
+      "number": "1.2",
+      "title": "Indicators & the pH Scale",
+      "slug": "indicators-and-the-ph-scale",
       "objectives": [
-       "Defining acids, alkalis, and neutralisation reactions"
+       "Use indicators to test whether a substance is acidic or alkaline.",
+       "Read the pH scale from 0 to 14."
       ]
      },
      {
-      "code": "KS3-everyday-acids",
-      "number": "3",
-      "title": "Everyday acids",
-      "slug": "everyday-acids",
+      "code": "KS3-neutralisation-reactions",
+      "number": "2.1",
+      "title": "Neutralisation Reactions",
+      "slug": "neutralisation-reactions",
       "objectives": [
-       "Everyday acids and safety precautions"
+       "Describe what happens when an acid and an alkali react.",
+       "Write a word equation for neutralisation."
+      ]
+     },
+     {
+      "code": "KS3-neutralisation-in-everyday-life",
+      "number": "2.2",
+      "title": "Neutralisation in Everyday Life",
+      "slug": "neutralisation-in-everyday-life",
+      "objectives": [
+       "Give everyday uses of neutralisation.",
+       "Explain how indigestion remedies work."
       ]
      }
     ]
@@ -249,30 +508,53 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Introduction to Forces & Balanced Motion",
     "points": [
      {
-      "code": "KS3-contact-vs-non-contact-forces",
-      "number": "1",
-      "title": "Contact vs non-contact forces",
-      "slug": "contact-vs-non-contact-forces",
+      "code": "KS3-contact-and-non-contact-forces",
+      "number": "1.1",
+      "title": "Contact & Non-contact Forces",
+      "slug": "contact-and-non-contact-forces",
       "objectives": [
-       "Contact vs non-contact forces; force arrows, balanced and unbalanced forces in 1D"
+       "Sort forces into contact and non-contact.",
+       "Represent forces with arrows."
       ]
      },
      {
-      "code": "KS3-friction",
-      "number": "2",
-      "title": "Friction",
-      "slug": "friction",
+      "code": "KS3-friction-and-drag",
+      "number": "1.2",
+      "title": "Friction & Drag",
+      "slug": "friction-and-drag",
       "objectives": [
-       "Friction, air/water resistance, and drag reduction"
+       "Describe friction, air resistance and water resistance.",
+       "Explain how friction can be useful or unhelpful."
       ]
      },
      {
-      "code": "KS3-gravity-weight-vs-mass",
-      "number": "3",
-      "title": "Gravity, weight vs mass",
-      "slug": "gravity-weight-vs-mass",
+      "code": "KS3-mass-and-weight",
+      "number": "2.1",
+      "title": "Mass & Weight",
+      "slug": "mass-and-weight",
       "objectives": [
-       "Gravity, weight vs. mass"
+       "Explain the difference between mass and weight.",
+       "Calculate weight using W = m × g."
+      ]
+     },
+     {
+      "code": "KS3-gravity-on-other-planets",
+      "number": "2.2",
+      "title": "Gravity on Other Planets",
+      "slug": "gravity-on-other-planets",
+      "objectives": [
+       "Explain why weight changes on different planets.",
+       "Compare gravitational field strengths."
+      ]
+     },
+     {
+      "code": "KS3-balanced-and-unbalanced-forces",
+      "number": "3.1",
+      "title": "Balanced & Unbalanced Forces",
+      "slug": "balanced-and-unbalanced-forces",
+      "objectives": [
+       "Find the resultant force.",
+       "Predict motion from balanced and unbalanced forces."
       ]
      }
     ]
@@ -281,21 +563,33 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Describing Motion",
     "points": [
      {
-      "code": "KS3-speed-calculations",
-      "number": "1",
-      "title": "Speed calculations",
-      "slug": "speed-calculations",
+      "code": "KS3-calculating-speed",
+      "number": "1.1",
+      "title": "Calculating Speed",
+      "slug": "calculating-speed",
       "objectives": [
-       "speed = distance / time"
+       "Use speed = distance ÷ time.",
+       "Use the correct units for speed."
+      ]
+     },
+     {
+      "code": "KS3-relative-motion",
+      "number": "1.2",
+      "title": "Relative Motion",
+      "slug": "relative-motion",
+      "objectives": [
+       "Describe relative motion of two objects.",
+       "Calculate relative speed."
       ]
      },
      {
       "code": "KS3-distance-time-graphs",
-      "number": "2",
-      "title": "Distance-time graphs",
+      "number": "2.1",
+      "title": "Distance-time Graphs",
       "slug": "distance-time-graphs",
       "objectives": [
-       "Plotting and interpreting distance-time graphs"
+       "Read a distance-time graph.",
+       "Work out speed from the gradient."
       ]
      }
     ]
@@ -305,29 +599,52 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-energy-values",
-      "number": "1",
-      "title": "Energy values",
+      "number": "1.1",
+      "title": "Energy Values",
       "slug": "energy-values",
       "objectives": [
-       "Comparing energy values in food labels (kJ) and domestic fuel use"
+       "Compare energy values of foods and fuels in kJ.",
+       "Explain why we need energy from food."
+      ]
+     },
+     {
+      "code": "KS3-paying-for-energy",
+      "number": "1.2",
+      "title": "Paying for Energy",
+      "slug": "paying-for-energy",
+      "objectives": [
+       "Calculate the cost of using appliances.",
+       "Use power ratings in kW and time in hours."
+      ]
+     },
+     {
+      "code": "KS3-energy-stores",
+      "number": "2.1",
+      "title": "Energy Stores",
+      "slug": "energy-stores",
+      "objectives": [
+       "Name the main energy stores.",
+       "Describe energy moving between stores."
       ]
      },
      {
       "code": "KS3-energy-transfer-pathways",
-      "number": "2",
-      "title": "Energy transfer pathways",
+      "number": "2.2",
+      "title": "Energy Transfer Pathways",
       "slug": "energy-transfer-pathways",
       "objectives": [
-       "Energy transfer pathways (mechanical, electrical, heating, radiation)"
+       "Describe heating, electrical, mechanical and radiation pathways.",
+       "Draw simple energy transfer diagrams."
       ]
      },
      {
-      "code": "KS3-energy-resources",
-      "number": "3",
-      "title": "Energy resources",
-      "slug": "energy-resources",
+      "code": "KS3-renewable-and-non-renewable-resources",
+      "number": "3.1",
+      "title": "Renewable & Non-renewable Resources",
+      "slug": "renewable-and-non-renewable-resources",
       "objectives": [
-       "Energy resources: renewable vs. non-renewable."
+       "Sort energy resources into renewable and non-renewable.",
+       "Compare advantages and disadvantages of each."
       ]
      }
     ]
@@ -337,29 +654,52 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-sound-production",
-      "number": "1",
-      "title": "Sound production",
+      "number": "1.1",
+      "title": "Sound Production",
       "slug": "sound-production",
       "objectives": [
-       "Sound production by vibrations - longitudinal waves"
+       "Explain that sound is made by vibrations.",
+       "Describe how sound travels as a longitudinal wave."
       ]
      },
      {
       "code": "KS3-sound-transmission",
-      "number": "2",
-      "title": "Sound transmission",
+      "number": "1.2",
+      "title": "Sound Transmission",
       "slug": "sound-transmission",
       "objectives": [
-       "Sound transmission through media (solids, liquids, gases, vacuum)"
+       "Explain why sound needs a medium.",
+       "Compare the speed of sound in solids, liquids and gases."
       ]
      },
      {
       "code": "KS3-frequency-pitch-and-amplitude",
-      "number": "3",
-      "title": "Frequency, pitch and amplitude",
+      "number": "2.1",
+      "title": "Frequency, Pitch & Amplitude",
       "slug": "frequency-pitch-and-amplitude",
       "objectives": [
-       "Frequency (Hz), pitch, amplitude, echoes, reflection, and human/animal auditory ranges"
+       "Link frequency to pitch and amplitude to loudness.",
+       "Interpret sound wave diagrams."
+      ]
+     },
+     {
+      "code": "KS3-hearing-and-ultrasound",
+      "number": "2.2",
+      "title": "Hearing & Ultrasound",
+      "slug": "hearing-and-ultrasound",
+      "objectives": [
+       "Describe how the ear detects sound.",
+       "Give uses of ultrasound."
+      ]
+     },
+     {
+      "code": "KS3-reflection-and-absorption-of-sound",
+      "number": "2.3",
+      "title": "Reflection & Absorption of Sound",
+      "slug": "reflection-and-absorption-of-sound",
+      "objectives": [
+       "Explain echoes.",
+       "Describe how materials absorb sound."
       ]
      }
     ]
@@ -374,35 +714,62 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-a-balanced-diet",
-      "number": "1",
-      "title": "A balanced diet",
+      "number": "1.1",
+      "title": "A Balanced Diet",
       "slug": "a-balanced-diet",
       "objectives": [
-       "Name the seven parts of a balanced diet and what each one does",
-       "Explain the health effects of deficiency, starvation and obesity",
-       "Compare energy needs for different people and lifestyles"
+       "Name the seven nutrients in a balanced diet.",
+       "Describe the job of each nutrient."
+      ]
+     },
+     {
+      "code": "KS3-deficiency-and-energy-needs",
+      "number": "1.2",
+      "title": "Deficiency & Energy Needs",
+      "slug": "deficiency-and-energy-needs",
+      "objectives": [
+       "Describe effects of nutrient deficiencies.",
+       "Explain why energy needs differ between people."
+      ]
+     },
+     {
+      "code": "KS3-food-tests",
+      "number": "1.3",
+      "title": "Food Tests",
+      "slug": "food-tests",
+      "objectives": [
+       "Test foods for starch, sugar, protein and fat.",
+       "Record food test results clearly."
       ]
      },
      {
       "code": "KS3-the-digestive-system",
-      "number": "2",
-      "title": "The digestive system",
+      "number": "2.1",
+      "title": "The Digestive System",
       "slug": "the-digestive-system",
       "objectives": [
-       "Label the main organs of the digestive system",
-       "Describe the difference between mechanical and chemical digestion",
-       "Explain how the small intestine absorbs nutrients"
+       "Name the organs of the digestive system in order.",
+       "Describe what each organ does."
       ]
      },
      {
-      "code": "KS3-enzymes-and-gut-bacteria",
-      "number": "3",
-      "title": "Enzymes and gut bacteria",
-      "slug": "enzymes-and-gut-bacteria",
+      "code": "KS3-enzymes",
+      "number": "2.2",
+      "title": "Enzymes",
+      "slug": "enzymes",
       "objectives": [
-       "Describe enzymes as biological catalysts",
-       "Match carbohydrase, protease and lipase to the food they break down",
-       "Explain the helpful role of gut bacteria"
+       "Explain how enzymes break down large molecules.",
+       "Match enzymes to the food they digest."
+      ]
+     },
+     {
+      "code": "KS3-gut-bacteria-and-absorption",
+      "number": "2.3",
+      "title": "Gut Bacteria & Absorption",
+      "slug": "gut-bacteria-and-absorption",
+      "objectives": [
+       "Describe how villi absorb nutrients.",
+       "Explain why gut bacteria are important."
       ]
      }
     ]
@@ -412,33 +779,52 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-the-respiratory-system",
-      "number": "1",
-      "title": "The respiratory system",
+      "number": "1.1",
+      "title": "The Respiratory System",
       "slug": "the-respiratory-system",
       "objectives": [
-       "Label the trachea, bronchi, bronchioles, alveoli, diaphragm and ribcage",
-       "Explain how alveoli are adapted for gas exchange"
+       "Name the parts of the gas exchange system.",
+       "Describe how alveoli are adapted for gas exchange."
       ]
      },
      {
       "code": "KS3-breathing-in-and-out",
-      "number": "2",
-      "title": "Breathing in and out",
+      "number": "1.2",
+      "title": "Breathing In & Out",
       "slug": "breathing-in-and-out",
       "objectives": [
-       "Describe the volume and pressure changes in the thorax when breathing",
-       "Explain the bell jar model and its limitations",
-       "Measure lung volume safely"
+       "Describe the movement of the ribs and diaphragm.",
+       "Explain breathing using pressure changes."
       ]
      },
      {
-      "code": "KS3-exercise-smoking-and-asthma",
-      "number": "3",
-      "title": "Exercise, smoking and asthma",
-      "slug": "exercise-smoking-and-asthma",
+      "code": "KS3-measuring-lung-volume",
+      "number": "1.3",
+      "title": "Measuring Lung Volume",
+      "slug": "measuring-lung-volume",
       "objectives": [
-       "Describe the effects of exercise on breathing",
-       "Explain how smoking, asthma and drugs affect lung function"
+       "Use a bell jar model to explain breathing.",
+       "Describe how to measure lung volume."
+      ]
+     },
+     {
+      "code": "KS3-exercise-and-breathing",
+      "number": "2.1",
+      "title": "Exercise & Breathing",
+      "slug": "exercise-and-breathing",
+      "objectives": [
+       "Describe how exercise affects breathing rate.",
+       "Explain why muscles need more oxygen during exercise."
+      ]
+     },
+     {
+      "code": "KS3-smoking-and-asthma",
+      "number": "2.2",
+      "title": "Smoking & Asthma",
+      "slug": "smoking-and-asthma",
+      "objectives": [
+       "Describe the effects of smoking on the lungs.",
+       "Explain what happens during an asthma attack."
       ]
      }
     ]
@@ -448,45 +834,62 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-aerobic-respiration",
-      "number": "1",
-      "title": "Aerobic respiration",
+      "number": "1.1",
+      "title": "Aerobic Respiration",
       "slug": "aerobic-respiration",
       "objectives": [
-       "Write the word equation for aerobic respiration",
-       "State that respiration happens in mitochondria",
-       "Explain why every living cell needs respiration"
+       "Write the word equation for aerobic respiration.",
+       "Explain why living things respire."
       ]
      },
      {
-      "code": "KS3-anaerobic-respiration-and-fermentation",
-      "number": "2",
-      "title": "Anaerobic respiration and fermentation",
-      "slug": "anaerobic-respiration-and-fermentation",
+      "code": "KS3-anaerobic-respiration",
+      "number": "1.2",
+      "title": "Anaerobic Respiration",
+      "slug": "anaerobic-respiration",
       "objectives": [
-       "Write the word equation for anaerobic respiration in muscles",
-       "Describe fermentation in yeast and its use in baking and brewing",
-       "Compare aerobic and anaerobic respiration"
+       "Write word equations for anaerobic respiration in muscles.",
+       "Compare aerobic and anaerobic respiration."
+      ]
+     },
+     {
+      "code": "KS3-fermentation",
+      "number": "1.3",
+      "title": "Fermentation",
+      "slug": "fermentation",
+      "objectives": [
+       "Describe fermentation in yeast.",
+       "Give uses of fermentation in bread and brewing."
       ]
      },
      {
       "code": "KS3-photosynthesis",
-      "number": "3",
+      "number": "2.1",
       "title": "Photosynthesis",
       "slug": "photosynthesis",
       "objectives": [
-       "Write the word equation for photosynthesis",
-       "Describe how leaves are adapted for photosynthesis",
-       "Test a leaf for starch using iodine"
+       "Write the word equation for photosynthesis.",
+       "Explain why plants and algae are the base of food chains."
       ]
      },
      {
-      "code": "KS3-plant-transport-and-minerals",
-      "number": "4",
-      "title": "Plant transport and minerals",
-      "slug": "plant-transport-and-minerals",
+      "code": "KS3-leaf-structure",
+      "number": "2.2",
+      "title": "Leaf Structure",
+      "slug": "leaf-structure",
       "objectives": [
-       "Explain how root hair cells take in water and minerals",
-       "Describe the role of stomata and guard cells"
+       "Describe how a leaf is adapted for photosynthesis.",
+       "Explain the role of stomata."
+      ]
+     },
+     {
+      "code": "KS3-plant-minerals-and-transport",
+      "number": "2.3",
+      "title": "Plant Minerals & Transport",
+      "slug": "plant-minerals-and-transport",
+      "objectives": [
+       "Describe how plants take in water and minerals.",
+       "Explain why plants need nitrates and magnesium."
       ]
      }
     ]
@@ -495,43 +898,63 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Atoms, Elements & The Periodic Table",
     "points": [
      {
-      "code": "KS3-atoms-elements-and-compounds",
-      "number": "1",
-      "title": "Atoms, elements and compounds",
-      "slug": "atoms-elements-and-compounds",
+      "code": "KS3-atoms-and-elements",
+      "number": "1.1",
+      "title": "Atoms & Elements",
+      "slug": "atoms-and-elements",
       "objectives": [
-       "Use particle diagrams to tell apart atoms, elements, molecules, compounds and mixtures",
-       "Describe Dalton's atomic model"
+       "Describe an atom as the smallest part of an element.",
+       "Use chemical symbols for common elements."
       ]
      },
      {
-      "code": "KS3-symbols-and-formulae",
-      "number": "2",
-      "title": "Symbols and formulae",
-      "slug": "symbols-and-formulae",
+      "code": "KS3-compounds-and-formulae",
+      "number": "1.2",
+      "title": "Compounds & Formulae",
+      "slug": "compounds-and-formulae",
       "objectives": [
-       "Use chemical symbols for common elements",
-       "Write and interpret simple chemical formulae"
+       "Explain how compounds form from elements.",
+       "Read simple chemical formulae."
       ]
      },
      {
-      "code": "KS3-the-periodic-table",
-      "number": "3",
-      "title": "The periodic table",
-      "slug": "the-periodic-table",
+      "code": "KS3-atomic-structure-dalton-to-today",
+      "number": "1.3",
+      "title": "Atomic Structure (Dalton to Today)",
+      "slug": "atomic-structure-dalton-to-today",
       "objectives": [
-       "Describe periods and groups in the periodic table",
-       "Explain how Mendeleev arranged the elements"
+       "Describe the Dalton model of the atom.",
+       "Explain how models of the atom changed."
       ]
      },
      {
-      "code": "KS3-groups-1-7-and-0",
-      "number": "4",
-      "title": "Groups 1, 7 and 0",
-      "slug": "groups-1-7-and-0",
+      "code": "KS3-organising-the-periodic-table",
+      "number": "2.1",
+      "title": "Organising the Periodic Table",
+      "slug": "organising-the-periodic-table",
       "objectives": [
-       "Describe the properties and trends of the alkali metals",
-       "Describe the properties of the halogens and noble gases"
+       "Describe groups and periods.",
+       "Locate metals and non-metals."
+      ]
+     },
+     {
+      "code": "KS3-group-1",
+      "number": "2.2",
+      "title": "Group 1",
+      "slug": "group-1",
+      "objectives": [
+       "Describe the properties of the alkali metals.",
+       "Describe the trend in reactivity down group 1."
+      ]
+     },
+     {
+      "code": "KS3-group-7-and-group-0",
+      "number": "2.3",
+      "title": "Group 7 & Group 0",
+      "slug": "group-7-and-group-0",
+      "objectives": [
+       "Describe the properties of the halogens.",
+       "Explain why noble gases are unreactive."
       ]
      }
     ]
@@ -540,42 +963,53 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Chemical Reactions",
     "points": [
      {
-      "code": "KS3-metals-and-non-metals",
-      "number": "1",
-      "title": "Metals and non-metals",
-      "slug": "metals-and-non-metals",
+      "code": "KS3-properties-of-metals-and-non-metals",
+      "number": "1.1",
+      "title": "Properties of Metals & Non-metals",
+      "slug": "properties-of-metals-and-non-metals",
       "objectives": [
-       "Compare the physical properties of metals and non-metals",
-       "Explain conductivity, malleability and ductility"
-      ]
-     },
-     {
-      "code": "KS3-reactions-with-oxygen",
-      "number": "2",
-      "title": "Reactions with oxygen",
-      "slug": "reactions-with-oxygen",
-      "objectives": [
-       "Describe how metals form metal oxides that are bases",
-       "Describe how non-metals form oxides that are acidic"
+       "Compare physical properties of metals and non-metals.",
+       "Link properties to uses."
       ]
      },
      {
       "code": "KS3-metals-and-acids",
-      "number": "3",
-      "title": "Metals and acids",
+      "number": "1.2",
+      "title": "Metals & Acids",
       "slug": "metals-and-acids",
       "objectives": [
-       "Write the word equation metal + acid gives salt + hydrogen",
-       "Test for hydrogen gas with the squeaky pop test"
+       "Describe the reaction between metals and acids.",
+       "Test for hydrogen gas."
+      ]
+     },
+     {
+      "code": "KS3-oxidation-and-combustion",
+      "number": "2.1",
+      "title": "Oxidation & Combustion",
+      "slug": "oxidation-and-combustion",
+      "objectives": [
+       "Describe combustion and oxidation.",
+       "Write word equations for burning metals and fuels."
+      ]
+     },
+     {
+      "code": "KS3-thermal-decomposition",
+      "number": "2.2",
+      "title": "Thermal Decomposition",
+      "slug": "thermal-decomposition",
+      "objectives": [
+       "Describe thermal decomposition.",
+       "Write a word equation for a decomposition reaction."
       ]
      },
      {
       "code": "KS3-polymers-ceramics-and-composites",
-      "number": "4",
-      "title": "Polymers, ceramics and composites",
+      "number": "3.1",
+      "title": "Polymers, Ceramics & Composites",
       "slug": "polymers-ceramics-and-composites",
       "objectives": [
-       "Describe the properties and uses of polymers, ceramics and composites"
+       "Describe properties of polymers, ceramics and composites.",
+       "Choose a material for a job."
       ]
      }
     ]
@@ -584,43 +1018,43 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "The Earth, Rocks & Atmosphere",
     "points": [
      {
-      "code": "KS3-the-atmosphere",
-      "number": "1",
-      "title": "The atmosphere",
-      "slug": "the-atmosphere",
+      "code": "KS3-structure-of-the-earth",
+      "number": "1.1",
+      "title": "Structure of the Earth",
+      "slug": "structure-of-the-earth",
       "objectives": [
-       "State the approximate composition of the atmosphere",
-       "Describe how the atmosphere has changed over time"
-      ]
-     },
-     {
-      "code": "KS3-the-carbon-cycle",
-      "number": "2",
-      "title": "The carbon cycle",
-      "slug": "the-carbon-cycle",
-      "objectives": [
-       "Describe the carbon cycle, including photosynthesis, respiration, combustion and oceans",
-       "Explain carbon sinks"
-      ]
-     },
-     {
-      "code": "KS3-climate-change",
-      "number": "3",
-      "title": "Climate change",
-      "slug": "climate-change",
-      "objectives": [
-       "Explain the greenhouse effect and greenhouse gases",
-       "Describe how human activity contributes to climate change"
+       "Describe the crust, mantle and core.",
+       "Name the gases in the atmosphere."
       ]
      },
      {
       "code": "KS3-rocks-and-the-rock-cycle",
-      "number": "4",
-      "title": "Rocks and the rock cycle",
+      "number": "1.2",
+      "title": "Rocks & the Rock Cycle",
       "slug": "rocks-and-the-rock-cycle",
       "objectives": [
-       "Describe how sedimentary, igneous and metamorphic rocks form",
-       "Explain the rock cycle"
+       "Describe igneous, sedimentary and metamorphic rocks.",
+       "Explain the rock cycle."
+      ]
+     },
+     {
+      "code": "KS3-the-carbon-cycle",
+      "number": "2.1",
+      "title": "The Carbon Cycle",
+      "slug": "the-carbon-cycle",
+      "objectives": [
+       "Describe how carbon moves between stores.",
+       "Explain the role of photosynthesis and respiration."
+      ]
+     },
+     {
+      "code": "KS3-climate-change",
+      "number": "2.2",
+      "title": "Climate Change",
+      "slug": "climate-change",
+      "objectives": [
+       "Explain the greenhouse effect.",
+       "Describe human causes of climate change."
       ]
      }
     ]
@@ -629,43 +1063,53 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Light Waves",
     "points": [
      {
-      "code": "KS3-how-light-travels",
-      "number": "1",
-      "title": "How light travels",
-      "slug": "how-light-travels",
+      "code": "KS3-light-and-shadows",
+      "number": "1.1",
+      "title": "Light & Shadows",
+      "slug": "light-and-shadows",
       "objectives": [
-       "Describe light as a wave that travels in straight lines and through a vacuum",
-       "State the speed of light"
+       "Describe light travelling in straight lines.",
+       "Explain how shadows form."
       ]
      },
      {
       "code": "KS3-reflection",
-      "number": "2",
+      "number": "1.2",
       "title": "Reflection",
       "slug": "reflection",
       "objectives": [
-       "Draw ray diagrams for reflection in a plane mirror",
-       "State the law of reflection"
+       "Use the law of reflection.",
+       "Draw ray diagrams for a plane mirror."
       ]
      },
      {
-      "code": "KS3-refraction-and-lenses",
-      "number": "3",
-      "title": "Refraction and lenses",
-      "slug": "refraction-and-lenses",
+      "code": "KS3-refraction",
+      "number": "2.1",
+      "title": "Refraction",
+      "slug": "refraction",
       "objectives": [
-       "Explain refraction when light changes medium",
-       "Describe how convex lenses focus light"
+       "Describe refraction at a boundary.",
+       "Draw ray diagrams for refraction."
       ]
      },
      {
-      "code": "KS3-colour-and-the-eye",
-      "number": "4",
-      "title": "Colour and the eye",
-      "slug": "colour-and-the-eye",
+      "code": "KS3-lenses-and-the-eye",
+      "number": "2.2",
+      "title": "Lenses & the Eye",
+      "slug": "lenses-and-the-eye",
       "objectives": [
-       "Explain how filters and coloured objects affect colour",
-       "Describe how the eye and pinhole camera form images"
+       "Describe how convex lenses focus light.",
+       "Explain how the eye forms an image."
+      ]
+     },
+     {
+      "code": "KS3-colour",
+      "number": "2.3",
+      "title": "Colour",
+      "slug": "colour",
+      "objectives": [
+       "Explain how white light splits into a spectrum.",
+       "Describe how filters and coloured objects work."
       ]
      }
     ]
@@ -675,31 +1119,52 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-energy-stores-and-conservation",
-      "number": "1",
-      "title": "Energy stores and conservation",
+      "number": "1.1",
+      "title": "Energy Stores & Conservation",
       "slug": "energy-stores-and-conservation",
       "objectives": [
-       "Name the main energy stores and transfer pathways",
-       "Explain conservation and dissipation of energy"
+       "State the law of conservation of energy.",
+       "Describe useful and wasted energy."
       ]
      },
      {
       "code": "KS3-temperature-and-thermal-energy",
-      "number": "2",
-      "title": "Temperature and thermal energy",
+      "number": "1.2",
+      "title": "Temperature & Thermal Energy",
       "slug": "temperature-and-thermal-energy",
       "objectives": [
-       "Explain the difference between temperature and thermal energy"
+       "Explain the difference between temperature and thermal energy.",
+       "Describe thermal equilibrium."
       ]
      },
      {
-      "code": "KS3-conduction-convection-and-radiation",
-      "number": "3",
-      "title": "Conduction, convection and radiation",
-      "slug": "conduction-convection-and-radiation",
+      "code": "KS3-conduction",
+      "number": "2.1",
+      "title": "Conduction",
+      "slug": "conduction",
       "objectives": [
-       "Describe conduction, convection and thermal radiation",
-       "Explain how insulation reduces heat loss"
+       "Describe conduction using particles.",
+       "Name good conductors and insulators."
+      ]
+     },
+     {
+      "code": "KS3-convection",
+      "number": "2.2",
+      "title": "Convection",
+      "slug": "convection",
+      "objectives": [
+       "Describe convection currents.",
+       "Explain convection using density."
+      ]
+     },
+     {
+      "code": "KS3-radiation",
+      "number": "2.3",
+      "title": "Radiation",
+      "slug": "radiation",
+      "objectives": [
+       "Describe infrared radiation.",
+       "Compare emitters and absorbers."
       ]
      }
     ]
@@ -709,43 +1174,42 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-current",
-      "number": "1",
+      "number": "1.1",
       "title": "Current",
       "slug": "current",
       "objectives": [
-       "Describe current as a flow of charge measured in amps",
-       "Use an ammeter correctly"
+       "Describe current as a flow of charge.",
+       "Measure current with an ammeter."
       ]
      },
      {
       "code": "KS3-series-and-parallel-circuits",
-      "number": "2",
-      "title": "Series and parallel circuits",
+      "number": "1.2",
+      "title": "Series & Parallel Circuits",
       "slug": "series-and-parallel-circuits",
       "objectives": [
-       "Describe current and potential difference in series circuits",
-       "Describe current and potential difference in parallel circuits"
+       "Compare current in series and parallel circuits.",
+       "Draw circuit diagrams with standard symbols."
       ]
      },
      {
-      "code": "KS3-potential-difference-and-resistance",
-      "number": "3",
-      "title": "Potential difference and resistance",
-      "slug": "potential-difference-and-resistance",
+      "code": "KS3-potential-difference",
+      "number": "2.1",
+      "title": "Potential Difference",
+      "slug": "potential-difference",
       "objectives": [
-       "Describe potential difference as the push, measured in volts",
-       "Calculate resistance using R = V / I",
-       "Compare conductors and insulators"
+       "Measure potential difference with a voltmeter.",
+       "Compare potential difference in series and parallel."
       ]
      },
      {
-      "code": "KS3-static-electricity",
-      "number": "4",
-      "title": "Static electricity",
-      "slug": "static-electricity",
+      "code": "KS3-resistance",
+      "number": "2.2",
+      "title": "Resistance",
+      "slug": "resistance",
       "objectives": [
-       "Explain how friction transfers electrons",
-       "Describe attraction, repulsion and electric fields"
+       "Calculate resistance using R = V ÷ I.",
+       "Describe what affects the resistance of a wire."
       ]
      }
     ]
@@ -754,33 +1218,43 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Magnetism & Electromagnetism",
     "points": [
      {
-      "code": "KS3-magnets-and-fields",
-      "number": "1",
-      "title": "Magnets and fields",
-      "slug": "magnets-and-fields",
+      "code": "KS3-magnets-and-magnetic-fields",
+      "number": "1.1",
+      "title": "Magnets & Magnetic Fields",
+      "slug": "magnets-and-magnetic-fields",
       "objectives": [
-       "Identify magnetic materials",
-       "Draw magnetic field lines around a bar magnet",
-       "Describe the Earth's magnetic field"
+       "Describe attraction and repulsion between poles.",
+       "Draw magnetic field lines."
+      ]
+     },
+     {
+      "code": "KS3-the-earth-s-magnetic-field",
+      "number": "1.2",
+      "title": "The Earth's Magnetic Field",
+      "slug": "the-earth-s-magnetic-field",
+      "objectives": [
+       "Describe the Earth's magnetic field.",
+       "Explain how a compass works."
       ]
      },
      {
       "code": "KS3-electromagnets",
-      "number": "2",
+      "number": "2.1",
       "title": "Electromagnets",
       "slug": "electromagnets",
       "objectives": [
-       "Describe the magnetic effect of a current",
-       "Explain the factors that change electromagnet strength"
+       "Describe how to make an electromagnet.",
+       "Explain how to make an electromagnet stronger."
       ]
      },
      {
       "code": "KS3-motors",
-      "number": "3",
+      "number": "2.2",
       "title": "Motors",
       "slug": "motors",
       "objectives": [
-       "Describe the basic principle of a d.c. motor"
+       "Describe how a simple motor works.",
+       "Give uses of electromagnets and motors."
       ]
      }
     ]
@@ -795,43 +1269,42 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-variation",
-      "number": "1",
+      "number": "1.1",
       "title": "Variation",
       "slug": "variation",
       "objectives": [
-       "Compare continuous and discontinuous variation",
-       "Explain inherited and environmental causes of variation",
-       "Plot variation data on a graph"
+       "Describe continuous and discontinuous variation.",
+       "Explain genetic and environmental causes of variation."
       ]
      },
      {
       "code": "KS3-chromosomes-genes-and-dna",
-      "number": "2",
-      "title": "Chromosomes, genes and DNA",
+      "number": "2.1",
+      "title": "Chromosomes, Genes & DNA",
       "slug": "chromosomes-genes-and-dna",
       "objectives": [
-       "Describe the link between the nucleus, chromosomes, genes and DNA",
-       "Describe how Watson, Crick, Wilkins and Franklin discovered DNA's structure"
+       "Describe the relationship between DNA, genes and chromosomes.",
+       "Describe the work of Watson, Crick, Franklin and Wilkins."
       ]
      },
      {
       "code": "KS3-inheritance",
-      "number": "3",
+      "number": "2.2",
       "title": "Inheritance",
       "slug": "inheritance",
       "objectives": [
-       "Explain how gametes combine at fertilisation",
-       "Use simple inheritance diagrams"
+       "Explain how characteristics are inherited.",
+       "Use a simple Punnett square."
       ]
      },
      {
       "code": "KS3-mutations-and-genetic-disorders",
-      "number": "4",
-      "title": "Mutations and genetic disorders",
+      "number": "2.3",
+      "title": "Mutations & Genetic Disorders",
       "slug": "mutations-and-genetic-disorders",
       "objectives": [
-       "Describe what a mutation is",
-       "Outline genetic modification and genetic disorders"
+       "Describe what a mutation is.",
+       "Give examples of inherited disorders."
       ]
      }
     ]
@@ -840,33 +1313,43 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Evolution & Natural Selection",
     "points": [
      {
-      "code": "KS3-competition-and-adaptation",
-      "number": "1",
-      "title": "Competition and adaptation",
-      "slug": "competition-and-adaptation",
+      "code": "KS3-competition",
+      "number": "1.1",
+      "title": "Competition",
+      "slug": "competition",
       "objectives": [
-       "Describe how organisms compete for resources",
-       "Explain the survival value of adaptations"
+       "Describe what plants and animals compete for.",
+       "Explain the effect of competition on populations."
+      ]
+     },
+     {
+      "code": "KS3-adaptation",
+      "number": "1.2",
+      "title": "Adaptation",
+      "slug": "adaptation",
+      "objectives": [
+       "Describe how organisms are adapted to their environment.",
+       "Give examples of structural and behavioural adaptations."
       ]
      },
      {
       "code": "KS3-natural-selection",
-      "number": "2",
-      "title": "Natural selection",
+      "number": "2.1",
+      "title": "Natural Selection",
       "slug": "natural-selection",
       "objectives": [
-       "Explain Darwin's theory of evolution by natural selection",
-       "Use an example to describe natural selection step by step"
+       "Describe the steps of natural selection.",
+       "Explain how a species changes over time."
       ]
      },
      {
       "code": "KS3-extinction-and-biodiversity",
-      "number": "3",
-      "title": "Extinction and biodiversity",
+      "number": "2.2",
+      "title": "Extinction & Biodiversity",
       "slug": "extinction-and-biodiversity",
       "objectives": [
-       "Describe the causes of extinction",
-       "Explain the importance of biodiversity and gene banks"
+       "Explain why species become extinct.",
+       "Describe gene banks and conservation."
       ]
      }
     ]
@@ -876,29 +1359,32 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-human-impact-on-ecosystems",
-      "number": "1",
-      "title": "Human impact on ecosystems",
+      "number": "1.1",
+      "title": "Human Impact on Ecosystems",
       "slug": "human-impact-on-ecosystems",
       "objectives": [
-       "Describe how human activity affects habitats and biodiversity"
+       "Describe how humans affect habitats.",
+       "Explain ways to protect biodiversity."
       ]
      },
      {
       "code": "KS3-drugs-and-health",
-      "number": "2",
-      "title": "Drugs and health",
+      "number": "2.1",
+      "title": "Drugs & Health",
       "slug": "drugs-and-health",
       "objectives": [
-       "Describe the effects of recreational drugs, alcohol and smoking on health"
+       "Describe recreational and medicinal drugs.",
+       "Explain effects of alcohol and smoking."
       ]
      },
      {
       "code": "KS3-lifestyle-and-pregnancy",
-      "number": "3",
-      "title": "Lifestyle and pregnancy",
+      "number": "2.2",
+      "title": "Lifestyle & Pregnancy",
       "slug": "lifestyle-and-pregnancy",
       "objectives": [
-       "Explain how maternal lifestyle affects a developing baby"
+       "Explain how lifestyle choices affect a developing baby.",
+       "Describe the effects of smoking and alcohol in pregnancy."
       ]
      }
     ]
@@ -908,40 +1394,42 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-the-reactivity-series",
-      "number": "1",
-      "title": "The reactivity series",
+      "number": "1.1",
+      "title": "The Reactivity Series",
       "slug": "the-reactivity-series",
       "objectives": [
-       "Order metals using the reactivity series, including carbon and hydrogen"
+       "Order metals by reactivity.",
+       "Use observations to place a metal in the series."
       ]
      },
      {
       "code": "KS3-displacement-reactions",
-      "number": "2",
-      "title": "Displacement reactions",
+      "number": "1.2",
+      "title": "Displacement Reactions",
       "slug": "displacement-reactions",
       "objectives": [
-       "Predict and explain metal displacement reactions"
+       "Predict displacement reactions.",
+       "Write word equations for displacement."
       ]
      },
      {
-      "code": "KS3-extracting-metals",
-      "number": "3",
-      "title": "Extracting metals",
-      "slug": "extracting-metals",
+      "code": "KS3-extracting-metals-with-carbon",
+      "number": "2.1",
+      "title": "Extracting Metals with Carbon",
+      "slug": "extracting-metals-with-carbon",
       "objectives": [
-       "Explain extraction by reduction with carbon",
-       "Explain why reactive metals need electrolysis"
+       "Describe how carbon extracts metals from ores.",
+       "Explain why some metals need electrolysis."
       ]
      },
      {
-      "code": "KS3-resources-and-recycling",
-      "number": "4",
-      "title": "Resources and recycling",
-      "slug": "resources-and-recycling",
+      "code": "KS3-recycling-metals",
+      "number": "2.2",
+      "title": "Recycling Metals",
+      "slug": "recycling-metals",
       "objectives": [
-       "Describe the Earth's finite resources",
-       "Evaluate the benefits of recycling metals"
+       "Explain why recycling metals matters.",
+       "Compare recycling with extraction."
       ]
      }
     ]
@@ -951,41 +1439,42 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-chemical-and-physical-changes",
-      "number": "1",
-      "title": "Chemical and physical changes",
+      "number": "1.1",
+      "title": "Chemical & Physical Changes",
       "slug": "chemical-and-physical-changes",
       "objectives": [
-       "Tell apart chemical reactions and physical changes",
-       "Describe combustion and thermal decomposition"
+       "Tell apart chemical and physical changes.",
+       "Give signs that a reaction has happened."
       ]
      },
      {
       "code": "KS3-conservation-of-mass",
-      "number": "2",
-      "title": "Conservation of mass",
+      "number": "1.2",
+      "title": "Conservation of Mass",
       "slug": "conservation-of-mass",
       "objectives": [
-       "State the law of conservation of mass",
-       "Balance word equations and calculate masses"
+       "Explain why mass is conserved in reactions.",
+       "Explain apparent mass changes when gases are made."
       ]
      },
      {
       "code": "KS3-exothermic-and-endothermic-reactions",
-      "number": "3",
-      "title": "Exothermic and endothermic reactions",
+      "number": "2.1",
+      "title": "Exothermic & Endothermic Reactions",
       "slug": "exothermic-and-endothermic-reactions",
       "objectives": [
-       "Describe exothermic and endothermic reactions",
-       "Link bond breaking and bond forming to energy changes"
+       "Describe exothermic and endothermic reactions.",
+       "Give everyday examples of each."
       ]
      },
      {
       "code": "KS3-catalysts",
-      "number": "4",
+      "number": "2.2",
       "title": "Catalysts",
       "slug": "catalysts",
       "objectives": [
-       "Describe the role and action of catalysts"
+       "Describe what a catalyst does.",
+       "Explain why catalysts are useful in industry."
       ]
      }
     ]
@@ -994,30 +1483,33 @@ export const KS3_SPEC: Ks3Year[] = [
     "title": "Earth Resources & Materials Science",
     "points": [
      {
-      "code": "KS3-earth-s-resources",
-      "number": "1",
-      "title": "Earth's resources",
-      "slug": "earth-s-resources",
+      "code": "KS3-earth-s-limited-resources",
+      "number": "1.1",
+      "title": "Earth's Limited Resources",
+      "slug": "earth-s-limited-resources",
       "objectives": [
-       "Describe the Earth as a source of limited resources"
+       "Describe the Earth as a source of limited resources.",
+       "Explain sustainable use of resources."
       ]
      },
      {
       "code": "KS3-life-cycle-assessment",
-      "number": "2",
-      "title": "Life cycle assessment",
+      "number": "1.2",
+      "title": "Life Cycle Assessment",
       "slug": "life-cycle-assessment",
       "objectives": [
-       "Describe the life cycle impact of a product"
+       "Describe the stages of a life cycle assessment.",
+       "Compare two products using a life cycle assessment."
       ]
      },
      {
       "code": "KS3-choosing-materials",
-      "number": "3",
-      "title": "Choosing materials",
+      "number": "2.1",
+      "title": "Choosing Materials",
       "slug": "choosing-materials",
       "objectives": [
-       "Compare properties of materials to choose the best one for a job"
+       "Compare properties of materials.",
+       "Justify a choice of material for a product."
       ]
      }
     ]
@@ -1027,41 +1519,52 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-pressure-on-solids",
-      "number": "1",
-      "title": "Pressure on solids",
+      "number": "1.1",
+      "title": "Pressure on Solids",
       "slug": "pressure-on-solids",
       "objectives": [
-       "Calculate pressure using pressure = force / area",
-       "Use the units N/m² and Pa"
+       "Calculate pressure using P = F ÷ A.",
+       "Explain why snowshoes and pins work."
       ]
      },
      {
       "code": "KS3-pressure-in-liquids-and-gases",
-      "number": "2",
-      "title": "Pressure in liquids and gases",
+      "number": "1.2",
+      "title": "Pressure in Liquids & Gases",
       "slug": "pressure-in-liquids-and-gases",
       "objectives": [
-       "Explain how fluid pressure changes with depth",
-       "Describe how atmospheric pressure changes with height"
+       "Explain why pressure increases with depth.",
+       "Describe atmospheric pressure."
       ]
      },
      {
       "code": "KS3-floating-and-sinking",
-      "number": "3",
-      "title": "Floating and sinking",
+      "number": "1.3",
+      "title": "Floating & Sinking",
       "slug": "floating-and-sinking",
       "objectives": [
-       "Explain upthrust and density in sinking and floating"
+       "Explain upthrust.",
+       "Predict whether an object floats or sinks."
       ]
      },
      {
-      "code": "KS3-moments-and-levers",
-      "number": "4",
-      "title": "Moments and levers",
-      "slug": "moments-and-levers",
+      "code": "KS3-moments",
+      "number": "2.1",
+      "title": "Moments",
+      "slug": "moments",
       "objectives": [
-       "Calculate a moment using force × perpendicular distance",
-       "Explain how levers, gears and pulleys multiply forces"
+       "Calculate a moment using force × distance.",
+       "Explain balanced moments."
+      ]
+     },
+     {
+      "code": "KS3-levers",
+      "number": "2.2",
+      "title": "Levers",
+      "slug": "levers",
+      "objectives": [
+       "Describe how levers multiply force.",
+       "Give everyday examples of levers."
       ]
      }
     ]
@@ -1071,30 +1574,32 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-forces-and-deformation",
-      "number": "1",
-      "title": "Forces and deformation",
+      "number": "1.1",
+      "title": "Forces & Deformation",
       "slug": "forces-and-deformation",
       "objectives": [
-       "Describe tension, compression and elastic deformation"
+       "Describe stretching, squashing and bending.",
+       "Explain elastic and plastic deformation."
       ]
      },
      {
       "code": "KS3-hooke-s-law",
-      "number": "2",
+      "number": "1.2",
       "title": "Hooke's Law",
       "slug": "hooke-s-law",
       "objectives": [
-       "Describe Hooke's Law and the force-extension relationship",
-       "Plot and interpret a force-extension graph"
+       "Describe Hooke's Law.",
+       "Plot and interpret a force-extension graph."
       ]
      },
      {
       "code": "KS3-work-done",
-      "number": "3",
-      "title": "Work done",
+      "number": "2.1",
+      "title": "Work Done",
       "slug": "work-done",
       "objectives": [
-       "Calculate work done using force × distance"
+       "Calculate work done using force × distance.",
+       "Link work done to energy transferred."
       ]
      }
     ]
@@ -1104,20 +1609,22 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-charging-by-friction",
-      "number": "1",
-      "title": "Charging by friction",
+      "number": "1.1",
+      "title": "Charging by Friction",
       "slug": "charging-by-friction",
       "objectives": [
-       "Explain how objects become charged by transferring electrons"
+       "Explain how objects become charged by rubbing.",
+       "Describe attraction and repulsion of charges."
       ]
      },
      {
       "code": "KS3-electric-fields",
-      "number": "2",
-      "title": "Electric fields",
+      "number": "1.2",
+      "title": "Electric Fields",
       "slug": "electric-fields",
       "objectives": [
-       "Describe electric fields and forces between charges"
+       "Describe an electric field.",
+       "Explain sparks and everyday static effects."
       ]
      }
     ]
@@ -1127,31 +1634,32 @@ export const KS3_SPEC: Ks3Year[] = [
     "points": [
      {
       "code": "KS3-the-solar-system",
-      "number": "1",
+      "number": "1.1",
       "title": "The Solar System",
       "slug": "the-solar-system",
       "objectives": [
-       "Describe the planets orbiting the Sun",
-       "Explain the role of gravity in orbits"
+       "Describe the order of the planets.",
+       "Compare the sizes and distances of objects in space."
       ]
      },
      {
-      "code": "KS3-seasons-and-day-length",
-      "number": "2",
-      "title": "Seasons and day length",
-      "slug": "seasons-and-day-length",
+      "code": "KS3-day-night-and-seasons",
+      "number": "1.2",
+      "title": "Day, Night & Seasons",
+      "slug": "day-night-and-seasons",
       "objectives": [
-       "Explain how the Earth's tilt causes seasons and changing day length"
+       "Explain day and night.",
+       "Explain seasons using the tilt of the Earth."
       ]
      },
      {
-      "code": "KS3-stars-and-galaxies",
-      "number": "3",
-      "title": "Stars and galaxies",
-      "slug": "stars-and-galaxies",
+      "code": "KS3-stars-galaxies-and-light-years",
+      "number": "2.1",
+      "title": "Stars, Galaxies & Light Years",
+      "slug": "stars-galaxies-and-light-years",
       "objectives": [
-       "Describe stars, the Milky Way and the Universe",
-       "Use light-years as a measure of distance"
+       "Describe stars and galaxies.",
+       "Explain what a light year is."
       ]
      }
     ]
