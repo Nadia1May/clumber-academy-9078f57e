@@ -1,0 +1,97 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { ChevronDown, FlaskConical } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { OCR_GATEWAY_SPEC } from "@/lib/ocr-gateway-spec";
+import {
+  SPEC_EVENT, SPEC_LESSONS, SPEC_RATINGS, clearSpecRatings, ratingLabel, readSpecOrigin, readSpecRatings,
+  rememberSpecOrigin, setSpecRating, specCodesForLesson, type SpecRating,
+} from "@/lib/spec-confidence";
+
+const ratingStyle: Record<SpecRating, string> = {
+  notyet: "bg-secondary text-secondary-foreground border-secondary",
+  almost: "bg-secondary-bright/20 text-secondary border-secondary-bright/60",
+  gotit: "bg-primary text-primary-foreground border-primary",
+};
+
+export function useSpecRatings() {
+  const [ratings, setRatings] = useState<Record<string, SpecRating>>({});
+  useEffect(() => {
+    const sync = () => setRatings(readSpecRatings());
+    sync();
+    window.addEventListener(SPEC_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => { window.removeEventListener(SPEC_EVENT, sync); window.removeEventListener("storage", sync); };
+  }, []);
+  return ratings;
+}
+
+function RatingButtons({ code, current }: { code: string; current?: SpecRating }) {
+  return <div className="flex flex-wrap gap-2" role="group" aria-label={`Confidence for ${code}`}>
+    {SPEC_RATINGS.map((r) => <button key={r.value} type="button" aria-pressed={current === r.value}
+      onClick={() => setSpecRating(code, current === r.value ? null : r.value)}
+      className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${current === r.value ? ratingStyle[r.value] : "border-primary/20 bg-background hover:border-primary/50"}`}>{r.label}</button>)}
+  </div>;
+}
+
+export function ConfidenceTracker({ publishedIds }: { publishedIds: string[] }) {
+  const ratings = useSpecRatings();
+  const [view, setView] = useState<"map" | "focus">("map");
+  const lessonsFor = (code: string) => (SPEC_LESSONS[code] ?? []).filter((id) => publishedIds.includes(id));
+  const all = useMemo(() => OCR_GATEWAY_SPEC.flatMap((s) => s.sections.flatMap((sec) => sec.points.map((p) => ({ ...p, section: sec.title })))), []);
+  const rated = all.filter((p) => ratings[p.code]).length;
+  const group = (r: SpecRating) => all.filter((p) => ratings[p.code] === r);
+
+  const lessonLinks = (code: string) => lessonsFor(code).map((id, i) => <Button key={id} asChild size="sm" variant="brand">
+    <Link to="/worksheets/$id" params={{ id }} onClick={() => rememberSpecOrigin({ code, lessonId: id, rating: ratings[code] ?? null })}>Open lesson {lessonsFor(code).length > 1 ? i + 1 : ""}</Link>
+  </Button>);
+
+  return <div>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/15 bg-card p-5">
+      <div><p className="font-semibold">OCR Gateway Combined Science A (J250)</p><p className="text-sm text-muted-foreground">{rated} of {all.length} points reflected on. No scores, just a map for you.</p></div>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant={view === "map" ? "default" : "ghost"} aria-pressed={view === "map"} onClick={() => setView("map")}>Confidence map</Button>
+        <Button size="sm" variant={view === "focus" ? "default" : "ghost"} aria-pressed={view === "focus"} onClick={() => setView("focus")}>Where do I start?</Button>
+      </div>
+    </div>
+
+    {view === "focus" ? <div className="mt-6 grid gap-6">
+      {([["notyet", "Priority focus", "Pick two or three of these for your next session. No need to tackle them all."], ["almost", "Quick wins", "The foundation is there. A short recall or practice will lock these in."], ["gotit", "Secured strengths", "Lovely work. These feel solid."]] as const).map(([r, title, note]) => <section key={r} className="rounded-lg border border-primary/15 bg-card p-5">
+        <h3 className="font-display font-bold">{title} ({group(r).length})</h3><p className="mt-1 text-sm text-muted-foreground">{note}</p>
+        {group(r).length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Nothing here yet.</p> : <ul className="mt-4 grid gap-3">{group(r).map((p) => <li key={p.code} className="grid gap-2 rounded-md bg-background p-4">
+          <p><span className="font-bold text-secondary">{p.code}</span> {p.text}</p>
+          <div className="flex flex-wrap items-center gap-2">{lessonLinks(p.code)}{lessonsFor(p.code).length === 0 && r !== "gotit" && <span className="text-sm text-muted-foreground">Lesson pack coming soon</span>}</div>
+        </li>)}</ul>}
+      </section>)}
+    </div> : <div className="mt-6 grid gap-4">
+      {OCR_GATEWAY_SPEC.map((subject) => <section key={subject.id}>
+        <h3 className="mb-3 flex items-center gap-2 font-display font-bold"><FlaskConical className="size-5 text-secondary" />{subject.name}</h3>
+        <div className="grid gap-2">{subject.sections.map((sec) => <details key={sec.id} className="group rounded-lg border border-primary/15 bg-card">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold"><span>{sec.title}</span><span className="flex items-center gap-2 text-sm font-normal text-muted-foreground">{sec.points.filter((p) => ratings[p.code]).length}/{sec.points.length}<ChevronDown className="size-4 transition-transform group-open:rotate-180" /></span></summary>
+          <ul className="grid gap-2 px-4 pb-4">{sec.points.map((p) => <li key={p.code} className="grid gap-3 rounded-md bg-background p-4">
+            <p><span className="font-bold text-secondary">{p.code}</span> {p.text}{p.practical && <span className="ml-2 rounded-full border border-primary/20 px-2 py-0.5 text-sm">Practical</span>}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2"><RatingButtons code={p.code} current={ratings[p.code]} /><div className="flex gap-2">{lessonLinks(p.code)}</div></div>
+          </li>)}</ul>
+        </details>)}</div>
+      </section>)}
+      {rated > 0 && <div><Button variant="ghost" size="sm" onClick={() => { if (window.confirm("Clear all your confidence ratings on this device?")) clearSpecRatings(); }}>Start the map afresh</Button></div>}
+    </div>}
+  </div>;
+}
+
+/** End-of-lesson card: "Re-check" when the student came from the tracker, "Assess" otherwise. */
+export function LessonConfidencePrompt({ lessonId }: { lessonId: string }) {
+  const ratings = useSpecRatings();
+  const [origin, setOrigin] = useState<ReturnType<typeof readSpecOrigin>>(null);
+  useEffect(() => setOrigin(readSpecOrigin(lessonId)), [lessonId]);
+  const codes = origin ? [origin.code] : specCodesForLesson(lessonId);
+  if (codes.length === 0) return null;
+  return <section className="mt-8 rounded-lg border border-primary/15 bg-card p-5">
+    {codes.map((code) => <div key={code} className="grid gap-3">
+      <h2 className="text-xl font-bold">{origin ? `Re-check your confidence on ${code}` : `Assess your confidence on ${code}`}</h2>
+      <p className="text-muted-foreground">{origin ? `You started this lesson feeling ${ratingLabel(origin.rating).toLowerCase()}. How does it feel now?` : "Did this lesson click? A quick tap updates your confidence map."}</p>
+      <RatingButtons code={code} current={ratings[code]} />
+    </div>)}
+    <Link to="/student-hub" search={{ tab: "confidence" } as never} className="mt-4 inline-block text-sm font-semibold text-secondary underline">Back to my confidence map</Link>
+  </section>;
+}
