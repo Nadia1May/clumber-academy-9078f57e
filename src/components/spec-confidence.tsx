@@ -92,6 +92,6 @@ export function LessonConfidencePrompt({ lessonId }: { lessonId: string }) {
       <p className="text-muted-foreground">{origin ? `You started this lesson feeling ${ratingLabel(origin.rating).toLowerCase()}. How does it feel now?` : "Did this lesson click? A quick tap updates your confidence map."}</p>
       <RatingButtons code={code} current={ratings[code]} />
     </div>)}
-    <Link to="/student-hub" search={{ tab: "confidence" } as never} className="mt-4 inline-block text-sm font-semibold text-secondary underline">Back to my confidence map</Link>
+    <Link to="/student-hub" search={{ tab: "confidence" }} className="mt-4 inline-block text-sm font-semibold text-secondary underline">Back to my confidence map</Link>
   </section>;
 }

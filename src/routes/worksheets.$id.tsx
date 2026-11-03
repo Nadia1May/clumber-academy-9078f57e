@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResetButton, WorksheetBlocks } from "@/components/worksheet-blocks";
 import { LearningObjectives } from "@/components/learning-objectives";
+import { LessonConfidencePrompt } from "@/components/spec-confidence";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { getPublishedWorksheet, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-progress";
@@ -177,6 +178,8 @@ function WorksheetPage() {
             <span className="block text-sm text-muted-foreground">Only tick this when it genuinely feels done. It is saved on this device.</span>
           </span>
         </label>
+
+        <LessonConfidencePrompt lessonId={worksheet.id} />
 
         <nav className="mt-8 flex flex-wrap items-center justify-between gap-3" aria-label="Lesson navigation">
           {prev ? (
