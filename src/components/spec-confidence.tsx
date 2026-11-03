@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { compareLessons } from "@/lib/worksheet-taxonomy";
 import { KS3_SPEC } from "@/lib/ks3-spec";
 import { OCR_GATEWAY_SPEC } from "@/lib/ocr-gateway-spec";
 import {
@@ -115,7 +116,7 @@ function Ks3Tracker({ year, lessons }: { year: string; lessons: { id: string; sl
       <h3 className="mb-3 flex items-center gap-2 font-display font-bold"><FlaskConical className="size-5 text-secondary" />{y.year}</h3>
       <div className="grid gap-2">{y.topics.map((t) => <details key={t.title} className="group rounded-2xl card-surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold"><span className="min-w-0">{t.title}</span><span className="flex shrink-0 items-center gap-2 text-sm font-normal text-muted-foreground">{t.points.filter((p) => ratings[p.code]).length}/{t.points.length}<ChevronDown className="size-4 transition-transform group-open:rotate-180" /></span></summary>
-        <ul className="grid gap-2 px-4 pb-4">{t.points.map((p) => { const id = idFor(p.slug); return <li key={p.code} className="grid gap-3 rounded-xl bg-background p-4">
+        <ul className="grid gap-2 px-4 pb-4">{[...t.points].sort((a, b) => compareLessons({ lesson_number: a.number, lesson_order: 0, title: a.title }, { lesson_number: b.number, lesson_order: 0, title: b.title })).map((p) => { const id = idFor(p.slug); return <li key={p.code} className="grid gap-3 rounded-xl bg-background p-4">
           <p className="font-semibold"><span className="text-secondary">{p.number}</span> {p.title}</p>
           {p.objectives.length > 0 && <ul className="list-disc pl-5 text-muted-foreground">{p.objectives.map((o) => <li key={o}>{o}</li>)}</ul>}
           <div className="flex flex-wrap items-center justify-between gap-2"><RatingButtons code={p.code} current={ratings[p.code]} />
