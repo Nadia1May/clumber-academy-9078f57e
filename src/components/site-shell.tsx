@@ -24,9 +24,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <span className="mt-1 block text-xs text-muted-foreground">Your Path, Your Pace.</span>
             </span>
           </Link>
-          <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
-            {links.map((link) => <Link key={link.to} to={link.to} className="text-sm font-medium hover:text-secondary" activeProps={{ className: "text-secondary" }} activeOptions={link.to === "/" ? { exact: true } : {}}>{link.label}</Link>)}
-            <Button asChild variant="default" size="lg"><Link to="/contact">Book a free consultation</Link></Button>
+          <nav aria-label="Main navigation" className="hidden items-center gap-2 md:flex">
+            {links.map((link) => <Link key={link.to} to={link.to} className="rounded-full border-2 border-transparent px-4 py-2 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-card" activeProps={{ className: "border-primary/30 bg-card text-secondary" }} activeOptions={link.to === "/" ? { exact: true } : {}}>{link.label}</Link>)}
+            <Button asChild variant="brand" size="lg"><Link to="/contact">Book a free consultation</Link></Button>
           </nav>
           <Button variant="ghost" size="icon" className="min-h-11 min-w-11 md:hidden" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
             {open ? <X /> : <Menu />}
@@ -34,7 +34,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
         {open && <nav aria-label="Mobile navigation" className="border-t border-primary/10 px-5 py-4 md:hidden">
           <div className="mx-auto grid max-w-7xl gap-2">
-            {links.map((link) => <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="min-h-11 py-3 font-medium">{link.label}</Link>)}
+            {links.map((link) => <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="min-h-11 rounded-full border-2 border-primary/20 bg-card px-5 py-3 font-semibold">{link.label}</Link>)}
             <Button asChild variant="default" size="lg"><Link to="/contact" onClick={() => setOpen(false)}>Book a free consultation</Link></Button>
           </div>
         </nav>}
