@@ -5,6 +5,7 @@ import { finishCard, skipCard } from "@/lib/card-deck";
 import { CARD_CONFIDENCE_EVENT, readCardConfidence, setCardConfidence, type Confidence } from "@/lib/card-confidence";
 import type { RevisionCard } from "@/lib/revision-cards.functions";
 import { EXAM_BOARDS, GCSE_SCIENCE_FILTERS, HUB_LEVELS, KS3_YEARS, LEVEL_SUBJECTS, type HubLevel } from "@/lib/worksheet-taxonomy";
+import { PROFILE_EVENT, readStudentProfile } from "@/lib/student-profile";
 
 const RATINGS: { value: Confidence; label: string; className: string }[] = [
   { value: "red", label: "Not yet", className: "bg-secondary" },
@@ -94,6 +95,8 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
   const [triple, setTriple] = useState(false);
   const [focus, setFocus] = useState<"all" | Confidence | "unrated">("all");
   const [ratings, setRatings] = useState<Record<string, Confidence>>({});
+  const [hasProfile, setHasProfile] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     const sync = () => setRatings(readCardConfidence());
@@ -102,6 +105,24 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
     window.addEventListener("storage", sync);
     return () => { window.removeEventListener(CARD_CONFIDENCE_EVENT, sync); window.removeEventListener("storage", sync); };
   }, []);
+
+  useEffect(() => {
+    const apply = () => {
+      const saved = readStudentProfile();
+      setHasProfile(!!saved);
+      if (!saved) return;
+      if ((HUB_LEVELS as readonly string[]).includes(saved.level)) setLevel(saved.level as HubLevel);
+      setBoard(saved.level === "KS3 Science" ? "All Boards" : saved.board || "All Boards");
+      setYear((KS3_YEARS as readonly string[]).includes(saved.year) ? saved.year : "All years");
+      setScience("All sciences");
+      setTopic("All topics");
+    };
+    apply();
+    window.addEventListener(PROFILE_EVENT, apply);
+    return () => window.removeEventListener(PROFILE_EVENT, apply);
+  }, []);
+  const filtersOpen = !hasProfile || showFilters;
+  const summary = [level, level === "KS3 Science" ? year : science, level !== "KS3 Science" ? board : "", topic].filter((v) => v && !v.startsWith("All ")).join(", ");
 
   const scoped = useMemo(() => cards.filter((c) => {
     const levelOk = c.subjects.some((s) => LEVEL_SUBJECTS[level].includes(s));
@@ -118,9 +139,14 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
   const shown = inTopic.filter((c) => focus === "all" || (focus === "unrated" ? !ratings[c.id] : ratings[c.id] === focus));
 
   return <div>
-    <div className="border-y border-primary/15 py-6">
+    {!filtersOpen && <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
+      <p className="text-sm"><span className="font-semibold">Showing:</span> {summary}</p>
+      <Button variant="ghost" size="sm" aria-expanded={false} onClick={() => setShowFilters(true)}>Change filters</Button>
+    </div>}
+    {filtersOpen && <div className="border-y border-primary/15 py-6">
+      {hasProfile && <div className="mb-4 flex justify-end"><Button variant="ghost" size="sm" aria-expanded onClick={() => setShowFilters(false)}>Hide filters</Button></div>}
       <p className="text-sm font-semibold">Choose your level</p>
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} className="shrink-0" aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); setYear("All years"); setTopic("All topics"); }}>{tab}</Button>)}</div>
+      <div className="mt-3 flex flex-wrap gap-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); setYear("All years"); setTopic("All topics"); if (tab === "KS3 Science") setBoard("All Boards"); }}>{tab}</Button>)}</div>
       {level === "KS3 Science" && <><p className="mt-5 text-sm font-semibold">Choose your year</p><div className="mt-3 flex flex-wrap gap-2">{["All years", ...KS3_YEARS].map((o) => <Button key={o} size="sm" variant={year === o ? "default" : "ghost"} aria-pressed={year === o} onClick={() => setYear(o)}>{o}</Button>)}</div></>}
       {level === "GCSE Science" && <>
         <p className="mt-5 text-sm font-semibold">Narrow to a science (optional)</p>
@@ -130,10 +156,10 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
           <Button size="sm" variant={triple ? "default" : "ghost"} aria-pressed={triple} onClick={() => setTriple((v) => !v)}>{triple ? "Triple Science cards: on" : "Include Triple Science cards"}</Button>
         </div>
       </>}
-      <p className="mt-5 text-sm font-semibold">Exam board (optional)</p>
-      <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((o) => <Button key={o} size="sm" variant={board === o ? "brand" : "ghost"} aria-pressed={board === o} onClick={() => setBoard(o)}>{o}</Button>)}</div>
+      {level !== "KS3 Science" && <><p className="mt-5 text-sm font-semibold">Exam board (optional)</p>
+      <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((o) => <Button key={o} size="sm" variant={board === o ? "brand" : "ghost"} aria-pressed={board === o} onClick={() => setBoard(o)}>{o}</Button>)}</div></>}
       {topics.length > 0 && <><p className="mt-5 text-sm font-semibold">Topic</p><div className="mt-3 flex flex-wrap gap-2">{["All topics", ...topics].map((o) => <Button key={o} size="sm" variant={topic === o ? "default" : "ghost"} aria-pressed={topic === o} onClick={() => setTopic(o)}>{o}</Button>)}</div></>}
-    </div>
+    </div>}
     {inTopic.length > 0 && <div className="mt-6 flex flex-wrap gap-2">
       {([["all", `All (${inTopic.length})`], ["red", `Not yet (${count("red")})`], ["amber", `Getting there (${count("amber")})`], ["green", `Feeling good (${count("green")})`], ["unrated", "Not rated"]] as const).map(([v, label]) => <Button key={v} size="sm" variant={focus === v ? "default" : "ghost"} aria-pressed={focus === v} onClick={() => setFocus(v)}>{label}</Button>)}
     </div>}
