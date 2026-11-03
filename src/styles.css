@@ -278,12 +278,10 @@ section.bg-card, section.card-surface, article.card-surface, section.bg-chapter 
 .marble-drop:last-child { animation: marble-drop 0.6s ease-out; }
 @media (prefers-reduced-motion: reduce) { .marble-drop:last-child { animation: none; } }
 
-/* Student Hub tabs: floating pills with a green anchor stripe */
+/* Student Hub tabs: floating pills with a soft warm shadow */
 .hub-tab {
-  border-top: 4px solid var(--primary) !important;
   box-shadow:
     0 1px 2px oklch(0.43 0.125 46 / 14%),
     0 6px 14px -6px oklch(0.43 0.125 46 / 28%),
     0 14px 28px -16px oklch(0.29 0.075 152.4 / 45%);
 }
-.hub-tab[aria-selected="true"] { border-top-color: var(--secondary-bright) !important; }
