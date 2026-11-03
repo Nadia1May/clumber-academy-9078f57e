@@ -25,7 +25,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-2 md:flex">
-            {links.map((link) => <Link key={link.to} to={link.to} className="rounded-full border border-foreground/25 px-4 py-2 text-sm font-semibold transition-colors hover:bg-foreground/10" activeProps={{ className: "bg-card text-card-foreground border-transparent" }} activeOptions={link.to === "/" ? { exact: true } : {}}>{link.label}</Link>)}
+            {links.map((link) => <Link key={link.to} to={link.to} className="rounded-full border border-foreground/25 px-4 py-2 text-sm font-semibold transition-colors hover:bg-foreground/10" activeProps={{ className: "bg-secondary text-secondary-foreground border-secondary" }} activeOptions={link.to === "/" ? { exact: true } : {}}>{link.label}</Link>)}
             <Button asChild variant="brand" size="lg"><Link to="/contact">Book a free consultation</Link></Button>
           </nav>
           <Button variant="ghost" size="icon" className="min-h-11 min-w-11 md:hidden" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
@@ -35,7 +35,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         {open && <nav aria-label="Mobile navigation" className="px-5 pb-4 md:hidden">
           <div className="mx-auto max-w-7xl rounded-xl bg-card p-3 shadow-card">
             <div className="flex flex-wrap gap-2">
-              {links.map((link) => <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-full border border-primary/25 px-4 text-sm font-semibold transition-colors hover:bg-primary/10" activeProps={{ className: "bg-primary text-primary-foreground border-primary" }} activeOptions={link.to === "/" ? { exact: true } : {}}>{link.label}</Link>)}
+              {links.map((link) => <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-full border border-primary/25 px-4 text-sm font-semibold transition-colors hover:bg-primary/10" activeProps={{ className: "bg-secondary text-secondary-foreground border-secondary" }} activeOptions={link.to === "/" ? { exact: true } : {}}>{link.label}</Link>)}
             </div>
             <Button asChild variant="brand" size="lg" className="mt-3 w-full"><Link to="/contact" onClick={() => setOpen(false)}>Book a free consultation</Link></Button>
           </div>

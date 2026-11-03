@@ -86,9 +86,9 @@
   --radius: 0.5rem;
   /* Deep forest green canvas (#123524 family, a touch darker so green panels still read),
      cream text on the canvas. Cards are #EFE3C2 and re-theme their own text to green below. */
-  --background: oklch(0.245 0.06 152.4);
-  --foreground: oklch(0.91 0.055 86.5);
-  --card: oklch(0.91 0.055 86.5);
+  --background: oklch(0.91 0.055 86.5);
+  --foreground: oklch(0.29 0.075 152.4);
+  --card: oklch(0.95 0.035 88);
   --card-foreground: oklch(0.29 0.075 152.4);
   /* Slightly deeper cream for chapter cards, within the #EFE3C2 family */
   --chapter: oklch(0.87 0.06 84);
@@ -104,14 +104,14 @@
   --secondary-foreground: oklch(0.945 0.04 88);
   --secondary-bright: oklch(0.52 0.155 46.7);
   --secondary-tint: oklch(0.78 0.115 65);
-  --muted: oklch(0.32 0.06 152.4);
-  --muted-foreground: oklch(0.86 0.04 86);
+  --muted: oklch(0.87 0.045 86);
+  --muted-foreground: oklch(0.37 0.05 150);
   --accent: oklch(0.43 0.125 46);
   --accent-foreground: oklch(0.945 0.04 88);
   --destructive: oklch(0.43 0.125 46);
   --destructive-foreground: oklch(0.945 0.04 88);
-  --border: oklch(0.91 0.055 86.5 / 18%);
-  --input: oklch(0.91 0.055 86.5 / 28%);
+  --border: oklch(0.29 0.075 152.4 / 18%);
+  --input: oklch(0.29 0.075 152.4 / 28%);
   --ring: oklch(0.43 0.125 46);
   --chart-1: oklch(0.52 0.155 46.7);
   --chart-2: oklch(0.29 0.075 152.4);
@@ -220,7 +220,8 @@
 @utility card-surface {
   background-color: var(--card);
   border: 1px solid color-mix(in oklab, var(--primary) 16%, transparent);
-  box-shadow: 0 18px 40px -20px oklch(0.1 0.03 152 / 70%);
+  border-radius: 1rem;
+  box-shadow: 0 14px 32px -18px oklch(0.29 0.075 152.4 / 45%);
 }
 
 /* Anything sitting on a cream surface switches back to green text tokens,
@@ -232,7 +233,7 @@
   --foreground: oklch(0.29 0.075 152.4);
   --muted-foreground: oklch(0.37 0.05 150);
   --muted: oklch(0.87 0.045 86);
-  --background: oklch(0.94 0.045 88);
+  --background: oklch(0.95 0.035 88);
   --border: oklch(0.29 0.075 152.4 / 16%);
   --input: oklch(0.29 0.075 152.4 / 22%);
 }
