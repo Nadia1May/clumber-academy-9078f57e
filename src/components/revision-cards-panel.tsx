@@ -5,6 +5,7 @@ import { finishCard, skipCard } from "@/lib/card-deck";
 import { CARD_CONFIDENCE_EVENT, readCardConfidence, setCardConfidence, type Confidence } from "@/lib/card-confidence";
 import type { RevisionCard } from "@/lib/revision-cards.functions";
 import { EXAM_BOARDS, GCSE_SCIENCE_FILTERS, HUB_LEVELS, KS3_YEARS, LEVEL_SUBJECTS, type HubLevel } from "@/lib/worksheet-taxonomy";
+import { PROFILE_EVENT, readStudentProfile } from "@/lib/student-profile";
 
 const RATINGS: { value: Confidence; label: string; className: string }[] = [
   { value: "red", label: "Not yet", className: "bg-secondary" },
@@ -94,6 +95,8 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
   const [triple, setTriple] = useState(false);
   const [focus, setFocus] = useState<"all" | Confidence | "unrated">("all");
   const [ratings, setRatings] = useState<Record<string, Confidence>>({});
+  const [hasProfile, setHasProfile] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     const sync = () => setRatings(readCardConfidence());
@@ -102,6 +105,24 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
     window.addEventListener("storage", sync);
     return () => { window.removeEventListener(CARD_CONFIDENCE_EVENT, sync); window.removeEventListener("storage", sync); };
   }, []);
+
+  useEffect(() => {
+    const apply = () => {
+      const saved = readStudentProfile();
+      setHasProfile(!!saved);
+      if (!saved) return;
+      if ((HUB_LEVELS as readonly string[]).includes(saved.level)) setLevel(saved.level as HubLevel);
+      setBoard(saved.level === "KS3 Science" ? "All Boards" : saved.board || "All Boards");
+      setYear((KS3_YEARS as readonly string[]).includes(saved.year) ? saved.year : "All years");
+      setScience("All sciences");
+      setTopic("All topics");
+    };
+    apply();
+    window.addEventListener(PROFILE_EVENT, apply);
+    return () => window.removeEventListener(PROFILE_EVENT, apply);
+  }, []);
+  const filtersOpen = !hasProfile || showFilters;
+  const summary = [level, level === "KS3 Science" ? year : science, level !== "KS3 Science" ? board : "", topic].filter((v) => v && !v.startsWith("All ")).join(", ");
 
   const scoped = useMemo(() => cards.filter((c) => {
     const levelOk = c.subjects.some((s) => LEVEL_SUBJECTS[level].includes(s));
