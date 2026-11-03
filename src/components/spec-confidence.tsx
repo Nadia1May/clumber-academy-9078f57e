@@ -39,13 +39,14 @@ function RatingButtons({ code, current }: { code: string; current?: SpecRating |
 export function ConfidenceTracker({ publishedIds, board, year = "All years", lessons = [] }: { publishedIds: string[]; board: string; year?: string; lessons?: { id: string; slug: string }[] }) {
   if (board === "") return <Ks3Tracker year={year} lessons={lessons} />;
   if (board !== "OCR") return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">{board === "All Boards" ? "Choose your exam board to see your tracker." : `The ${board} tracker is coming soon.`}</p><p className="mt-2 text-muted-foreground">{board === "All Boards" ? "Pick your board in My learning profile or the roadmap filters. OCR is ready now." : "Right now only the OCR tracker is ready."}</p></div>;
-  return <OcrTracker publishedIds={publishedIds} />;
+  return <OcrTracker publishedIds={publishedIds} lessons={lessons} />;
 }
 
-function OcrTracker({ publishedIds }: { publishedIds: string[] }) {
+function OcrTracker({ publishedIds, lessons }: { publishedIds: string[]; lessons: { id: string; slug: string }[] }) {
   const ratings = useSpecRatings();
   const [view, setView] = useState<"map" | "focus">("map");
-  const lessonsFor = (code: string) => (SPEC_LESSONS[code] ?? []).filter((id) => publishedIds.includes(id));
+  const lessonsFor = (code: string) => [...new Set([...(SPEC_LESSONS[code] ?? []).filter((id) => publishedIds.includes(id)),
+    ...lessons.filter((l) => l.slug.startsWith(`ocr-j250-${code.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-`)).map((l) => l.id)])];
   const all = useMemo(() => OCR_GATEWAY_SPEC.flatMap((s) => s.sections.flatMap((sec) => sec.points.map((p) => ({ ...p, section: sec.title })))), []);
   const rated = all.filter((p) => ratings[p.code]).length;
   const group = (r: SpecRating) => all.filter((p) => ratings[p.code] === r);
