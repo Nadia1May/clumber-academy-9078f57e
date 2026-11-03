@@ -34,7 +34,12 @@ function RatingButtons({ code, current }: { code: string; current?: SpecRating |
   </div>;
 }
 
-export function ConfidenceTracker({ publishedIds }: { publishedIds: string[] }) {
+export function ConfidenceTracker({ publishedIds, board }: { publishedIds: string[]; board: string }) {
+  if (board !== "OCR") return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">{board === "" ? "Exam checklists are for GCSE and A-Level." : board === "All Boards" ? "Choose your exam board to see your checklist." : `The ${board} checklist is coming soon.`}</p><p className="mt-2 text-muted-foreground">{board === "All Boards" ? "Pick your board in My learning profile or the roadmap filters. OCR is ready now." : "Right now only the OCR checklist is ready."}</p></div>;
+  return <OcrTracker publishedIds={publishedIds} />;
+}
+
+function OcrTracker({ publishedIds }: { publishedIds: string[] }) {
   const ratings = useSpecRatings();
   const [view, setView] = useState<"map" | "focus">("map");
   const lessonsFor = (code: string) => (SPEC_LESSONS[code] ?? []).filter((id) => publishedIds.includes(id));
