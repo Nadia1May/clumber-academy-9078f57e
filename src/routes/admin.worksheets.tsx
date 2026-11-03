@@ -4,7 +4,7 @@ import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUp, Check, Copy, FolderCog, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, FolderCog, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -301,6 +301,16 @@ function AdminWorksheets() {
   };
 
   const tree = useMemo(() => curriculumChapters(filtered, topics, filterBoard), [filtered, topics, filterBoard]);
+  const [openBoards, setOpenBoards] = useState<Set<string>>(new Set());
+  /** Admin groups curricula by board: KS3 first, then each exam board, then general. */
+  const boardGroups = (chapters: typeof tree) => {
+    const label = (c: (typeof tree)[number]) =>
+      isKs3Subject(c.subject) ? "KS3 (National Curriculum)" : c.board === GENERAL_TOPIC_BOARD ? "All Boards / General" : c.board;
+    const order = ["KS3 (National Curriculum)", ...EXAM_BOARDS, "All Boards / General"];
+    const map = new Map<string, typeof tree>();
+    chapters.forEach((c) => { const k = label(c); map.set(k, [...(map.get(k) ?? []), c]); });
+    return [...map].sort(([a], [b]) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  };
 
   const suggestLessonNumber = (lessons: Worksheet[]) => {
     const last = lessons[lessons.length - 1];
@@ -728,6 +738,9 @@ function AdminWorksheets() {
               </div>
               <Button variant="brand" className="mt-4" onClick={() => addLessonToTopic(chapterGroup.subject, chapterGroup.title, chapterGroup.lessons, chapterGroup.year, chapterGroup.board)}><Plus /> Add lesson to this topic</Button>
             </>} />
+                </div>}
+              </section>;
+            })}
           </div>
         </>
       )}
