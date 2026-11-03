@@ -15,8 +15,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="sticky top-0 z-50 border-b border-primary/10 bg-background/95 backdrop-blur">
-        <div className="mx-auto grid h-20 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 sm:px-6">
+      <header className="sticky top-0 z-50 border-b border-primary/15 bg-card shadow-card">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6">
           <Link to="/" className="flex min-w-0 items-center gap-3" onClick={() => setOpen(false)}>
             <img src={leafLogo.url} alt="Clumber Academy leaf logo" width={290} height={369} className="h-12 w-auto shrink-0" />
             <span className="min-w-0">
@@ -24,23 +24,25 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <span className="mt-1 block text-xs text-muted-foreground">Your Path, Your Pace.</span>
             </span>
           </Link>
-          <nav aria-label="Main navigation" className="hidden items-center gap-2 md:flex">
-            {links.map((link) => <Link key={link.to} to={link.to} className="rounded-full border border-foreground/25 px-4 py-2 text-sm font-semibold transition-colors hover:bg-foreground/10" activeProps={{ className: "bg-secondary text-secondary-foreground border-secondary" }} activeOptions={link.to === "/" ? { exact: true } : {}}>{link.label}</Link>)}
-            <Button asChild variant="brand" size="lg"><Link to="/contact">Book a free consultation</Link></Button>
-          </nav>
-          <Button variant="ghost" size="icon" className="min-h-11 min-w-11 md:hidden" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
-            {open ? <X /> : <Menu />}
-          </Button>
-        </div>
-        {open && <nav aria-label="Mobile navigation" className="px-5 pb-4 md:hidden">
-          <div className="mx-auto max-w-7xl rounded-xl bg-card p-3 shadow-card">
-            <div className="flex flex-wrap gap-2">
-              {links.map((link) => <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-full border border-primary/25 px-4 text-sm font-semibold transition-colors hover:bg-primary/10" activeProps={{ className: "bg-secondary text-secondary-foreground border-secondary" }} activeOptions={link.to === "/" ? { exact: true } : {}}>{link.label}</Link>)}
-            </div>
-            <Button asChild variant="brand" size="lg" className="mt-3 w-full"><Link to="/contact" onClick={() => setOpen(false)}>Book a free consultation</Link></Button>
+          <div className="flex shrink-0 items-center gap-3">
+            <Button asChild variant="brand" size="lg" className="hidden sm:inline-flex"><Link to="/contact">Book a free consultation</Link></Button>
+            <Button variant="ghost" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>
+              {open ? <X /> : <Menu />}<span>Menu</span>
+            </Button>
           </div>
-        </nav>}
+        </div>
       </header>
+      {open && <div className="fixed inset-0 z-[60]">
+        <button type="button" aria-label="Close menu" className="absolute inset-0 bg-primary/40" onClick={() => setOpen(false)} />
+        <nav id="site-menu" aria-label="Main navigation" className="absolute right-0 top-0 flex h-full w-80 max-w-[85vw] flex-col gap-3 bg-card p-6 shadow-lg">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="font-display text-xl font-extrabold">Menu</p>
+            <Button variant="ghost" size="icon" aria-label="Close menu" onClick={() => setOpen(false)}><X /></Button>
+          </div>
+          {links.map((link) => <Link key={link.to} to={link.to} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl border-2 border-primary/20 px-4 font-semibold transition hover:border-primary/60" activeProps={{ className: "bg-secondary text-secondary-foreground border-secondary" }} activeOptions={link.to === "/" ? { exact: true } : {}}>{link.label}</Link>)}
+          <Button asChild variant="brand" size="lg" className="mt-auto"><Link to="/contact" onClick={() => setOpen(false)}>Book a free consultation</Link></Button>
+        </nav>
+      </div>}
       <main>{children}</main>
       <footer className="mt-20 bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-2 md:items-end">
