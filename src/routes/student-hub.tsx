@@ -20,6 +20,7 @@ import { readWorksheetProgress, type LessonState } from "@/lib/worksheet-progres
 import { listCurriculumTopics, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { RevisionCardsPanel } from "@/components/revision-cards-panel";
+import { ConfidenceTracker } from "@/components/spec-confidence";
 import { StudentProfileCard } from "@/components/student-profile-card";
 import { PROFILE_EVENT, readStudentProfile, type StudentProfile } from "@/lib/student-profile";
 
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/student-hub")({
     { property: "og:description", content: "A calm curriculum roadmap with interactive science lessons at your pace." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: "/student-hub" }] }),
+  validateSearch: (search: Record<string, unknown>): { tab?: "confidence" } => (search["tab"] === "confidence" ? { tab: "confidence" } : {}),
   loader: async () => {
     const [worksheets, cards, topics] = await Promise.all([listPublishedWorksheets(), listPublishedRevisionCards().catch(() => []), listCurriculumTopics()]);
     return { worksheets, cards, topics };
@@ -44,7 +46,7 @@ function StudentHub() {
   const worksheets = Route.useLoaderData({ select: (data) => data?.worksheets ?? [] });
   const cards = Route.useLoaderData({ select: (data) => data?.cards ?? [] });
   const topics = Route.useLoaderData({ select: (data) => data?.topics ?? [] });
-  const [hubTab, setHubTab] = useState<"roadmap" | "cards">("roadmap");
+  const [hubTab, setHubTab] = useState<"roadmap" | "cards" | "confidence">(Route.useSearch().tab ?? "roadmap");
   const [level, setLevel] = useState<HubLevel>("GCSE Science");
   const [science, setScience] = useState<string>("All sciences");
   const [year, setYear] = useState<string>("All years");
@@ -107,8 +109,9 @@ function StudentHub() {
     <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><div role="tablist" aria-label="Student Hub sections" className="flex flex-wrap gap-2">
       <Button role="tab" size="lg" aria-selected={hubTab === "roadmap"} variant={hubTab === "roadmap" ? "default" : "ghost"} onClick={() => setHubTab("roadmap")}>Curriculum roadmap</Button>
       <Button role="tab" size="lg" aria-selected={hubTab === "cards"} variant={hubTab === "cards" ? "default" : "ghost"} onClick={() => setHubTab("cards")}>Revision cards</Button>
+      <Button role="tab" size="lg" aria-selected={hubTab === "confidence"} variant={hubTab === "confidence" ? "default" : "ghost"} onClick={() => setHubTab("confidence")}>Confidence &amp; plan</Button>
     </div></div>
-    {hubTab === "cards" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Revision cards</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p><RevisionCardsPanel cards={cards} /></section> :
+    {hubTab === "confidence" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Confidence &amp; plan</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Tap how each point feels today. Then open "Where do I start?" to see your focus list, with lessons ready to open. Everything stays private on this device.</p><ConfidenceTracker publishedIds={worksheets.map((w) => w.id)} /></section> : hubTab === "cards" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Revision cards</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p><RevisionCardsPanel cards={cards} /></section> :
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display font-extrabold">Curriculum roadmap</h2><p className="mt-2 max-w-2xl text-muted-foreground">Topics are grouped into chapters, with short lessons you can revisit whenever you like.</p></div></div>
       <div className="mt-7 border-y border-primary/15 py-6">
