@@ -26,7 +26,7 @@ export function useSpecRatings() {
   return ratings;
 }
 
-function RatingButtons({ code, current }: { code: string; current?: SpecRating }) {
+function RatingButtons({ code, current }: { code: string; current?: SpecRating | undefined }) {
   return <div className="flex flex-wrap gap-2" role="group" aria-label={`Confidence for ${code}`}>
     {SPEC_RATINGS.map((r) => <button key={r.value} type="button" aria-pressed={current === r.value}
       onClick={() => setSpecRating(code, current === r.value ? null : r.value)}
