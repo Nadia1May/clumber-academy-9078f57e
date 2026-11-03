@@ -125,126 +125,6 @@ export const KS3_SPEC: Ks3Year[] = [
     ]
    },
    {
-    "title": "The Skeletal & Muscular Systems",
-    "points": [
-     {
-      "code": "KS3-structure-of-the-skeleton",
-      "number": "1.1",
-      "title": "Structure of the Skeleton",
-      "slug": "structure-of-the-skeleton",
-      "objectives": [
-       "Name the main bones of the human skeleton.",
-       "Describe the four jobs of the skeleton."
-      ]
-     },
-     {
-      "code": "KS3-bones-and-blood-cells",
-      "number": "1.2",
-      "title": "Bones & Blood Cells",
-      "slug": "bones-and-blood-cells",
-      "objectives": [
-       "Describe the structure of a bone, including bone marrow.",
-       "Explain how bone marrow makes blood cells."
-      ]
-     },
-     {
-      "code": "KS3-joints",
-      "number": "1.3",
-      "title": "Joints",
-      "slug": "joints",
-      "objectives": [
-       "Describe hinge, ball and socket and fixed joints.",
-       "Explain how cartilage and ligaments protect a joint."
-      ]
-     },
-     {
-      "code": "KS3-antagonistic-muscles",
-      "number": "2.1",
-      "title": "Antagonistic Muscles",
-      "slug": "antagonistic-muscles",
-      "objectives": [
-       "Explain how muscles work in pairs to move bones.",
-       "Describe the biceps and triceps as an antagonistic pair."
-      ]
-     },
-     {
-      "code": "KS3-measuring-muscle-force",
-      "number": "2.2",
-      "title": "Measuring Muscle Force",
-      "slug": "measuring-muscle-force",
-      "objectives": [
-       "Describe how to measure the force a muscle exerts.",
-       "Explain how levers in the body increase movement."
-      ]
-     }
-    ]
-   },
-   {
-    "title": "Reproduction in Plants and Humans",
-    "points": [
-     {
-      "code": "KS3-reproductive-systems",
-      "number": "1.1",
-      "title": "Reproductive Systems",
-      "slug": "reproductive-systems",
-      "objectives": [
-       "Name the parts of the male and female reproductive systems.",
-       "Describe the job of each part."
-      ]
-     },
-     {
-      "code": "KS3-the-menstrual-cycle",
-      "number": "1.2",
-      "title": "The Menstrual Cycle",
-      "slug": "the-menstrual-cycle",
-      "objectives": [
-       "Describe the main stages of the menstrual cycle.",
-       "Explain when fertilisation is most likely."
-      ]
-     },
-     {
-      "code": "KS3-fertilisation-and-gestation",
-      "number": "1.3",
-      "title": "Fertilisation & Gestation",
-      "slug": "fertilisation-and-gestation",
-      "objectives": [
-       "Describe how fertilisation happens.",
-       "Explain how the placenta supports a developing foetus."
-      ]
-     },
-     {
-      "code": "KS3-flower-structure",
-      "number": "2.1",
-      "title": "Flower Structure",
-      "slug": "flower-structure",
-      "objectives": [
-       "Name the reproductive parts of a flower.",
-       "Describe the job of the stamen and carpel."
-      ]
-     },
-     {
-      "code": "KS3-pollination-and-fertilisation",
-      "number": "2.2",
-      "title": "Pollination & Fertilisation",
-      "slug": "pollination-and-fertilisation",
-      "objectives": [
-       "Describe insect and wind pollination.",
-       "Explain how fertilisation happens in plants."
-      ]
-     },
-     {
-      "code": "KS3-seed-dispersal",
-      "number": "2.3",
-      "title": "Seed Dispersal",
-      "slug": "seed-dispersal",
-      "objectives": [
-       "Describe ways seeds and fruits are dispersed.",
-       "Explain why seed dispersal helps plants survive."
-      ]
-     }
-    ]
-   },
-   {
     "title": "Ecosystems: Relationships & Feeding",
     "points": [
      {
@@ -595,6 +475,51 @@ export const KS3_SPEC: Ks3Year[] = [
     ]
    },
    {
+    "title": "The Earth, Rocks & Atmosphere",
+    "points": [
+     {
+      "code": "KS3-structure-of-the-earth",
+      "number": "1.1",
+      "title": "Structure of the Earth",
+      "slug": "structure-of-the-earth",
+      "objectives": [
+       "Describe the crust, mantle and core.",
+       "Name the gases in the atmosphere."
+      ]
+     },
+     {
+      "code": "KS3-rocks-and-the-rock-cycle",
+      "number": "1.2",
+      "title": "Rocks & the Rock Cycle",
+      "slug": "rocks-and-the-rock-cycle",
+      "objectives": [
+       "Describe igneous, sedimentary and metamorphic rocks.",
+       "Explain the rock cycle."
+      ]
+     },
+     {
+      "code": "KS3-the-carbon-cycle",
+      "number": "2.1",
+      "title": "The Carbon Cycle",
+      "slug": "the-carbon-cycle",
+      "objectives": [
+       "Describe how carbon moves between stores.",
+       "Explain the role of photosynthesis and respiration."
+      ]
+     },
+     {
+      "code": "KS3-climate-change",
+      "number": "2.2",
+      "title": "Climate Change",
+      "slug": "climate-change",
+      "objectives": [
+       "Explain the greenhouse effect.",
+       "Describe human causes of climate change."
+      ]
+     }
+    ]
+   },
+   {
     "title": "Energy Stores, Fuel & Domestic Use",
     "points": [
      {
@@ -775,6 +700,126 @@ export const KS3_SPEC: Ks3Year[] = [
     ]
    },
    {
+    "title": "The Skeletal & Muscular Systems",
+    "points": [
+     {
+      "code": "KS3-structure-of-the-skeleton",
+      "number": "1.1",
+      "title": "Structure of the Skeleton",
+      "slug": "structure-of-the-skeleton",
+      "objectives": [
+       "Name the main bones of the human skeleton.",
+       "Describe the four jobs of the skeleton."
+      ]
+     },
+     {
+      "code": "KS3-bones-and-blood-cells",
+      "number": "1.2",
+      "title": "Bones & Blood Cells",
+      "slug": "bones-and-blood-cells",
+      "objectives": [
+       "Describe the structure of a bone, including bone marrow.",
+       "Explain how bone marrow makes blood cells."
+      ]
+     },
+     {
+      "code": "KS3-joints",
+      "number": "1.3",
+      "title": "Joints",
+      "slug": "joints",
+      "objectives": [
+       "Describe hinge, ball and socket and fixed joints.",
+       "Explain how cartilage and ligaments protect a joint."
+      ]
+     },
+     {
+      "code": "KS3-antagonistic-muscles",
+      "number": "2.1",
+      "title": "Antagonistic Muscles",
+      "slug": "antagonistic-muscles",
+      "objectives": [
+       "Explain how muscles work in pairs to move bones.",
+       "Describe the biceps and triceps as an antagonistic pair."
+      ]
+     },
+     {
+      "code": "KS3-measuring-muscle-force",
+      "number": "2.2",
+      "title": "Measuring Muscle Force",
+      "slug": "measuring-muscle-force",
+      "objectives": [
+       "Describe how to measure the force a muscle exerts.",
+       "Explain how levers in the body increase movement."
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Reproduction in Plants and Humans",
+    "points": [
+     {
+      "code": "KS3-reproductive-systems",
+      "number": "1.1",
+      "title": "Reproductive Systems",
+      "slug": "reproductive-systems",
+      "objectives": [
+       "Name the parts of the male and female reproductive systems.",
+       "Describe the job of each part."
+      ]
+     },
+     {
+      "code": "KS3-the-menstrual-cycle",
+      "number": "1.2",
+      "title": "The Menstrual Cycle",
+      "slug": "the-menstrual-cycle",
+      "objectives": [
+       "Describe the main stages of the menstrual cycle.",
+       "Explain when fertilisation is most likely."
+      ]
+     },
+     {
+      "code": "KS3-fertilisation-and-gestation",
+      "number": "1.3",
+      "title": "Fertilisation & Gestation",
+      "slug": "fertilisation-and-gestation",
+      "objectives": [
+       "Describe how fertilisation happens.",
+       "Explain how the placenta supports a developing foetus."
+      ]
+     },
+     {
+      "code": "KS3-flower-structure",
+      "number": "2.1",
+      "title": "Flower Structure",
+      "slug": "flower-structure",
+      "objectives": [
+       "Name the reproductive parts of a flower.",
+       "Describe the job of the stamen and carpel."
+      ]
+     },
+     {
+      "code": "KS3-pollination-and-fertilisation",
+      "number": "2.2",
+      "title": "Pollination & Fertilisation",
+      "slug": "pollination-and-fertilisation",
+      "objectives": [
+       "Describe insect and wind pollination.",
+       "Explain how fertilisation happens in plants."
+      ]
+     },
+     {
+      "code": "KS3-seed-dispersal",
+      "number": "2.3",
+      "title": "Seed Dispersal",
+      "slug": "seed-dispersal",
+      "objectives": [
+       "Describe ways seeds and fruits are dispersed.",
+       "Explain why seed dispersal helps plants survive."
+      ]
+     }
+    ]
+   },
+   {
     "title": "Gas Exchange Systems",
     "points": [
      {
@@ -825,71 +870,6 @@ export const KS3_SPEC: Ks3Year[] = [
       "objectives": [
        "Describe the effects of smoking on the lungs.",
        "Explain what happens during an asthma attack."
-      ]
-     }
-    ]
-   },
-   {
-    "title": "Bioenergetics: Respiration & Photosynthesis",
-    "points": [
-     {
-      "code": "KS3-aerobic-respiration",
-      "number": "1.1",
-      "title": "Aerobic Respiration",
-      "slug": "aerobic-respiration",
-      "objectives": [
-       "Write the word equation for aerobic respiration.",
-       "Explain why living things respire."
-      ]
-     },
-     {
-      "code": "KS3-anaerobic-respiration",
-      "number": "1.2",
-      "title": "Anaerobic Respiration",
-      "slug": "anaerobic-respiration",
-      "objectives": [
-       "Write word equations for anaerobic respiration in muscles.",
-       "Compare aerobic and anaerobic respiration."
-      ]
-     },
-     {
-      "code": "KS3-fermentation",
-      "number": "1.3",
-      "title": "Fermentation",
-      "slug": "fermentation",
-      "objectives": [
-       "Describe fermentation in yeast.",
-       "Give uses of fermentation in bread and brewing."
-      ]
-     },
-     {
-      "code": "KS3-photosynthesis",
-      "number": "2.1",
-      "title": "Photosynthesis",
-      "slug": "photosynthesis",
-      "objectives": [
-       "Write the word equation for photosynthesis.",
-       "Explain why plants and algae are the base of food chains."
-      ]
-     },
-     {
-      "code": "KS3-leaf-structure",
-      "number": "2.2",
-      "title": "Leaf Structure",
-      "slug": "leaf-structure",
-      "objectives": [
-       "Describe how a leaf is adapted for photosynthesis.",
-       "Explain the role of stomata."
-      ]
-     },
-     {
-      "code": "KS3-plant-minerals-and-transport",
-      "number": "2.3",
-      "title": "Plant Minerals & Transport",
-      "slug": "plant-minerals-and-transport",
-      "objectives": [
-       "Describe how plants take in water and minerals.",
-       "Explain why plants need nitrates and magnesium."
       ]
      }
     ]
@@ -1010,51 +990,6 @@ export const KS3_SPEC: Ks3Year[] = [
       "objectives": [
        "Describe properties of polymers, ceramics and composites.",
        "Choose a material for a job."
-      ]
-     }
-    ]
-   },
-   {
-    "title": "The Earth, Rocks & Atmosphere",
-    "points": [
-     {
-      "code": "KS3-structure-of-the-earth",
-      "number": "1.1",
-      "title": "Structure of the Earth",
-      "slug": "structure-of-the-earth",
-      "objectives": [
-       "Describe the crust, mantle and core.",
-       "Name the gases in the atmosphere."
-      ]
-     },
-     {
-      "code": "KS3-rocks-and-the-rock-cycle",
-      "number": "1.2",
-      "title": "Rocks & the Rock Cycle",
-      "slug": "rocks-and-the-rock-cycle",
-      "objectives": [
-       "Describe igneous, sedimentary and metamorphic rocks.",
-       "Explain the rock cycle."
-      ]
-     },
-     {
-      "code": "KS3-the-carbon-cycle",
-      "number": "2.1",
-      "title": "The Carbon Cycle",
-      "slug": "the-carbon-cycle",
-      "objectives": [
-       "Describe how carbon moves between stores.",
-       "Explain the role of photosynthesis and respiration."
-      ]
-     },
-     {
-      "code": "KS3-climate-change",
-      "number": "2.2",
-      "title": "Climate Change",
-      "slug": "climate-change",
-      "objectives": [
-       "Explain the greenhouse effect.",
-       "Describe human causes of climate change."
       ]
      }
     ]
@@ -1264,6 +1199,71 @@ export const KS3_SPEC: Ks3Year[] = [
  {
   "year": "Year 9",
   "topics": [
+   {
+    "title": "Bioenergetics: Respiration & Photosynthesis",
+    "points": [
+     {
+      "code": "KS3-aerobic-respiration",
+      "number": "1.1",
+      "title": "Aerobic Respiration",
+      "slug": "aerobic-respiration",
+      "objectives": [
+       "Write the word equation for aerobic respiration.",
+       "Explain why living things respire."
+      ]
+     },
+     {
+      "code": "KS3-anaerobic-respiration",
+      "number": "1.2",
+      "title": "Anaerobic Respiration",
+      "slug": "anaerobic-respiration",
+      "objectives": [
+       "Write word equations for anaerobic respiration in muscles.",
+       "Compare aerobic and anaerobic respiration."
+      ]
+     },
+     {
+      "code": "KS3-fermentation",
+      "number": "1.3",
+      "title": "Fermentation",
+      "slug": "fermentation",
+      "objectives": [
+       "Describe fermentation in yeast.",
+       "Give uses of fermentation in bread and brewing."
+      ]
+     },
+     {
+      "code": "KS3-photosynthesis",
+      "number": "2.1",
+      "title": "Photosynthesis",
+      "slug": "photosynthesis",
+      "objectives": [
+       "Write the word equation for photosynthesis.",
+       "Explain why plants and algae are the base of food chains."
+      ]
+     },
+     {
+      "code": "KS3-leaf-structure",
+      "number": "2.2",
+      "title": "Leaf Structure",
+      "slug": "leaf-structure",
+      "objectives": [
+       "Describe how a leaf is adapted for photosynthesis.",
+       "Explain the role of stomata."
+      ]
+     },
+     {
+      "code": "KS3-plant-minerals-and-transport",
+      "number": "2.3",
+      "title": "Plant Minerals & Transport",
+      "slug": "plant-minerals-and-transport",
+      "objectives": [
+       "Describe how plants take in water and minerals.",
+       "Explain why plants need nitrates and magnesium."
+      ]
+     }
+    ]
+   },
    {
     "title": "Genetics, DNA & Inheritance",
     "points": [
