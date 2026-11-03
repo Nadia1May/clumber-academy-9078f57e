@@ -32,7 +32,7 @@ export const Route = createFileRoute("/student-hub")({
     { property: "og:description", content: "A calm curriculum roadmap with interactive science lessons at your pace." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: "/student-hub" }] }),
-  validateSearch: (search: Record<string, unknown>): { tab?: "confidence" } => (search.tab === "confidence" ? { tab: "confidence" } : {}),
+  validateSearch: (search: Record<string, unknown>): { tab?: "confidence" } => (search["tab"] === "confidence" ? { tab: "confidence" } : {}),
   loader: async () => {
     const [worksheets, cards, topics] = await Promise.all([listPublishedWorksheets(), listPublishedRevisionCards().catch(() => []), listCurriculumTopics()]);
     return { worksheets, cards, topics };
