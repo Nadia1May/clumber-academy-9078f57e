@@ -88,11 +88,18 @@ function OcrTracker({ publishedIds }: { publishedIds: string[] }) {
 }
 
 /** End-of-lesson card: "Re-check" when the student came from the tracker, "Assess" otherwise. */
-export function LessonConfidencePrompt({ lessonId }: { lessonId: string }) {
+export function LessonConfidencePrompt({ lessonId, slug = "" }: { lessonId: string; slug?: string }) {
   const ratings = useSpecRatings();
+  const ks3 = KS3_SPEC.flatMap((y) => y.topics.flatMap((t) => t.points)).find((p) => p.slug === slug);
   const [origin, setOrigin] = useState<ReturnType<typeof readSpecOrigin>>(null);
   useEffect(() => setOrigin(readSpecOrigin(lessonId)), [lessonId]);
   const codes = origin ? [origin.code] : specCodesForLesson(lessonId);
+  if (ks3 && ks3.objectives.length > 0) return <section className="mt-8 rounded-2xl card-surface p-5">
+    <h2 className="text-xl font-bold">How confident do you feel?</h2>
+    <p className="mt-1 text-muted-foreground">Rate each objective. Only you can see this.</p>
+    <ObjectiveRatings code={ks3.code} objectives={ks3.objectives} ratings={ratings} />
+    <Link to="/student-hub" search={{ tab: "confidence" }} className="mt-4 inline-block text-sm font-semibold text-secondary underline">Back to my confidence tracker</Link>
+  </section>;
   if (codes.length === 0) return null;
   return <section className="mt-8 rounded-lg border border-primary/15 bg-card p-5">
     {codes.map((code) => <div key={code} className="grid gap-3">
@@ -104,22 +111,32 @@ export function LessonConfidencePrompt({ lessonId }: { lessonId: string }) {
   </section>;
 }
 
+/** Each learning objective gets its own private rating, stored as "<lesson code>#<index>". */
+export const objectiveCode = (code: string, index: number) => `${code}#${index}`;
+
+function ObjectiveRatings({ code, objectives, ratings }: { code: string; objectives: string[]; ratings: Record<string, SpecRating> }) {
+  return <ul className="mt-3 grid gap-3">{objectives.map((o, i) => <li key={o} className="grid gap-2 rounded-xl border border-primary/10 bg-background p-3">
+    <p>{o}</p><RatingButtons code={objectiveCode(code, i)} current={ratings[objectiveCode(code, i)]} />
+  </li>)}</ul>;
+}
+
 function Ks3Tracker({ year, lessons }: { year: string; lessons: { id: string; slug: string }[] }) {
   const ratings = useSpecRatings();
   const years = KS3_SPEC.filter((y) => year === "All years" || y.year === year);
   const idFor = (slug: string) => lessons.find((l) => l.slug === slug)?.id;
-  const all = years.flatMap((y) => y.topics.flatMap((t) => t.points));
-  const rated = all.filter((p) => ratings[p.code]).length;
+  const all = years.flatMap((y) => y.topics.flatMap((t) => t.points.flatMap((p) => p.objectives.map((_, i) => objectiveCode(p.code, i)))));
+  const rated = all.filter((c) => ratings[c]).length;
+  const topicRated = (pts: { code: string; objectives: string[] }[]) => pts.flatMap((p) => p.objectives.map((_, i) => objectiveCode(p.code, i)));
   return <div className="grid gap-6">
-    <div className="rounded-2xl card-surface p-5"><p className="font-semibold">KS3 Science{year !== "All years" ? `, ${year}` : ", Years 7 to 9"}</p><p className="text-sm text-muted-foreground">{rated} of {all.length} lessons reflected on. No scores, just a map for you.</p></div>
+    <div className="rounded-2xl card-surface p-5"><p className="font-semibold">KS3 Science{year !== "All years" ? `, ${year}` : ", Years 7 to 9"}</p><p className="text-sm text-muted-foreground">{rated} of {all.length} objectives reflected on. No scores, just a map for you.</p></div>
     {years.map((y) => <section key={y.year}>
       <h3 className="mb-3 flex items-center gap-2 font-display font-bold"><FlaskConical className="size-5 text-secondary" />{y.year}</h3>
       <div className="grid gap-2">{y.topics.map((t) => <details key={t.title} className="group rounded-2xl card-surface">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold"><span className="min-w-0">{t.title}</span><span className="flex shrink-0 items-center gap-2 text-sm font-normal text-muted-foreground">{t.points.filter((p) => ratings[p.code]).length}/{t.points.length}<ChevronDown className="size-4 transition-transform group-open:rotate-180" /></span></summary>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold"><span className="min-w-0">{t.title}</span><span className="flex shrink-0 items-center gap-2 text-sm font-normal text-muted-foreground">{topicRated(t.points).filter((c) => ratings[c]).length}/{topicRated(t.points).length}<ChevronDown className="size-4 transition-transform group-open:rotate-180" /></span></summary>
         <ul className="grid gap-2 px-4 pb-4">{[...t.points].sort((a, b) => compareLessons({ lesson_number: a.number, lesson_order: 0, title: a.title }, { lesson_number: b.number, lesson_order: 0, title: b.title })).map((p) => { const id = idFor(p.slug); return <li key={p.code} className="grid gap-3 rounded-xl bg-background p-4">
           <p className="font-semibold"><span className="text-secondary">{p.number}</span> {p.title}</p>
-          {p.objectives.length > 0 && <ul className="list-disc pl-5 text-muted-foreground">{p.objectives.map((o) => <li key={o}>{o}</li>)}</ul>}
-          <div className="flex flex-wrap items-center justify-between gap-2"><RatingButtons code={p.code} current={ratings[p.code]} />
+          <ObjectiveRatings code={p.code} objectives={p.objectives} ratings={ratings} />
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {id ? <Button asChild size="sm" variant="brand"><Link to="/worksheets/$id" params={{ id }} onClick={() => rememberSpecOrigin({ code: p.code, lessonId: id, rating: ratings[p.code] ?? null })}>Open lesson</Link></Button> : <span className="text-sm text-muted-foreground">Lesson coming soon</span>}</div>
         </li>; })}</ul>
       </details>)}</div>
