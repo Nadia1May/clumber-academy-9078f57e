@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { compareLessons } from "@/lib/worksheet-taxonomy";
 import { KS3_SPEC } from "@/lib/ks3-spec";
 import { OCR_GATEWAY_SPEC } from "@/lib/ocr-gateway-spec";
+import { AQA_COMBINED_SPEC } from "@/lib/aqa-combined-spec";
 import {
   SPEC_EVENT, SPEC_LESSONS, SPEC_RATINGS, clearSpecRatings, ratingLabel, readSpecOrigin, readSpecRatings,
   rememberSpecOrigin, setSpecRating, specCodesForLesson, type SpecRating,
@@ -38,7 +39,8 @@ function RatingButtons({ code, current }: { code: string; current?: SpecRating |
 
 export function ConfidenceTracker({ publishedIds, board, year = "All years", lessons = [] }: { publishedIds: string[]; board: string; year?: string; lessons?: { id: string; slug: string }[] }) {
   if (board === "") return <Ks3Tracker year={year} lessons={lessons} />;
-  if (board !== "OCR") return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">{board === "All Boards" ? "Choose your exam board to see your tracker." : `The ${board} tracker is coming soon.`}</p><p className="mt-2 text-muted-foreground">{board === "All Boards" ? "Pick your board in My learning profile or the roadmap filters. OCR is ready now." : "Right now only the OCR tracker is ready."}</p></div>;
+  if (board === "AQA") return <AqaTracker publishedIds={publishedIds} />;
+  if (board !== "OCR") return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">{board === "All Boards" ? "Choose your exam board to see your tracker." : `The ${board} tracker is coming soon.`}</p><p className="mt-2 text-muted-foreground">{board === "All Boards" ? "Pick your board in My learning profile or the roadmap filters. OCR and AQA are ready now." : "Right now the OCR and AQA trackers are ready."}</p></div>;
   return <OcrTracker publishedIds={publishedIds} lessons={lessons} />;
 }
 
@@ -139,6 +141,28 @@ function Ks3Tracker({ year, lessons }: { year: string; lessons: { id: string; sl
           <ObjectiveRatings code={p.code} objectives={p.objectives} ratings={ratings} />
           <div className="flex flex-wrap items-center justify-end gap-2">
             {id ? <Button asChild size="sm" variant="brand"><Link to="/worksheets/$id" params={{ id }} onClick={() => rememberSpecOrigin({ code: p.code, lessonId: id, rating: ratings[p.code] ?? null })}>Open lesson</Link></Button> : <span className="text-sm text-muted-foreground">Lesson coming soon</span>}</div>
+        </li>; })}</ul>
+      </details>)}</div>
+    </section>)}
+  </div>;
+}
+
+/** AQA points keep AQA's own wording so students recognise them; lessons are shared with OCR where content matches. */
+function AqaTracker({ publishedIds }: { publishedIds: string[] }) {
+  const ratings = useSpecRatings();
+  const all = useMemo(() => AQA_COMBINED_SPEC.flatMap((s) => s.sections.flatMap((sec) => sec.points)), []);
+  const code = (c: string) => `AQA ${c}`;
+  const rated = all.filter((p) => ratings[code(p.code)]).length;
+  return <div className="grid gap-4">
+    <div className="rounded-2xl card-surface p-5"><p className="font-semibold">AQA Combined Science: Trilogy (8464)</p><p className="text-sm text-muted-foreground">{rated} of {all.length} points reflected on. No scores, just a map for you.</p></div>
+    {AQA_COMBINED_SPEC.map((subject) => <section key={subject.id}>
+      <h3 className="mb-3 flex items-center gap-2 font-display font-bold"><FlaskConical className="size-5 text-secondary" />{subject.name}</h3>
+      <div className="grid gap-2">{subject.sections.map((sec) => <details key={sec.id} className="group rounded-2xl card-surface">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold"><span className="min-w-0">{sec.title}</span><span className="flex shrink-0 items-center gap-2 text-sm font-normal text-muted-foreground">{sec.points.filter((p) => ratings[code(p.code)]).length}/{sec.points.length}<ChevronDown className="size-4 transition-transform group-open:rotate-180" /></span></summary>
+        <ul className="grid gap-2 px-4 pb-4">{sec.points.map((p) => { const ids = p.lessons.filter((id) => publishedIds.includes(id)); return <li key={p.code} className="grid gap-3 rounded-xl bg-background p-4">
+          <p><span className="font-bold text-secondary">{p.code}</span> {p.text}{p.higher && <span className="ml-2 rounded-full border border-primary/20 px-2 py-0.5 text-sm">Higher only</span>}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2"><RatingButtons code={code(p.code)} current={ratings[code(p.code)]} />
+            <div className="flex flex-wrap gap-2">{ids.length === 0 ? <span className="text-sm text-muted-foreground">Lesson coming soon</span> : ids.map((id, i) => <Button key={id} asChild size="sm" variant="brand"><Link to="/worksheets/$id" params={{ id }} onClick={() => rememberSpecOrigin({ code: code(p.code), lessonId: id, rating: ratings[code(p.code)] ?? null })}>Confidence booster {ids.length > 1 ? i + 1 : ""}</Link></Button>)}</div></div>
         </li>; })}</ul>
       </details>)}</div>
     </section>)}
