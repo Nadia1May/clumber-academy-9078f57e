@@ -139,9 +139,14 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
   const shown = inTopic.filter((c) => focus === "all" || (focus === "unrated" ? !ratings[c.id] : ratings[c.id] === focus));
 
   return <div>
-    <div className="border-y border-primary/15 py-6">
+    {!filtersOpen && <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
+      <p className="text-sm"><span className="font-semibold">Showing:</span> {summary}</p>
+      <Button variant="ghost" size="sm" aria-expanded={false} onClick={() => setShowFilters(true)}>Change filters</Button>
+    </div>}
+    {filtersOpen && <div className="border-y border-primary/15 py-6">
+      {hasProfile && <div className="mb-4 flex justify-end"><Button variant="ghost" size="sm" aria-expanded onClick={() => setShowFilters(false)}>Hide filters</Button></div>}
       <p className="text-sm font-semibold">Choose your level</p>
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} className="shrink-0" aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); setYear("All years"); setTopic("All topics"); }}>{tab}</Button>)}</div>
+      <div className="mt-3 flex flex-wrap gap-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); setYear("All years"); setTopic("All topics"); if (tab === "KS3 Science") setBoard("All Boards"); }}>{tab}</Button>)}</div>
       {level === "KS3 Science" && <><p className="mt-5 text-sm font-semibold">Choose your year</p><div className="mt-3 flex flex-wrap gap-2">{["All years", ...KS3_YEARS].map((o) => <Button key={o} size="sm" variant={year === o ? "default" : "ghost"} aria-pressed={year === o} onClick={() => setYear(o)}>{o}</Button>)}</div></>}
       {level === "GCSE Science" && <>
         <p className="mt-5 text-sm font-semibold">Narrow to a science (optional)</p>
@@ -151,10 +156,10 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
           <Button size="sm" variant={triple ? "default" : "ghost"} aria-pressed={triple} onClick={() => setTriple((v) => !v)}>{triple ? "Triple Science cards: on" : "Include Triple Science cards"}</Button>
         </div>
       </>}
-      <p className="mt-5 text-sm font-semibold">Exam board (optional)</p>
-      <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((o) => <Button key={o} size="sm" variant={board === o ? "brand" : "ghost"} aria-pressed={board === o} onClick={() => setBoard(o)}>{o}</Button>)}</div>
+      {level !== "KS3 Science" && <><p className="mt-5 text-sm font-semibold">Exam board (optional)</p>
+      <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((o) => <Button key={o} size="sm" variant={board === o ? "brand" : "ghost"} aria-pressed={board === o} onClick={() => setBoard(o)}>{o}</Button>)}</div></>}
       {topics.length > 0 && <><p className="mt-5 text-sm font-semibold">Topic</p><div className="mt-3 flex flex-wrap gap-2">{["All topics", ...topics].map((o) => <Button key={o} size="sm" variant={topic === o ? "default" : "ghost"} aria-pressed={topic === o} onClick={() => setTopic(o)}>{o}</Button>)}</div></>}
-    </div>
+    </div>}
     {inTopic.length > 0 && <div className="mt-6 flex flex-wrap gap-2">
       {([["all", `All (${inTopic.length})`], ["red", `Not yet (${count("red")})`], ["amber", `Getting there (${count("amber")})`], ["green", `Feeling good (${count("green")})`], ["unrated", "Not rated"]] as const).map(([v, label]) => <Button key={v} size="sm" variant={focus === v ? "default" : "ghost"} aria-pressed={focus === v} onClick={() => setFocus(v)}>{label}</Button>)}
     </div>}
