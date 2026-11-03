@@ -642,7 +642,25 @@ function AdminWorksheets() {
                 No worksheets match this view yet.
               </p>
             )}
-            <CurriculumTree chapters={tree} renderLessons={(chapterGroup) => <>
+            {boardGroups(tree).map(([boardLabel, boardChapters]) => {
+              const open = openBoards.has(boardLabel);
+              const lessonsInBoard = new Map(boardChapters.flatMap((c) => c.lessons).map((l) => [l.id, l]));
+              const drafts = [...lessonsInBoard.values()].filter((l) => !l.published).length;
+              return <section key={boardLabel} className="grid gap-4">
+                <Button
+                  variant="ghost"
+                  aria-expanded={open}
+                  onClick={() => setOpenBoards((current) => { const next = new Set(current); if (next.has(boardLabel)) next.delete(boardLabel); else next.add(boardLabel); return next; })}
+                  className="card-surface h-auto min-h-16 w-full justify-between gap-4 whitespace-normal rounded-2xl px-6 py-4 text-left"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-display text-2xl font-extrabold">{boardLabel}</span>
+                    <span className="mt-1 block text-sm font-normal text-muted-foreground">{lessonsInBoard.size} {lessonsInBoard.size === 1 ? "lesson" : "lessons"} ({drafts} {drafts === 1 ? "draft" : "drafts"})</span>
+                  </span>
+                  <ChevronDown className={`shrink-0 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
+                </Button>
+                {open && <div className="border-l-4 border-secondary/40 pl-3 sm:pl-5">
+            <CurriculumTree chapters={boardChapters} renderLessons={(chapterGroup) => <>
               <div className="grid gap-5">
                 {lessonSections(chapterGroup.lessons).map((section) => <div key={section.title} className="grid gap-2">
                   {section.title && <h4 className="border-b border-primary/20 py-3 text-lg font-bold">{section.title}</h4>}
