@@ -219,9 +219,23 @@
 /* Cream cards float on the green canvas with a crisp edge and deep shadow. */
 @utility card-surface {
   background-color: var(--card);
-  border: 1px solid color-mix(in oklab, var(--primary) 16%, transparent);
+  border: 1px solid oklch(0.52 0.155 46.7 / 22%);
   border-radius: 1rem;
-  box-shadow: 0 14px 32px -18px oklch(0.29 0.075 152.4 / 45%);
+  box-shadow:
+    0 1px 2px oklch(0.43 0.125 46 / 12%),
+    0 6px 14px -6px oklch(0.43 0.125 46 / 22%),
+    0 18px 36px -18px oklch(0.29 0.075 152.4 / 40%);
+}
+
+/* Warm terracotta anchor stripe along the top of key cards */
+.bg-card, .card-surface, .bg-chapter {
+  box-shadow:
+    0 1px 2px oklch(0.43 0.125 46 / 12%),
+    0 6px 14px -6px oklch(0.43 0.125 46 / 22%),
+    0 18px 36px -18px oklch(0.29 0.075 152.4 / 40%);
+}
+section.bg-card, section.card-surface, article.card-surface, section.bg-chapter {
+  border-top: 4px solid var(--secondary-bright);
 }
 
 /* Anything sitting on a cream surface switches back to green text tokens,

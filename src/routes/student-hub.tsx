@@ -57,6 +57,7 @@ function StudentHub() {
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
   const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     const apply = () => {
@@ -116,7 +117,12 @@ function StudentHub() {
     {hubTab === "week" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">My week &amp; marble jar</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Fill your week from the menu, at your own pace. Everything stays private on this device.</p><WeeklyMenu /></section> : hubTab === "confidence" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Confidence &amp; plan</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Tap how each point feels today. Then open "Where do I start?" to see your focus list, with lessons ready to open. Everything stays private on this device.</p><ConfidenceTracker publishedIds={worksheets.map((w) => w.id)} /></section> : hubTab === "cards" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Revision cards</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p><RevisionCardsPanel cards={cards} /></section> :
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display font-extrabold">Curriculum roadmap</h2><p className="mt-2 max-w-2xl text-muted-foreground">Topics are grouped into chapters, with short lessons you can revisit whenever you like.</p></div></div>
-      <div className="mt-7 border-y border-primary/15 py-6">
+      {profile && !showFilters && <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
+        <p className="text-sm"><span className="font-semibold">Showing:</span> {[level, level === "KS3 Science" ? year : science, level !== "KS3 Science" ? board : ""].filter((v) => v && v !== "All years" && v !== "All sciences").join(", ")}</p>
+        <Button variant="ghost" size="sm" aria-expanded={false} onClick={() => setShowFilters(true)}>Change filters</Button>
+      </div>}
+      {(!profile || showFilters) && <div className="mt-7 border-y border-primary/15 py-6">
+        {profile && <div className="mb-4 flex justify-end"><Button variant="ghost" size="sm" aria-expanded onClick={() => setShowFilters(false)}>Hide filters</Button></div>}
         <p className="text-sm font-semibold">Choose your level</p>
         <div className="mt-3 flex gap-2 overflow-x-auto pb-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} className="shrink-0" aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); setYear("All years"); if (tab === "KS3 Science") setBoard("All Boards"); }}>{tab}</Button>)}</div>
         {level === "KS3 Science" && <>
@@ -141,7 +147,7 @@ function StudentHub() {
         </>}
         {level !== "KS3 Science" && <><p className="mt-5 text-sm font-semibold">Exam board (optional, leave on All Boards if unsure)</p>
         <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((option) => <Button key={option} variant={board === option ? "brand" : "ghost"} size="sm" aria-pressed={board === option} onClick={() => setBoard(option)}>{option}</Button>)}</div></>}
-      </div>
+      </div>}
       {chapters.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">Lessons for this specification are being crafted! In the meantime, explore our core topics above.</p> : <div className="mt-8"><CurriculumTree chapters={chapters} renderLessons={(chapter, chapterIndex) => <div className="grid gap-5">
         {lessonSections(chapter.lessons).map((section) => <div key={section.title} className="grid gap-2">
           {section.title && <h4 className="border-b border-primary/20 py-3 text-lg font-bold">{section.title}</h4>}
