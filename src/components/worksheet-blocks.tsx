@@ -818,7 +818,7 @@ function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "ann
         {block.intro || "Tap each numbered pin on the diagram to reveal its label. Take them in any order."}
       </p>
       {block.image ? (
-        <div className="relative mt-5 inline-block max-w-full">
+        <div ref={stageRef} className="relative mt-5 inline-block max-w-full">
           <img
             src={block.image}
             alt={block.title || "Diagram to label"}
@@ -830,7 +830,11 @@ function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "ann
             const placeAbove = p.y > 65;
             const placeBelow = p.y < 25;
             return (
-              <div key={index} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+              <div
+                key={index}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 ${isOpen ? "z-30" : "z-10"}`}
+                style={{ left: `${p.x}%`, top: `${p.y}%` }}
+              >
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -850,7 +854,7 @@ function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "ann
                 {isOpen && (
                   <div
                     role="status"
-                    className={`absolute z-10 w-52 max-w-[60vw] rounded-lg border border-primary/15 bg-card p-3 text-left shadow-card ${
+                    className={`absolute z-40 w-52 max-w-[60vw] rounded-lg border border-primary/15 bg-card p-3 text-left shadow-card ${
                       placeLeft ? "right-full mr-3" : "left-full ml-3"
                     } ${placeAbove ? "bottom-0" : placeBelow ? "top-0" : "top-1/2 -translate-y-1/2"}`}
                   >
