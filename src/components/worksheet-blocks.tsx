@@ -389,11 +389,12 @@ function McqBlock({ block }: { block: Extract<WorksheetBlock, { kind: "mcq" }> }
 
 /** Deterministic shuffle so server and client render the same order. */
 const seededOrder = (seed: string, length: number) => {
+  // Keep the hash an unsigned 32-bit integer so indices are never negative or fractional.
   let h = 2166136261;
-  for (const char of seed) h = (h ^ char.charCodeAt(0)) * 16777619;
+  for (const char of seed) h = Math.imul(h ^ char.charCodeAt(0), 16777619) >>> 0;
   const order = Array.from({ length }, (_, i) => i);
   for (let i = order.length - 1; i > 0; i -= 1) {
-    h = (h * 1103515245 + 12345) % 2147483648;
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
     const j = h % (i + 1);
     [order[i], order[j]] = [order[j]!, order[i]!];
   }
