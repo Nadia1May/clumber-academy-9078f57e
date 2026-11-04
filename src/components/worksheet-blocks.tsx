@@ -796,18 +796,19 @@ function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "ann
   // Tapping anywhere off the diagram, or pressing Escape, puts the open label away.
   useEffect(() => {
     if (openPin === null) return;
-    const dismiss = (event: PointerEvent | KeyboardEvent) => {
-      if (event instanceof KeyboardEvent && event.key !== "Escape") return;
+    const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
       if (target && stageRef.current?.contains(target)) return;
       setOpenPin(null);
     };
-    const onKey = (event: KeyboardEvent) => dismiss(event);
-    document.addEventListener("pointerdown", dismiss);
-    document.addEventListener("keydown", onKey);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenPin(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("pointerdown", dismiss);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
     };
   }, [openPin]);
 
