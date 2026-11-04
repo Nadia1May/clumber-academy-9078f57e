@@ -791,7 +791,6 @@ function RagBlock({ block, worksheet }: { block: Extract<WorksheetBlock, { kind:
 function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "annotator" }> }) {
   const [openPin, setOpenPin] = useState<number | null>(null);
   const [revealed, setRevealed] = useState<number[]>([]);
-  const pin = openPin === null ? null : block.pins[openPin];
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
