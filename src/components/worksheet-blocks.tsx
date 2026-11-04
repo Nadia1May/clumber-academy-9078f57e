@@ -906,8 +906,8 @@ function CategorySortBlock({ block }: { block: Extract<WorksheetBlock, { kind: "
       </p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {itemOrder.map((itemIndex) => {
-          const item = block.items[itemIndex]!;
-          if (itemIndex in placed) return null;
+          const item = block.items[itemIndex];
+          if (!item || itemIndex in placed) return null;
           return (
             <button
               key={itemIndex}
@@ -939,7 +939,8 @@ function CategorySortBlock({ block }: { block: Extract<WorksheetBlock, { kind: "
               {Object.entries(placed)
                 .filter(([, b]) => b === binIndex)
                 .map(([itemIndex]) => {
-                  const item = block.items[Number(itemIndex)]!;
+                  const item = block.items[Number(itemIndex)];
+                  if (!item) return null;
                   return (
                     <p key={itemIndex} className="rounded-lg border border-primary/20 bg-primary/10 px-3 py-2 text-sm">
                       {item.text || "Image card"}
