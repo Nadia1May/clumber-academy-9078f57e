@@ -389,11 +389,12 @@ function McqBlock({ block }: { block: Extract<WorksheetBlock, { kind: "mcq" }> }
 
 /** Deterministic shuffle so server and client render the same order. */
 const seededOrder = (seed: string, length: number) => {
+  // Keep the hash an unsigned 32-bit integer so indices are never negative or fractional.
   let h = 2166136261;
-  for (const char of seed) h = (h ^ char.charCodeAt(0)) * 16777619;
+  for (const char of seed) h = Math.imul(h ^ char.charCodeAt(0), 16777619) >>> 0;
   const order = Array.from({ length }, (_, i) => i);
   for (let i = order.length - 1; i > 0; i -= 1) {
-    h = (h * 1103515245 + 12345) % 2147483648;
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
     const j = h % (i + 1);
     [order[i], order[j]] = [order[j]!, order[i]!];
   }
@@ -905,8 +906,8 @@ function CategorySortBlock({ block }: { block: Extract<WorksheetBlock, { kind: "
       </p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {itemOrder.map((itemIndex) => {
-          const item = block.items[itemIndex]!;
-          if (itemIndex in placed) return null;
+          const item = block.items[itemIndex];
+          if (!item || itemIndex in placed) return null;
           return (
             <button
               key={itemIndex}
@@ -938,7 +939,8 @@ function CategorySortBlock({ block }: { block: Extract<WorksheetBlock, { kind: "
               {Object.entries(placed)
                 .filter(([, b]) => b === binIndex)
                 .map(([itemIndex]) => {
-                  const item = block.items[Number(itemIndex)]!;
+                  const item = block.items[Number(itemIndex)];
+                  if (!item) return null;
                   return (
                     <p key={itemIndex} className="rounded-lg border border-primary/20 bg-primary/10 px-3 py-2 text-sm">
                       {item.text || "Image card"}
