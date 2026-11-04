@@ -791,6 +791,26 @@ function RagBlock({ block, worksheet }: { block: Extract<WorksheetBlock, { kind:
 function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "annotator" }> }) {
   const [openPin, setOpenPin] = useState<number | null>(null);
   const [revealed, setRevealed] = useState<number[]>([]);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  // Tapping anywhere off the diagram, or pressing Escape, puts the open label away.
+  useEffect(() => {
+    if (openPin === null) return;
+    const dismiss = (event: PointerEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent && event.key !== "Escape") return;
+      const target = event.target as Node | null;
+      if (target && stageRef.current?.contains(target)) return;
+      setOpenPin(null);
+    };
+    const onKey = (event: KeyboardEvent) => dismiss(event);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openPin]);
+
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
