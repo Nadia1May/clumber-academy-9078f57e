@@ -800,38 +800,51 @@ function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "ann
       </p>
       {block.image ? (
         <div className="relative mt-5 inline-block max-w-full">
-          <img src={block.image} alt={block.title || "Diagram to label"} className="w-full rounded-lg border border-primary/10" />
-          {block.pins.map((p, index) => (
-            <button
-              key={index}
-              type="button"
-              aria-label={`Pin ${index + 1}${revealed.includes(index) ? `, ${p.label}` : ""}`}
-              onClick={() => {
-                setOpenPin(index);
-                setRevealed((current) => (current.includes(index) ? current : [...current, index]));
-              }}
-              style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              className={`absolute flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-sm font-bold shadow-sm transition-colors ${
-                revealed.includes(index)
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-secondary bg-secondary text-secondary-foreground hover:bg-secondary/90"
-              }`}
-            >
-              {index + 1}
-            </button>
-          ))}
+          <img
+            src={block.image}
+            alt={block.title || "Diagram to label"}
+            className="max-h-[70vh] w-auto max-w-full rounded-lg border border-primary/10"
+          />
+          {block.pins.map((p, index) => {
+            const isOpen = openPin === index;
+            const placeLeft = p.x > 55;
+            const placeAbove = p.y > 65;
+            const placeBelow = p.y < 25;
+            return (
+              <div key={index} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-label={`Pin ${index + 1}${revealed.includes(index) ? `, ${p.label}` : ""}`}
+                  onClick={() => {
+                    setOpenPin(isOpen ? null : index);
+                    setRevealed((current) => (current.includes(index) ? current : [...current, index]));
+                  }}
+                  className={`flex size-9 items-center justify-center rounded-full border text-sm font-bold shadow-sm transition-colors ${
+                    revealed.includes(index)
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-secondary bg-secondary text-secondary-foreground hover:bg-secondary/90"
+                  }`}
+                >
+                  {index + 1}
+                </button>
+                {isOpen && (
+                  <div
+                    role="status"
+                    className={`absolute z-10 w-52 max-w-[60vw] rounded-lg border border-primary/15 bg-card p-3 text-left shadow-card ${
+                      placeLeft ? "right-full mr-3" : "left-full ml-3"
+                    } ${placeAbove ? "bottom-0" : placeBelow ? "top-0" : "top-1/2 -translate-y-1/2"}`}
+                  >
+                    <p className="font-semibold">{p.label || `Pin ${index + 1}`}</p>
+                    {p.note && <RichText className="mt-1 text-sm text-foreground/85" text={p.note} />}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       ) : (
         <p className="mt-4 text-sm text-muted-foreground">This diagram has not been added yet.</p>
-      )}
-      {pin && (
-        <div aria-live="polite" className="mt-4 flex gap-3 rounded-lg border border-primary/15 bg-background p-4">
-          <Sparkles className="mt-0.5 size-5 shrink-0 text-secondary" />
-          <div>
-            <p className="font-semibold">{pin.label || `Pin ${(openPin ?? 0) + 1}`}</p>
-            {pin.note && <RichText className="mt-1 text-foreground/85" text={pin.note} />}
-          </div>
-        </div>
       )}
       {block.pins.length > 0 && revealed.length === block.pins.length && (
         <p aria-live="polite" className="mt-4 rounded-lg border border-primary/20 bg-primary/10 p-4 font-medium">
