@@ -38,7 +38,25 @@ function RatingButtons({ code, current }: { code: string; current?: SpecRating |
   </div>;
 }
 
-type Lesson = { id: string; slug: string; description?: string };
+type Lesson = { id: string; slug: string; description?: string; title?: string; lesson_number?: string; chapter_title?: string; year_group?: string; subjects?: string[] };
+
+/** The KS3 tracker is built from the published KS3 lessons themselves, so deleting or adding a lesson updates it.
+ *  Codes reuse the starter list where the slug matches, so earlier ratings are kept. */
+function ks3TrackerYears(lessons: Lesson[], year: string) {
+  const spec = KS3_SPEC.flatMap((y) => y.topics.flatMap((t, ti) => t.points.map((p) => ({ ...p, ti }))));
+  const ks3 = lessons.filter((l) => l.subjects?.includes("KS3 Science") && l.year_group && (year === "All years" || l.year_group === year));
+  const yearOrder = ["Year 7", "Year 8", "Year 9"];
+  return [...new Set(ks3.map((l) => l.year_group!))].sort((a, b) => yearOrder.indexOf(a) - yearOrder.indexOf(b)).map((y) => {
+    const inYear = ks3.filter((l) => l.year_group === y);
+    const topicOf = (l: Lesson) => l.chapter_title?.trim() || "General";
+    const topicRank = (title: string) => Math.min(...inYear.filter((l) => topicOf(l) === title).map((l) => parseFloat(l.lesson_number || "999") || 999));
+    const titles = [...new Set(inYear.map(topicOf))].sort((a, b) => topicRank(a) - topicRank(b));
+    return { year: y, topics: titles.map((title) => ({ title, points: inYear.filter((l) => topicOf(l) === title).map((l) => {
+      const match = spec.find((p) => p.slug === l.slug);
+      return { code: match?.code ?? `KS3-${l.slug}`, number: l.lesson_number ?? "", title: l.title ?? "", slug: l.slug, objectives: learningObjectives(l.description ?? "") };
+    }).filter((p) => p.objectives.length > 0) })).filter((t) => t.points.length > 0) };
+  }).filter((y) => y.topics.length > 0);
+}
 
 export function ConfidenceTracker({ publishedIds, board, year = "All years", lessons = [] }: { publishedIds: string[]; board: string; year?: string; lessons?: Lesson[] }) {
   if (board === "") return <Ks3Tracker year={year} lessons={lessons} />;
@@ -129,10 +147,7 @@ function ObjectiveRatings({ code, objectives, ratings }: { code: string; objecti
 function Ks3Tracker({ year, lessons }: { year: string; lessons: Lesson[] }) {
   const ratings = useSpecRatings();
   // Lesson objectives saved in the editor win over the starter list, so the tracker always matches the lessons.
-  const years = KS3_SPEC.filter((y) => year === "All years" || y.year === year).map((y) => ({ ...y, topics: y.topics.map((t) => ({ ...t, points: t.points.map((p) => {
-    const saved = learningObjectives(lessons.find((l) => l.slug === p.slug)?.description ?? "");
-    return saved.length ? { ...p, objectives: saved } : p;
-  }) })) }));
+  const years = ks3TrackerYears(lessons, year);
   const idFor = (slug: string) => lessons.find((l) => l.slug === slug)?.id;
   const all = years.flatMap((y) => y.topics.flatMap((t) => t.points.flatMap((p) => p.objectives.map((_, i) => objectiveCode(p.code, i)))));
   const rated = all.filter((c) => ratings[c]).length;
