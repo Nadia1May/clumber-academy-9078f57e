@@ -137,9 +137,22 @@ function Ks3Tracker({ year, lessons }: { year: string; lessons: Lesson[] }) {
   const all = years.flatMap((y) => y.topics.flatMap((t) => t.points.flatMap((p) => p.objectives.map((_, i) => objectiveCode(p.code, i)))));
   const rated = all.filter((c) => ratings[c]).length;
   const topicRated = (pts: { code: string; objectives: string[] }[]) => pts.flatMap((p) => p.objectives.map((_, i) => objectiveCode(p.code, i)));
+  const [view, setView] = useState<"map" | "focus">("map");
+  const items = years.flatMap((y) => y.topics.flatMap((t) => t.points.flatMap((p) => p.objectives.map((o, i) => ({ key: objectiveCode(p.code, i), text: o, point: p })))));
+  const group = (r: SpecRating) => items.filter((it) => ratings[it.key] === r);
   return <div className="grid gap-6">
-    <div className="rounded-2xl card-surface p-5"><p className="font-semibold">KS3 Science{year !== "All years" ? `, ${year}` : ", Years 7 to 9"}</p><p className="text-sm text-muted-foreground">{rated} of {all.length} objectives reflected on. No scores, just a map for you.</p></div>
-    {years.map((y) => <section key={y.year}>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl card-surface p-5"><div><p className="font-semibold">KS3 Science{year !== "All years" ? `, ${year}` : ", Years 7 to 9"}</p><p className="text-sm text-muted-foreground">{rated} of {all.length} objectives reflected on. No scores, just a map for you.</p></div>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant={view === "map" ? "default" : "ghost"} aria-pressed={view === "map"} onClick={() => setView("map")}>Confidence map</Button>
+        <Button size="sm" variant={view === "focus" ? "default" : "ghost"} aria-pressed={view === "focus"} onClick={() => setView("focus")}>Where do I start?</Button>
+      </div></div>
+    {view === "focus" ? ([["notyet", "Priority focus", "Pick two or three of these for your next session. No need to tackle them all."], ["almost", "Quick wins", "The foundation is there. A short recall or practice will lock these in."], ["gotit", "Secured strengths", "Lovely work. These feel solid."]] as const).map(([r, title, note]) => <section key={r} className="rounded-2xl card-surface p-5">
+      <h3 className="font-display font-bold">{title} ({group(r).length})</h3><p className="mt-1 text-sm text-muted-foreground">{note}</p>
+      {group(r).length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Nothing here yet. Rate some objectives in your confidence map first.</p> : <ul className="mt-4 grid gap-3">{group(r).map((it) => { const id = idFor(it.point.slug); return <li key={it.key} className="grid gap-2 rounded-xl bg-background p-4">
+        <p className="text-sm text-muted-foreground"><span className="font-semibold text-secondary">{it.point.number}</span> {it.point.title}</p><p>{it.text}</p>
+        <div className="flex flex-wrap items-center gap-2">{id ? <Button asChild size="sm" variant="brand"><Link to="/worksheets/$id" params={{ id }} onClick={() => rememberSpecOrigin({ code: it.point.code, lessonId: id, rating: ratings[it.key] ?? null })}>Open lesson</Link></Button> : r !== "gotit" && <span className="text-sm text-muted-foreground">Lesson coming soon</span>}</div>
+      </li>; })}</ul>}
+    </section>) : years.map((y) => <section key={y.year}>
       <h3 className="mb-3 flex items-center gap-2 font-display font-bold"><FlaskConical className="size-5 text-secondary" />{y.year}</h3>
       <div className="grid gap-2">{y.topics.map((t) => <details key={t.title} className="group rounded-2xl card-surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold"><span className="min-w-0">{t.title}</span><span className="flex shrink-0 items-center gap-2 text-sm font-normal text-muted-foreground">{topicRated(t.points).filter((c) => ratings[c]).length}/{topicRated(t.points).length}<ChevronDown className="size-4 transition-transform group-open:rotate-180" /></span></summary>
