@@ -3,7 +3,7 @@ import { Bold, ChevronDown, ImagePlus, Italic, List, Plus, Underline } from "luc
 import { applyFormat } from "@/lib/rich-text";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminSaveRevisionCard, listPublishedRevisionCards } from "@/lib/revision-cards.functions";
+import { adminListRevisionCards, adminSaveRevisionCard } from "@/lib/revision-cards.functions";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -248,7 +248,11 @@ function QuickCardCreator({ lesson, onCreated, onCancel }: { lesson?: LessonTags
 function LinkedCardsEditor({ block, onChange, lesson }: { block: Extract<WorksheetBlock, { kind: "linkedcards" }>; onChange: (block: WorksheetBlock) => void; lesson?: LessonTags | undefined }) {
   const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState("");
-  const { data: cards = [], isLoading } = useQuery({ queryKey: ["revision-cards", "published"], queryFn: () => listPublishedRevisionCards() });
+  const listAll = useServerFn(adminListRevisionCards);
+  const { data: cards = [], isLoading } = useQuery({
+    queryKey: ["revision-cards", "admin-all"],
+    queryFn: () => listAll({ data: { passcode: getStoredAdminPasscode() } }),
+  });
   const term = search.trim().toLowerCase();
   const shown = cards.filter((c) => !term || c.front.toLowerCase().includes(term) || c.topics.some((t) => t.toLowerCase().includes(term)));
   const toggle = (id: string) =>
@@ -261,14 +265,14 @@ function LinkedCardsEditor({ block, onChange, lesson }: { block: Extract<Workshe
       <div className="grid gap-2">
         <Label htmlFor={`${block.id}-search`}>Choose cards ({block.card_ids.length} linked)</Label>
         <Input id={`${block.id}-search`} placeholder="Search by question or topic" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <p className="text-sm text-muted-foreground">Only published revision cards are listed. Cards appear in the order you tick them.</p>
+        <p className="text-sm text-muted-foreground">All your cards are listed, including drafts. Students only see published cards. Cards appear in the order you tick them.</p>
         <div className="grid max-h-80 gap-1 overflow-y-auto rounded-lg border border-primary/10 p-2">
           {isLoading && <p className="p-2 text-sm text-muted-foreground">Loading cards…</p>}
           {!isLoading && shown.length === 0 && <p className="p-2 text-sm text-muted-foreground">No published cards found.</p>}
           {shown.map((card) => (
             <label key={card.id} className="flex cursor-pointer items-start gap-3 rounded-md p-2 hover:bg-primary/5">
               <input type="checkbox" className="mt-1 size-4 accent-[var(--primary)]" checked={block.card_ids.includes(card.id)} onChange={() => toggle(card.id)} />
-              <span className="min-w-0"><span className="block text-sm font-medium">{card.front}</span>{card.topics.length > 0 && <span className="block text-sm text-muted-foreground">{card.topics.join(", ")}</span>}</span>
+              <span className="min-w-0"><span className="block text-sm font-medium">{card.front}{!card.published && <span className="ml-2 rounded-full border border-primary/20 px-2 text-sm font-normal text-muted-foreground">Draft</span>}</span>{card.topics.length > 0 && <span className="block text-sm text-muted-foreground">{card.topics.join(", ")}</span>}</span>
             </label>
           ))}
         </div>
