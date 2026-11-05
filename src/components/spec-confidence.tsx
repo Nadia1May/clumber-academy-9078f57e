@@ -4,6 +4,7 @@ import { ChevronDown, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { compareLessons } from "@/lib/worksheet-taxonomy";
 import { KS3_SPEC } from "@/lib/ks3-spec";
+import { learningObjectives } from "@/lib/worksheet-objectives";
 import { OCR_GATEWAY_SPEC } from "@/lib/ocr-gateway-spec";
 import { AQA_COMBINED_SPEC } from "@/lib/aqa-combined-spec";
 import {
@@ -37,7 +38,9 @@ function RatingButtons({ code, current }: { code: string; current?: SpecRating |
   </div>;
 }
 
-export function ConfidenceTracker({ publishedIds, board, year = "All years", lessons = [] }: { publishedIds: string[]; board: string; year?: string; lessons?: { id: string; slug: string }[] }) {
+type Lesson = { id: string; slug: string; description?: string };
+
+export function ConfidenceTracker({ publishedIds, board, year = "All years", lessons = [] }: { publishedIds: string[]; board: string; year?: string; lessons?: Lesson[] }) {
   if (board === "") return <Ks3Tracker year={year} lessons={lessons} />;
   if (board === "AQA") return <AqaTracker publishedIds={publishedIds} />;
   if (board !== "OCR") return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">{board === "All Boards" ? "Choose your exam board to see your tracker." : `The ${board} tracker is coming soon.`}</p><p className="mt-2 text-muted-foreground">{board === "All Boards" ? "Pick your board in My learning profile or the roadmap filters. OCR and AQA are ready now." : "Right now the OCR and AQA trackers are ready."}</p></div>;
@@ -123,9 +126,13 @@ function ObjectiveRatings({ code, objectives, ratings }: { code: string; objecti
   </li>)}</ul>;
 }
 
-function Ks3Tracker({ year, lessons }: { year: string; lessons: { id: string; slug: string }[] }) {
+function Ks3Tracker({ year, lessons }: { year: string; lessons: Lesson[] }) {
   const ratings = useSpecRatings();
-  const years = KS3_SPEC.filter((y) => year === "All years" || y.year === year);
+  // Lesson objectives saved in the editor win over the starter list, so the tracker always matches the lessons.
+  const years = KS3_SPEC.filter((y) => year === "All years" || y.year === year).map((y) => ({ ...y, topics: y.topics.map((t) => ({ ...t, points: t.points.map((p) => {
+    const saved = learningObjectives(lessons.find((l) => l.slug === p.slug)?.description ?? "");
+    return saved.length ? { ...p, objectives: saved } : p;
+  }) })) }));
   const idFor = (slug: string) => lessons.find((l) => l.slug === slug)?.id;
   const all = years.flatMap((y) => y.topics.flatMap((t) => t.points.flatMap((p) => p.objectives.map((_, i) => objectiveCode(p.code, i)))));
   const rated = all.filter((c) => ratings[c]).length;
