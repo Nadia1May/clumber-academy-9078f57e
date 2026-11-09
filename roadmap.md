@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add Predict the Ripple Effect, Diagnostic Mystery, Evaluate & Rank, and Examiner's Hat to the Level 3 chooser, with editable content and student interactions.
+- [ ] Verify the four activities can save as drafts and work in student preview.
+
 - [x] Add physical flashcard flips, subtle bottom confidence controls, and skip-to-end review, verified with sample cards; current public selection has no published cards.
 
 - [x] Preserve saved topic order in curriculum trees and dropdowns.
