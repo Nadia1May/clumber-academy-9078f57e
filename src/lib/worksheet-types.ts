@@ -231,6 +231,49 @@ export const linkedCardsBlock = z.object({
   card_ids: z.array(z.string()).default([]),
 });
 
+const reasoningFields = {
+  id: z.string(),
+  title: z.string().default(""),
+  minutes: minutesField,
+  scenario: z.string().default(""),
+  image: z.string().default(""),
+  image_alt: z.string().default(""),
+};
+
+export const rippleBlock = z.object({
+  ...reasoningFields,
+  kind: z.literal("ripple"),
+  questions: z.array(z.object({ text: z.string().default(""), hint: z.string().default(""), answer: z.string().default("") })).default([]),
+});
+
+export const mysteryBlock = z.object({
+  ...reasoningFields,
+  kind: z.literal("mystery"),
+  clues: z.array(z.object({ text: z.string().default("") })).default([]),
+  question: z.string().default(""),
+  options: z.array(z.object({ text: z.string().default(""), feedback: z.string().default("") })).default([]),
+  hint: z.string().default(""),
+  solution: z.string().default(""),
+});
+
+export const evaluateRankBlock = z.object({
+  ...reasoningFields,
+  kind: z.literal("evaluaterank"),
+  criterion: z.string().default(""),
+  options: z.array(z.object({ text: z.string().default("") })).default([]),
+  hint: z.string().default(""),
+  answer: z.string().default(""),
+});
+
+export const examinerBlock = z.object({
+  ...reasoningFields,
+  kind: z.literal("examiner"),
+  student_answer: z.string().default(""),
+  criteria: z.array(z.object({ text: z.string().default(""), achieved: z.boolean().default(false), explanation: z.string().default("") })).default([]),
+  hint: z.string().default(""),
+  improved_answer: z.string().default(""),
+});
+
 export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   conceptBlock,
   revealBlock,
@@ -253,6 +296,10 @@ export const worksheetBlockSchema = z.discriminatedUnion("kind", [
   wordTapBlock,
   examBlock,
   linkedCardsBlock,
+  rippleBlock,
+  mysteryBlock,
+  evaluateRankBlock,
+  examinerBlock,
 ]);
 
 export type WorksheetBlock = z.infer<typeof worksheetBlockSchema>;
@@ -323,6 +370,10 @@ export const blockLabels: Record<BlockKind, string> = {
   wordtap: "Keyword tap or gap fill",
   exam: "Exam questions",
   linkedcards: "Linked revision cards",
+  ripple: "Predict the Ripple Effect",
+  mystery: "Diagnostic Mystery",
+  evaluaterank: "Evaluate & Rank",
+  examiner: "Examiner's Hat",
 };
 
 /** Teacher-facing drawer groups. Students never see these level names, only the task titles. */
@@ -350,7 +401,7 @@ export const blockCategories: { label: string; hint: string; kinds: BlockKind[] 
   {
     label: "Level 3, context and error reasoning",
     hint: "Applying ideas and fixing mistakes, with answers kept in the vault.",
-    kinds: ["errormath", "solutions"],
+    kinds: ["ripple", "mystery", "evaluaterank", "examiner", "errormath", "solutions"],
   },
   {
     label: "Lesson pack finish",
@@ -479,6 +530,14 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
       return { kind, id, title: "Exam questions", minutes: 5, questions: [{ text: "", image: "", marks: 2, hint: "", markscheme: "" }] };
     case "linkedcards":
       return { kind, id, title: "Revision cards", intro: "", minutes: 3, card_ids: [] };
+    case "ripple":
+      return { kind, id, title: blockLabels[kind], minutes: 0, scenario: "", image: "", image_alt: "", questions: [{ text: "", hint: "", answer: "" }] };
+    case "mystery":
+      return { kind, id, title: blockLabels[kind], minutes: 0, scenario: "", image: "", image_alt: "", clues: [{ text: "" }], question: "", options: [{ text: "", feedback: "" }, { text: "", feedback: "" }], hint: "", solution: "" };
+    case "evaluaterank":
+      return { kind, id, title: blockLabels[kind], minutes: 0, scenario: "", image: "", image_alt: "", criterion: "", options: [{ text: "" }, { text: "" }, { text: "" }], hint: "", answer: "" };
+    case "examiner":
+      return { kind, id, title: blockLabels[kind], minutes: 0, scenario: "", image: "", image_alt: "", student_answer: "", criteria: [{ text: "", achieved: false, explanation: "" }], hint: "", improved_answer: "" };
   }
 };
 
