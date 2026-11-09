@@ -18,6 +18,7 @@ import { scaledMinutes, type ExtraTime } from "@/lib/student-profile";
 import { useQuery } from "@tanstack/react-query";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { LessonCardDeck } from "@/components/revision-cards-panel";
+import { ReasoningActivity } from "@/components/reasoning-activities";
 
 export type WorksheetRef = { id: string; title: string };
 
@@ -1267,6 +1268,7 @@ export function BlockRenderer({
       {block.kind === "wordtap" && <WordTapBlock block={block} />}
       {block.kind === "exam" && <ExamBlock block={block} />}
       {block.kind === "linkedcards" && <LinkedCardsBlock block={block} />}
+      {(block.kind === "ripple" || block.kind === "mystery" || block.kind === "evaluaterank" || block.kind === "examiner") && <ReasoningActivity key={block.id} block={block} />}
     </Shell>
   );
 }

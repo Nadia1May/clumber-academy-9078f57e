@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { blockCategories, blockLabels, type BlockKind, type WorksheetBlock } from "@/lib/worksheet-types";
+import type { ReasoningBlock } from "@/components/reasoning-activities";
 
 export function Field({
   label,
@@ -291,6 +292,9 @@ function LinkedCardsEditor({ block, onChange, lesson }: { block: Extract<Workshe
 }
 
 export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock; onChange: (block: WorksheetBlock) => void; lesson?: LessonTags | undefined }) {
+  if (block.kind === "ripple" || block.kind === "mystery" || block.kind === "evaluaterank" || block.kind === "examiner") {
+    return <ReasoningEditor block={block} onChange={onChange} />;
+  }
   if (block.kind === "concept") {
     return (
       <>
@@ -775,6 +779,64 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
       <Field label="Button label" value={block.label} onChange={(label) => onChange({ ...block, label })} />
     </>
   );
+}
+
+function ReasoningEditor({ block, onChange }: { block: ReasoningBlock; onChange: (block: WorksheetBlock) => void }) {
+  return <>
+    <Field label="Heading" value={block.title} onChange={title => onChange({ ...block, title })} />
+    <MinutesField value={block.minutes} onChange={minutes => onChange({ ...block, minutes })} />
+    <Field label={block.kind === "examiner" ? "Exam question" : "Scenario or challenge"} area value={block.scenario} onChange={scenario => onChange({ ...block, scenario })} />
+    <ImageField label="Picture or diagram (optional)" value={block.image} onChange={image => onChange({ ...block, image })} />
+    {block.image && <Field label="Short picture description (for screen readers)" value={block.image_alt} onChange={image_alt => onChange({ ...block, image_alt })} />}
+    {block.kind === "ripple" && <>
+      {block.questions.map((question, index) => <div key={index} className="grid gap-3 border-t border-primary/15 pt-4">
+        <Field label={`Prediction question ${index + 1}`} area value={question.text} onChange={text => onChange({ ...block, questions: block.questions.map((q, i) => i === index ? { ...q, text } : q) })} />
+        <Field label="Gentle hint" area value={question.hint} onChange={hint => onChange({ ...block, questions: block.questions.map((q, i) => i === index ? { ...q, hint } : q) })} />
+        <Field label="Possible explanation" area value={question.answer} onChange={answer => onChange({ ...block, questions: block.questions.map((q, i) => i === index ? { ...q, answer } : q) })} />
+        <RemoveButton label="Remove question" onClick={() => onChange({ ...block, questions: block.questions.filter((_, i) => i !== index) })} />
+      </div>)}
+      <Button type="button" variant="outline" onClick={() => onChange({ ...block, questions: [...block.questions, { text: "", hint: "", answer: "" }] })}><Plus />Add prediction question</Button>
+    </>}
+    {block.kind === "mystery" && <>
+      {block.clues.map((clue, index) => <div key={index} className="grid gap-3 border-t border-primary/15 pt-4">
+        <Field label={`Clue ${index + 1}`} area value={clue.text} onChange={text => onChange({ ...block, clues: block.clues.map((c, i) => i === index ? { text } : c) })} />
+        <RemoveButton label="Remove clue" onClick={() => onChange({ ...block, clues: block.clues.filter((_, i) => i !== index) })} />
+      </div>)}
+      <Button type="button" variant="outline" onClick={() => onChange({ ...block, clues: [...block.clues, { text: "" }] })}><Plus />Add clue</Button>
+      <Field label="Diagnosis question" area value={block.question} onChange={question => onChange({ ...block, question })} />
+      {block.options.map((option, index) => <div key={index} className="grid gap-3 border-t border-primary/15 pt-4">
+        <Field label={`Possible diagnosis ${index + 1}`} value={option.text} onChange={text => onChange({ ...block, options: block.options.map((o, i) => i === index ? { ...o, text } : o) })} />
+        <Field label="Gentle feedback for this choice" area value={option.feedback} onChange={feedback => onChange({ ...block, options: block.options.map((o, i) => i === index ? { ...o, feedback } : o) })} />
+        <RemoveButton label="Remove diagnosis" onClick={() => onChange({ ...block, options: block.options.filter((_, i) => i !== index) })} />
+      </div>)}
+      <Button type="button" variant="outline" onClick={() => onChange({ ...block, options: [...block.options, { text: "", feedback: "" }] })}><Plus />Add possible diagnosis</Button>
+      <Field label="Gentle hint" area value={block.hint} onChange={hint => onChange({ ...block, hint })} />
+      <Field label="Solution and supporting evidence" area value={block.solution} onChange={solution => onChange({ ...block, solution })} />
+    </>}
+    {block.kind === "evaluaterank" && <>
+      <Field label="Ranking question or criterion" area value={block.criterion} onChange={criterion => onChange({ ...block, criterion })} />
+      <p className="text-sm text-muted-foreground">Students move the options into their chosen order and explain why. Add a suggested order and reasoning below, alternative justified answers can be valid.</p>
+      {block.options.map((option, index) => <div key={index} className="grid gap-3 border-t border-primary/15 pt-4">
+        <Field label={`Option ${index + 1}`} area value={option.text} onChange={text => onChange({ ...block, options: block.options.map((o, i) => i === index ? { text } : o) })} />
+        <RemoveButton label="Remove option" onClick={() => onChange({ ...block, options: block.options.filter((_, i) => i !== index) })} />
+      </div>)}
+      <Button type="button" variant="outline" onClick={() => onChange({ ...block, options: [...block.options, { text: "" }] })}><Plus />Add option</Button>
+      <Field label="Gentle hint" area value={block.hint} onChange={hint => onChange({ ...block, hint })} />
+      <Field label="Suggested order and reasoning" area value={block.answer} onChange={answer => onChange({ ...block, answer })} />
+    </>}
+    {block.kind === "examiner" && <>
+      <Field label="Example student's answer" area value={block.student_answer} onChange={student_answer => onChange({ ...block, student_answer })} />
+      {block.criteria.map((criterion, index) => <div key={index} className="grid gap-3 border-t border-primary/15 pt-4">
+        <Field label={`Mark scheme point ${index + 1}`} area value={criterion.text} onChange={text => onChange({ ...block, criteria: block.criteria.map((c, i) => i === index ? { ...c, text } : c) })} />
+        <label className="flex items-center gap-3"><input type="checkbox" className="size-5 accent-primary" checked={criterion.achieved} onChange={e => onChange({ ...block, criteria: block.criteria.map((c, i) => i === index ? { ...c, achieved: e.target.checked } : c) })} />Included in the example answer</label>
+        <Field label="Examiner's explanation" area value={criterion.explanation} onChange={explanation => onChange({ ...block, criteria: block.criteria.map((c, i) => i === index ? { ...c, explanation } : c) })} />
+        <RemoveButton label="Remove mark scheme point" onClick={() => onChange({ ...block, criteria: block.criteria.filter((_, i) => i !== index) })} />
+      </div>)}
+      <Button type="button" variant="outline" onClick={() => onChange({ ...block, criteria: [...block.criteria, { text: "", achieved: false, explanation: "" }] })}><Plus />Add mark scheme point</Button>
+      <Field label="Gentle hint" area value={block.hint} onChange={hint => onChange({ ...block, hint })} />
+      <Field label="Improved model answer" area value={block.improved_answer} onChange={improved_answer => onChange({ ...block, improved_answer })} />
+    </>}
+  </>;
 }
 
 /** Collapsible drawer of block types, grouped by teaching purpose. */
