@@ -158,6 +158,48 @@ export type Database = {
         }
         Relationships: []
       }
+      interactive_labs: {
+        Row: {
+          created_at: string
+          id: string
+          lab_order: number
+          published: boolean
+          simulation_html: string
+          slug: string
+          stages: string[]
+          subjects: string[]
+          summary: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lab_order?: number
+          published?: boolean
+          simulation_html: string
+          slug: string
+          stages?: string[]
+          subjects?: string[]
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lab_order?: number
+          published?: boolean
+          simulation_html?: string
+          slug?: string
+          stages?: string[]
+          subjects?: string[]
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       revision_cards: {
         Row: {
           back: string

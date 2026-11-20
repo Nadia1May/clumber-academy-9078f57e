@@ -29,6 +29,13 @@
       "when": 1792952770159,
       "tag": "0003_worksheet_optional_sub_topics",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795168742790,
+      "tag": "0004_create_interactive_labs",
+      "breakpoints": true
     }
   ]
 }

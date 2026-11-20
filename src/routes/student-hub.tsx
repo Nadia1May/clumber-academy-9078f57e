@@ -23,6 +23,8 @@ import { RevisionCardsPanel } from "@/components/revision-cards-panel";
 import { ConfidenceTracker } from "@/components/spec-confidence";
 import { WeeklyMenu } from "@/components/marble-jar";
 import { StudentProfileCard } from "@/components/student-profile-card";
+import { InteractiveLabsPanel } from "@/components/interactive-labs-panel";
+import { listPublishedInteractiveLabs } from "@/lib/interactive-labs.functions";
 import { PROFILE_EVENT, readStudentProfile, type StudentProfile } from "@/lib/student-profile";
 
 export const Route = createFileRoute("/student-hub")({
@@ -33,10 +35,18 @@ export const Route = createFileRoute("/student-hub")({
     { property: "og:description", content: "A calm curriculum roadmap with interactive science lessons at your pace." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: "/student-hub" }] }),
-  validateSearch: (search: Record<string, unknown>): { tab?: "confidence" } => (search["tab"] === "confidence" ? { tab: "confidence" } : {}),
+  validateSearch: (search: Record<string, unknown>): { tab?: "confidence" | "labs" } => {
+    const tab = search["tab"];
+    return tab === "confidence" || tab === "labs" ? { tab } : {};
+  },
   loader: async () => {
-    const [worksheets, cards, topics] = await Promise.all([listPublishedWorksheets(), listPublishedRevisionCards().catch(() => []), listCurriculumTopics()]);
-    return { worksheets, cards, topics };
+    const [worksheets, cards, topics, labs] = await Promise.all([
+      listPublishedWorksheets(),
+      listPublishedRevisionCards().catch(() => []),
+      listCurriculumTopics(),
+      listPublishedInteractiveLabs().catch(() => []),
+    ]);
+    return { worksheets, cards, topics, labs };
   },
   errorComponent: StudentHub,
   component: StudentHub,
@@ -47,7 +57,8 @@ function StudentHub() {
   const worksheets = Route.useLoaderData({ select: (data) => data?.worksheets ?? [] });
   const cards = Route.useLoaderData({ select: (data) => data?.cards ?? [] });
   const topics = Route.useLoaderData({ select: (data) => data?.topics ?? [] });
-  const [hubTab, setHubTab] = useState<"roadmap" | "cards" | "confidence" | "week">(Route.useSearch().tab ?? "roadmap");
+  const labs = Route.useLoaderData({ select: (data) => data?.labs ?? [] });
+  const [hubTab, setHubTab] = useState<"roadmap" | "cards" | "confidence" | "week" | "labs">(Route.useSearch().tab ?? "roadmap");
   const [level, setLevel] = useState<HubLevel>("GCSE Science");
   const [science, setScience] = useState<string>("All sciences");
   const [year, setYear] = useState<string>("All years");
@@ -113,8 +124,9 @@ function StudentHub() {
       <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "cards"} variant={hubTab === "cards" ? "default" : "ghost"} onClick={() => setHubTab("cards")}>Revision cards</Button>
       <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "confidence"} variant={hubTab === "confidence" ? "default" : "ghost"} onClick={() => setHubTab("confidence")}>My confidence tracker</Button>
       <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "week"} variant={hubTab === "week" ? "default" : "ghost"} onClick={() => setHubTab("week")}>My week &amp; marble jar</Button>
+      <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "labs"} variant={hubTab === "labs" ? "default" : "ghost"} onClick={() => setHubTab("labs")}>Interactive Labs</Button>
     </div></div>
-    {hubTab === "week" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">My week &amp; marble jar</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Fill your week from the menu, at your own pace. Everything stays private on this device.</p><WeeklyMenu /></section> : hubTab === "confidence" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">My confidence tracker</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Every point in your course. Tap how each one feels today. Then open "Where do I start?" to see your focus list, with lessons ready to open. Everything stays private on this device.</p><ConfidenceTracker board={level === "KS3 Science" ? "" : board} year={year} publishedIds={worksheets.map((w) => w.id)} lessons={worksheets} /></section> : hubTab === "cards" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Revision cards</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p><RevisionCardsPanel cards={cards} /></section> :
+    {hubTab === "week" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">My week &amp; marble jar</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Fill your week from the menu, at your own pace. Everything stays private on this device.</p><WeeklyMenu /></section> : hubTab === "confidence" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">My confidence tracker</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Every point in your course. Tap how each one feels today. Then open "Where do I start?" to see your focus list, with lessons ready to open. Everything stays private on this device.</p><ConfidenceTracker board={level === "KS3 Science" ? "" : board} year={year} publishedIds={worksheets.map((w) => w.id)} lessons={worksheets} /></section> : hubTab === "cards" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Revision cards</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p><RevisionCardsPanel cards={cards} /></section> : hubTab === "labs" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Interactive Labs</h2><div className="mt-2"><InteractiveLabsPanel labs={labs} /></div></section> :
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display font-extrabold">Curriculum roadmap</h2><p className="mt-2 max-w-2xl text-muted-foreground">Topics are grouped into chapters, with short lessons you can revisit whenever you like.</p></div></div>
       {profile && !showFilters && <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">

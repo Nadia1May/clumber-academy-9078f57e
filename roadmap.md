@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add Interactive Labs admin management with pasted simulation code, tags, ordering, drafts and previews.
+- [x] Add the Student Hub Interactive Labs tab and quiet individual lab pages.
+- [x] Add the supplied States of Matter and Light Microscope simulations to the library.
+
 - [ ] Add Predict the Ripple Effect, Diagnostic Mystery, Evaluate & Rank, and Examiner's Hat to the Level 3 chooser, with editable content and student interactions.
 - [ ] Verify the four activities can save as drafts and work in student preview.
 
