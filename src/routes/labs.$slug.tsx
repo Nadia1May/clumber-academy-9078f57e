@@ -1,5 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, FlaskConical } from "lucide-react";
+import { useRef, useState, useEffect } from "react";
+import { ArrowLeft, FlaskConical, Maximize2, Minimize2 } from "lucide-react";
+import { nativeLabs } from "@/components/labs/native-labs";
 import { Button } from "@/components/ui/button";
 import { InteractiveLabFrame } from "@/components/interactive-lab-frame";
 import { getPublishedInteractiveLab } from "@/lib/interactive-labs.functions";
@@ -41,17 +43,21 @@ function LabMissing() {
 
 function LabPage() {
   const { lab } = Route.useLoaderData();
-  return <article className="mx-auto max-w-7xl px-3 py-7 sm:px-6">
-    <Button asChild variant="ghost" size="sm"><Link to="/student-hub" search={{ tab: "labs" }}><ArrowLeft /> Back to Interactive Labs</Link></Button>
-    <header className="mx-auto mt-5 max-w-4xl text-center">
-      <FlaskConical className="mx-auto size-8 text-secondary" aria-hidden="true" />
-      <h1 className="mt-4 font-extrabold">{lab.title}</h1>
-      <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-muted-foreground">{lab.summary}</p>
-      <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs">
-        {[...lab.stages, ...lab.subjects].map((tag) => <span key={tag} className="rounded-full border border-primary/20 px-3 py-1">{tag}</span>)}
-      </div>
-      <p className="mt-4 text-sm text-muted-foreground">Explore at your own pace. Pause or revisit any part whenever you like.</p>
-    </header>
-    <InteractiveLabFrame title={lab.title} html={lab.simulation_html} loading="eager" className="mt-7 h-[78vh] min-h-[650px] max-h-[1000px]" />
+  const ref = useRef<HTMLElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const on = () => setFull(document.fullscreenElement === ref.current);
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  const toggle = () => (document.fullscreenElement ? document.exitFullscreen() : ref.current?.requestFullscreen());
+  const Native = nativeLabs[lab.slug];
+  return <article ref={ref} className="flex min-h-[calc(100vh-5rem)] flex-col gap-4 overflow-auto bg-background px-3 py-4 sm:px-6">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      {!full && <Button asChild variant="outline" size="sm"><Link to="/student-hub" search={{ tab: "labs" }}><ArrowLeft /> Back to Interactive Labs</Link></Button>}
+      <h1 className="text-xl font-bold sm:text-2xl">{lab.title}</h1>
+      <Button variant="outline" size="sm" onClick={toggle}>{full ? <><Minimize2 /> Exit full screen</> : <><Maximize2 /> Full screen</>}</Button>
+    </div>
+    {Native ? <div className="flex-1"><Native /></div> : <InteractiveLabFrame title={lab.title} html={lab.simulation_html} loading="eager" className="min-h-[650px] flex-1" />}
   </article>;
 }
