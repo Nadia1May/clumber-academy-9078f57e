@@ -168,6 +168,18 @@ export const deleteWorksheet = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const adminSetWorksheetsPublished = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    z.object({ passcode: z.string(), ids: z.array(z.string()).min(1).max(1000), published: z.boolean() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    checkPasscode(data.passcode);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("worksheets").update({ published: data.published }).in("id", data.ids);
+    if (error) throw new Error("Could not update the worksheets");
+    return { ok: true };
+  });
+
 export type CurriculumTopic = {
   id: string;
   subject: string;

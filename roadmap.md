@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add bulk selection, publishing, draft controls and one-click status pills to Lessons admin.
+
 - [x] Add Interactive Labs admin management with pasted simulation code, tags, ordering, drafts and previews.
 - [x] Add the Student Hub Interactive Labs tab and quiet individual lab pages.
 - [x] Add the supplied States of Matter and Light Microscope simulations to the library.

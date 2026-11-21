@@ -31,6 +31,7 @@ import {
   adminRenameTopic,
   adminReorderTopics,
   adminSetTopicFlags,
+  adminSetWorksheetsPublished,
   deleteWorksheet,
   saveWorksheet,
   type CurriculumTopic,
@@ -114,6 +115,7 @@ function TagPicker({
 function AdminWorksheets() {
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<Worksheet[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
   const [topics, setTopics] = useState<CurriculumTopic[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [status, setStatus] = useState("");
@@ -143,6 +145,7 @@ function AdminWorksheets() {
   const removeTopic = useServerFn(adminDeleteTopic);
   const reorderTopics = useServerFn(adminReorderTopics);
   const setTopicFlags = useServerFn(adminSetTopicFlags);
+  const setPublished = useServerFn(adminSetWorksheetsPublished);
 
   const load = async () => {
     setBusy(true);
@@ -153,6 +156,7 @@ function AdminWorksheets() {
         listTopics({ data: { passcode } }),
       ]);
       setItems(rows);
+      setSelected([]);
       setTopics(topicRows);
     } finally {
       setBusy(false);
@@ -287,6 +291,23 @@ function AdminWorksheets() {
       }),
     [items, filterSubject, filterBoard, treeScope],
   );
+
+  const allFilteredSelected = filtered.length > 0 && filtered.every((item) => selected.includes(item.id));
+
+  const bulkPublish = async (ids: string[], published: boolean) => {
+    if (ids.length === 0) return;
+    setBusy(true);
+    try {
+      await setPublished({ data: { passcode: getStoredAdminPasscode(), ids, published } });
+      setItems((current) => current.map((item) => (ids.includes(item.id) ? { ...item, published } : item)));
+      setSelected([]);
+      setStatus(`${ids.length} lesson${ids.length === 1 ? "" : "s"} ${published ? "published" : "moved to drafts"}.`);
+    } catch {
+      setStatus("Could not update those lessons, please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const toggleTopicFlag = async (topic: CurriculumTopic, flag: "higher_only" | "triple_only") => {
     const next = { higher_only: topic.higher_only, triple_only: topic.triple_only, [flag]: !topic[flag] };
@@ -646,6 +667,31 @@ function AdminWorksheets() {
             </div>
           </div>
 
+          {filtered.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setSelected((current) => allFilteredSelected
+                  ? current.filter((id) => !filtered.some((item) => item.id === id))
+                  : [...new Set([...current, ...filtered.map((item) => item.id)])])}
+              >
+                {allFilteredSelected ? "Clear shown selection" : `Select all shown (${filtered.length})`}
+              </Button>
+              <Button size="sm" variant="brand" disabled={busy || selected.length === 0} onClick={() => void bulkPublish(selected, true)}>
+                Publish selected ({selected.length})
+              </Button>
+              <Button size="sm" variant="outline" disabled={busy || selected.length === 0} onClick={() => void bulkPublish(selected, false)}>
+                Move selected to drafts
+              </Button>
+              {filtered.some((item) => !item.published) && (
+                <Button size="sm" variant="ghost" disabled={busy} onClick={() => void bulkPublish(filtered.filter((item) => !item.published).map((item) => item.id), true)}>
+                  Publish all drafts shown
+                </Button>
+              )}
+            </div>
+          )}
+
           <div className="mt-6 grid gap-8">
             {tree.length === 0 && (
               <p className="rounded-lg border border-primary/10 bg-card p-8 text-muted-foreground">
@@ -680,16 +726,32 @@ function AdminWorksheets() {
                             className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/10 bg-background px-4 py-3"
                           >
                             <div className="flex min-w-0 items-center gap-3">
+                              <input
+                                type="checkbox"
+                                className="size-5 shrink-0 accent-[var(--secondary)]"
+                                aria-label={`Select ${item.title}`}
+                                checked={selected.includes(item.id)}
+                                onChange={() => setSelected((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])}
+                              />
                               <span className="inline-flex min-w-12 justify-center rounded-lg border border-primary/20 bg-primary/5 px-2 py-1 text-sm font-semibold text-primary">
                                 {item.lesson_number || "Not numbered"}
                               </span>
                               <div className="min-w-0">
                                 <p className="font-semibold">{item.title}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  {lessonMinutes(item.blocks)} min · {item.published ? "Published" : "Draft"} · {item.blocks.length} blocks
+                                  {lessonMinutes(item.blocks)} min · {item.blocks.length} blocks
                                   {item.exam_boards.length > 0 ? ` · ${item.exam_boards.join(", ")}` : ""}
                                 </p>
-                                <p className="mt-1 flex flex-wrap gap-1 text-xs">
+                                <p className="mt-1 flex flex-wrap items-center gap-1 text-xs">
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    title="Click to switch"
+                                    onClick={() => void bulkPublish([item.id], !item.published)}
+                                    className={`rounded-full px-3 py-1 font-semibold shadow-sm ${item.published ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+                                  >
+                                    {item.published ? "Published" : "Draft"}
+                                  </button>
                                   {isHigherOnly(item.tiers) && (
                                     <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">Higher Tier</span>
                                   )}
