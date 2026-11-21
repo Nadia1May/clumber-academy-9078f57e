@@ -53,16 +53,26 @@ export function ParticleSimulator({ initialTemp = -15, showQuiz = true }: { init
     if (!canvas || !ctx) return;
     const s = sim.current;
     const radius = () => Math.max(8, Math.min(13, Math.floor(s.w / 52)));
+    const vessel = () => {
+      const width = Math.min(400, s.w - 24);
+      const height = Math.min(340, s.h - 24);
+      const left = (s.w - width) / 2;
+      const top = (s.h - height) / 2;
+      return { left, right: left + width, top, bottom: top + height };
+    };
     const lattice = (p: P) => {
       const sp = radius() * 2.15;
-      return { x: (s.w - (COLS - 1) * sp) / 2 + p.col * sp, y: s.h - 22 - (ROWS - 1) * sp + p.row * sp };
+      const box = vessel();
+      return { x: (box.left + box.right - (COLS - 1) * sp) / 2 + p.col * sp, y: box.bottom - 10 - (ROWS - 1) * sp + p.row * sp };
     };
     const snap = () => {
-      const r = radius(); const pad = r + 16;
+      const r = radius(); const box = vessel();
+      const padL = box.left + r + 6; const padR = box.right - r - 6;
+      const padT = box.top + r + 4; const padB = box.bottom - r - 4;
       s.particles.forEach((p) => {
         if (s.temp < 0) { const t = lattice(p); p.x = t.x; p.y = t.y; }
-        else if (s.temp <= 100) { const top = s.h - (ROWS * r * 2.22 + 26); p.x = pad + Math.random() * (s.w - pad * 2); p.y = Math.max(pad + 40, top + Math.random() * (s.h - pad - top)); }
-        else { p.x = pad + Math.random() * (s.w - pad * 2); p.y = pad + Math.random() * (s.h - pad * 2); }
+        else if (s.temp <= 100) { const top = Math.max(padT + 40, box.bottom - (ROWS * r * 2.22 + 26)); p.x = padL + Math.random() * (padR - padL); p.y = top + Math.random() * Math.max(0, padB - top); }
+        else { p.x = padL + Math.random() * (padR - padL); p.y = padT + Math.random() * (padB - padT); }
         p.rx = p.x; p.ry = p.y;
       });
     };
@@ -78,7 +88,9 @@ export function ParticleSimulator({ initialTemp = -15, showQuiz = true }: { init
       snap();
     };
     const physics = () => {
-      const m = s.slow ? 0.45 : 1; const r = radius(); const padX = r + 18; const padB = s.h - r - 16; const padT = r + 16; const t = s.temp;
+      const m = s.slow ? 0.45 : 1; const r = radius(); const box = vessel();
+      const padL = box.left + r + 6; const padR = box.right - r - 6;
+      const padB = box.bottom - r - 4; const padT = box.top + r + 4; const t = s.temp;
       if (s.trendTimer > 0 && --s.trendTimer === 0) setTrend("steady");
       for (const p of s.particles) {
         if (t < 0) {
@@ -91,16 +103,16 @@ export function ParticleSimulator({ initialTemp = -15, showQuiz = true }: { init
           if (t >= 98 && Math.random() < 0.022 * m) p.vy = -2.2 * m;
           const cs = Math.hypot(p.vx, p.vy) || 1; if (cs > ts * 1.45) { p.vx = (p.vx / cs) * ts * 1.45; p.vy = (p.vy / cs) * ts * 1.45; }
           p.x += p.vx; p.y += p.vy;
-          if (p.x < padX) { p.x = padX; p.vx = Math.abs(p.vx) * 0.75; }
-          if (p.x > s.w - padX) { p.x = s.w - padX; p.vx = -Math.abs(p.vx) * 0.75; }
+          if (p.x < padL) { p.x = padL; p.vx = Math.abs(p.vx) * 0.75; }
+          if (p.x > padR) { p.x = padR; p.vx = -Math.abs(p.vx) * 0.75; }
           if (p.y > padB) { p.y = padB; p.vy = -Math.abs(p.vy) * 0.55; }
           const eff = t >= 100 ? padT + 18 : surf; if (p.y < eff) { p.y = eff; p.vy = Math.abs(p.vy) * 0.6; }
           p.rx = p.x; p.ry = p.y;
         } else {
           const ds = (1.75 + ((t - 100) / 20) * 1.1) * m; const cs = Math.hypot(p.vx, p.vy) || 0.1;
           p.vx = (p.vx / cs) * ds; p.vy = (p.vy / cs) * ds; p.x += p.vx; p.y += p.vy;
-          if (p.x < padX) { p.x = padX; p.vx = Math.abs(p.vx); }
-          if (p.x > s.w - padX) { p.x = s.w - padX; p.vx = -Math.abs(p.vx); }
+          if (p.x < padL) { p.x = padL; p.vx = Math.abs(p.vx); }
+          if (p.x > padR) { p.x = padR; p.vx = -Math.abs(p.vx); }
           if (p.y < padT) { p.y = padT; p.vy = Math.abs(p.vy); }
           if (p.y > padB) { p.y = padB; p.vy = -Math.abs(p.vy); }
           p.rx = p.x; p.ry = p.y;
@@ -115,12 +127,12 @@ export function ParticleSimulator({ initialTemp = -15, showQuiz = true }: { init
       }
     };
     const draw = () => {
-      const t = s.temp; const r = radius();
+      const t = s.temp; const r = radius(); const box = vessel();
       ctx.clearRect(0, 0, s.w, s.h);
-      if (t >= 0 && t <= 100) { const top = s.h - 14 - (ROWS * r * 2.22 + 22); ctx.fillStyle = "rgba(74,139,113,0.11)"; ctx.beginPath(); ctx.roundRect(14, top, s.w - 28, s.h - 14 - top, [4, 4, 14, 14]); ctx.fill(); }
+      if (t >= 0 && t <= 100) { const top = box.bottom - 2 - (ROWS * r * 2.22 + 22); ctx.fillStyle = "rgba(74,139,113,0.11)"; ctx.beginPath(); ctx.roundRect(box.left + 2, top, box.right - box.left - 4, box.bottom - 2 - top, [4, 4, 14, 14]); ctx.fill(); }
       ctx.strokeStyle = "rgba(18,53,36,0.35)"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
-      if (t > 100) ctx.roundRect(12, 12, s.w - 24, s.h - 24, 14);
-      else { ctx.moveTo(12, 18); ctx.lineTo(12, s.h - 24); ctx.quadraticCurveTo(12, s.h - 12, 24, s.h - 12); ctx.lineTo(s.w - 24, s.h - 12); ctx.quadraticCurveTo(s.w - 12, s.h - 12, s.w - 12, s.h - 24); ctx.lineTo(s.w - 12, 18); }
+      if (t > 100) ctx.roundRect(box.left, box.top, box.right - box.left, box.bottom - box.top, 14);
+      else { ctx.moveTo(box.left, box.top + 6); ctx.lineTo(box.left, box.bottom - 12); ctx.quadraticCurveTo(box.left, box.bottom, box.left + 12, box.bottom); ctx.lineTo(box.right - 12, box.bottom); ctx.quadraticCurveTo(box.right, box.bottom, box.right, box.bottom - 12); ctx.lineTo(box.right, box.top + 6); }
       ctx.stroke();
       if (t < 0) {
         ctx.strokeStyle = "rgba(59,122,158,0.25)"; ctx.lineWidth = 2;
