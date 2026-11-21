@@ -176,8 +176,8 @@ export function ParticleSimulator({ initialTemp = -15, showQuiz = true }: { init
       )}
 
       {tab === "explore" ? (
-        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-12">
-          <section className="flex min-h-[420px] flex-col gap-4 rounded-3xl bg-card p-4 shadow-md sm:p-5 lg:col-span-8">
+        <div className="grid min-h-0 gap-4 lg:grid-cols-12">
+          <section className="flex flex-col gap-4 self-start rounded-3xl bg-card p-4 shadow-md sm:p-5 lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="rounded-full px-4 py-1.5 text-sm font-bold text-background" style={{ backgroundColor: info.colour }}>{info.badge}</span>
@@ -188,7 +188,7 @@ export function ParticleSimulator({ initialTemp = -15, showQuiz = true }: { init
                 <button type="button" disabled={playing} onClick={() => stepRef.current()} className={`${pill} ${pillIdle} disabled:cursor-not-allowed disabled:opacity-40`}><StepForward className="size-4" />Step</button>
               </div>
             </div>
-            <div className="relative min-h-[300px] flex-1 overflow-hidden rounded-2xl border-2 border-primary/15 bg-background">
+            <div className="relative h-[360px] flex-none overflow-hidden rounded-2xl border-2 border-primary/15 bg-background">
               <canvas ref={canvasRef} className="block h-full w-full" aria-label={`Particle model of water at ${temp} degrees Celsius`} role="img" />
               {cue && <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-secondary/40 bg-card px-4 py-1.5 text-sm font-semibold text-secondary shadow-sm">{cue}</div>}
               <div className="pointer-events-none absolute bottom-2 right-4 text-sm text-muted-foreground">48 water particles (H₂O)</div>
