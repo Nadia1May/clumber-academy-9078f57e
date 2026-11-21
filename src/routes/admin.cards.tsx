@@ -69,6 +69,7 @@ function AdminCards() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const [filterTopic, setFilterTopic] = useState("");
+  const [draftsOnly, setDraftsOnly] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -93,7 +94,7 @@ function AdminCards() {
   }, [draft, topics]);
 
   const allTopicTitles = useMemo(() => [...new Set(cards.flatMap((c) => c.topics))].sort(), [cards]);
-  const shown = filterTopic ? cards.filter((c) => c.topics.includes(filterTopic)) : cards;
+  const shown = cards.filter((c) => (!filterTopic || c.topics.includes(filterTopic)) && (!draftsOnly || !c.published));
 
   const submit = async (published: boolean) => {
     if (!draft) return;
@@ -158,14 +159,18 @@ function AdminCards() {
       <div><h2 className="font-display font-extrabold">Revision cards</h2><p className="mt-1 text-sm text-muted-foreground">Write a card once, then tag every subject, board and topic where it should appear.</p></div>
       <Button variant="brand" onClick={() => setDraft(blank())}><Plus /> New card</Button>
     </div>
-    {allTopicTitles.length > 0 && <div className="flex flex-wrap gap-2"><Pill on={!filterTopic} onClick={() => setFilterTopic("")}>All topics</Pill>{allTopicTitles.map((t) => <Pill key={t} on={filterTopic === t} onClick={() => setFilterTopic(t)}>{t}</Pill>)}</div>}
+    {cards.length > 0 && <div className="flex flex-wrap gap-2">
+      <Pill on={draftsOnly} onClick={() => { setDraftsOnly(!draftsOnly); setSelected([]); }}>Drafts only</Pill>
+      {allTopicTitles.length > 0 && <Pill on={!filterTopic} onClick={() => setFilterTopic("")}>All topics</Pill>}
+      {allTopicTitles.map((t) => <Pill key={t} on={filterTopic === t} onClick={() => setFilterTopic(t)}>{t}</Pill>)}
+    </div>}
     {shown.length > 0 && <div className="flex flex-wrap items-center gap-2">
       <Button size="sm" variant="outline" onClick={() => setSelected(selected.length === shown.length ? [] : shown.map((c) => c.id))}>{selected.length === shown.length ? "Clear selection" : `Select all shown (${shown.length})`}</Button>
       <Button size="sm" variant="brand" disabled={busy || selected.length === 0} onClick={() => bulk(selected, true)}>Publish selected ({selected.length})</Button>
       <Button size="sm" variant="outline" disabled={busy || selected.length === 0} onClick={() => bulk(selected, false)}>Move selected to drafts</Button>
       {shown.some((c) => !c.published) && <Button size="sm" variant="ghost" disabled={busy} onClick={() => bulk(shown.filter((c) => !c.published).map((c) => c.id), true)}>Publish all drafts shown</Button>}
     </div>}
-    {shown.length === 0 ? <p className="rounded-lg border border-primary/10 bg-card p-6 text-muted-foreground">No revision cards yet. Press New card to write your first one.</p>
+    {shown.length === 0 ? <p className="rounded-lg border border-primary/10 bg-card p-6 text-muted-foreground">{cards.length === 0 ? "No revision cards yet. Press New card to write your first one." : "No cards match this view."}</p>
       : <div className="overflow-x-auto rounded-lg border border-primary/15 bg-card">
         <table className="w-full min-w-[640px] border-collapse text-left">
           <thead>

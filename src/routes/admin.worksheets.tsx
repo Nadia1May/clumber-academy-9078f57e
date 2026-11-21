@@ -121,6 +121,7 @@ function AdminWorksheets() {
   const [status, setStatus] = useState("");
   const [filterSubject, setFilterSubject] = useState("All");
   const [filterBoard, setFilterBoard] = useState("All");
+  const [draftsOnly, setDraftsOnly] = useState(false);
   const [treeScope, setTreeScope] = useState<"all" | "core" | "extensions">("all");
   const [managingTopics, setManagingTopics] = useState(false);
   const [topicSubject, setTopicSubject] = useState<string>(SUBJECTS[0]);
@@ -287,9 +288,9 @@ function AdminWorksheets() {
         const scopeOk =
           treeScope === "all" ||
           (treeScope === "core" ? isCoreLesson(item) : !isCoreLesson(item));
-        return subjectOk && boardOk && scopeOk;
+        return subjectOk && boardOk && scopeOk && (!draftsOnly || !item.published);
       }),
-    [items, filterSubject, filterBoard, treeScope],
+    [items, filterSubject, filterBoard, treeScope, draftsOnly],
   );
 
   const allFilteredSelected = filtered.length > 0 && filtered.every((item) => selected.includes(item.id));
@@ -612,7 +613,7 @@ function AdminWorksheets() {
 
       {!draft && (
         <>
-          <div className="mt-8 grid gap-4 rounded-lg border border-primary/10 bg-card p-5 sm:grid-cols-3">
+          <div className="mt-8 grid gap-4 rounded-lg border border-primary/10 bg-card p-5 sm:grid-cols-2 lg:grid-cols-4">
             <div className="grid gap-2">
               <Label htmlFor="filter-subject">Filter by subject</Label>
               <select
@@ -663,6 +664,23 @@ function AdminWorksheets() {
                     {label}
                   </button>
                 ))}
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label>Status</Label>
+              <div>
+                <button
+                  type="button"
+                  aria-pressed={draftsOnly}
+                  onClick={() => { setDraftsOnly(!draftsOnly); setSelected([]); }}
+                  className={`min-h-11 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                    draftsOnly
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-primary/20 bg-background hover:border-primary/40"
+                  }`}
+                >
+                  Drafts only
+                </button>
               </div>
             </div>
           </div>

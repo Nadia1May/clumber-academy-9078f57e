@@ -1,6 +1,7 @@
 # Roadmap
 
 - [x] Add bulk selection, publishing, draft controls and one-click status pills to Lessons admin.
+- [x] Add Drafts only toggles to Lessons and Revision Cards admin.
 
 - [x] Add Interactive Labs admin management with pasted simulation code, tags, ordering, drafts and previews.
 - [x] Add the Student Hub Interactive Labs tab and quiet individual lab pages.
