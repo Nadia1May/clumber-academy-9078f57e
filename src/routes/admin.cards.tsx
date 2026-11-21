@@ -15,6 +15,7 @@ import {
   adminDeleteRevisionCard,
   adminListRevisionCards,
   adminSaveRevisionCard,
+  adminSetRevisionCardsPublished,
   type RevisionCard,
 } from "@/lib/revision-cards.functions";
 
@@ -49,6 +50,19 @@ function AdminCards() {
   const listTopics = useServerFn(adminListTopics);
   const save = useServerFn(adminSaveRevisionCard);
   const remove = useServerFn(adminDeleteRevisionCard);
+  const setPublished = useServerFn(adminSetRevisionCardsPublished);
+  const [selected, setSelected] = useState<string[]>([]);
+  const bulk = async (ids: string[], published: boolean) => {
+    if (ids.length === 0) return;
+    setBusy(true);
+    try {
+      await setPublished({ data: { passcode, ids, published } });
+      setCards((cur) => cur.map((c) => (ids.includes(c.id) ? { ...c, published } : c)));
+      setSelected([]);
+      toast.success(`${ids.length} card${ids.length === 1 ? "" : "s"} ${published ? "published" : "moved to drafts"}`);
+    } catch { toast.error("Could not update the cards"); }
+    finally { setBusy(false); }
+  };
   const [cards, setCards] = useState<RevisionCard[]>([]);
   const [topics, setTopics] = useState<CurriculumTopic[]>([]);
   const [loading, setLoading] = useState(true);
@@ -145,11 +159,18 @@ function AdminCards() {
       <Button variant="brand" onClick={() => setDraft(blank())}><Plus /> New card</Button>
     </div>
     {allTopicTitles.length > 0 && <div className="flex flex-wrap gap-2"><Pill on={!filterTopic} onClick={() => setFilterTopic("")}>All topics</Pill>{allTopicTitles.map((t) => <Pill key={t} on={filterTopic === t} onClick={() => setFilterTopic(t)}>{t}</Pill>)}</div>}
+    {shown.length > 0 && <div className="flex flex-wrap items-center gap-2">
+      <Button size="sm" variant="outline" onClick={() => setSelected(selected.length === shown.length ? [] : shown.map((c) => c.id))}>{selected.length === shown.length ? "Clear selection" : `Select all shown (${shown.length})`}</Button>
+      <Button size="sm" variant="brand" disabled={busy || selected.length === 0} onClick={() => bulk(selected, true)}>Publish selected ({selected.length})</Button>
+      <Button size="sm" variant="outline" disabled={busy || selected.length === 0} onClick={() => bulk(selected, false)}>Move selected to drafts</Button>
+      {shown.some((c) => !c.published) && <Button size="sm" variant="ghost" disabled={busy} onClick={() => bulk(shown.filter((c) => !c.published).map((c) => c.id), true)}>Publish all drafts shown</Button>}
+    </div>}
     {shown.length === 0 ? <p className="rounded-lg border border-primary/10 bg-card p-6 text-muted-foreground">No revision cards yet. Press New card to write your first one.</p>
       : <div className="overflow-x-auto rounded-lg border border-primary/15 bg-card">
         <table className="w-full min-w-[640px] border-collapse text-left">
           <thead>
             <tr className="border-b border-primary/15">
+              <th className="w-10 p-4"><span className="sr-only">Select</span></th>
               <th className="w-[42%] p-4 font-display font-bold">Front (question)</th>
               <th className="w-[42%] p-4 font-display font-bold">Back (answer)</th>
               <th className="p-4 font-display font-bold">Actions</th>
@@ -157,9 +178,10 @@ function AdminCards() {
           </thead>
           <tbody>
             {shown.map((card) => <tr key={card.id} className="border-b border-primary/10 align-top last:border-0">
+              <td className="p-4"><input type="checkbox" className="size-5 accent-[var(--secondary)]" aria-label="Select card" checked={selected.includes(card.id)} onChange={() => setSelected(toggle(selected, card.id))} /></td>
               <td className="p-4">
                 <div className="mb-2 flex flex-wrap gap-2 text-xs">
-                  <span className={`rounded-full px-2 py-1 font-semibold ${card.published ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{card.published ? "Published" : "Draft"}</span>
+                  <button type="button" disabled={busy} title="Click to switch" onClick={() => bulk([card.id], !card.published)} className={`rounded-full px-3 py-1 font-semibold shadow-sm ${card.published ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>{card.published ? "Published" : "Draft"}</button>
                   {card.higher_only && <span className="rounded-full border border-secondary px-2 py-1 text-secondary">Higher Tier</span>}
                   {card.triple_only && <span className="rounded-full border border-primary px-2 py-1">Triple Science</span>}
                 </div>

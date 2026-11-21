@@ -106,3 +106,15 @@ export const adminDeleteRevisionCard = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not delete the card");
     return { ok: true };
   });
+
+export const adminSetRevisionCardsPublished = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    z.object({ passcode: z.string(), ids: z.array(z.string()).min(1).max(1000), published: z.boolean() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    checkPasscode(data.passcode);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("revision_cards").update({ published: data.published }).in("id", data.ids);
+    if (error) throw new Error("Could not update the cards");
+    return { ok: true };
+  });
