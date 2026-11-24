@@ -290,3 +290,7 @@ section.bg-card, section.card-surface, article.card-surface, section.bg-chapter 
 .particle-temp-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #FAF7EE; border: 4px solid #BF5600; cursor: pointer; }
 .particle-temp-slider::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #FAF7EE; border: 4px solid #BF5600; cursor: pointer; }
 .particle-temp-slider:focus-visible { outline: 3px solid #BF5600; outline-offset: 3px; }
+.microscope-focus-slider { -webkit-appearance: none; appearance: none; height: 14px; border-radius: 999px; border: 2px solid #123524; background: linear-gradient(to right, #EFE3C2 0%, #4A6B5D 50%, #EFE3C2 100%); cursor: pointer; }
+.microscope-focus-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #FAF7EE; border: 4px solid #BF5600; cursor: pointer; }
+.microscope-focus-slider::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #FAF7EE; border: 4px solid #BF5600; cursor: pointer; }
+.microscope-focus-slider:focus-visible { outline: 3px solid #BF5600; outline-offset: 3px; }
