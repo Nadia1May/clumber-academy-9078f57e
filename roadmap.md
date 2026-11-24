@@ -7,8 +7,8 @@
 - [x] Add the Student Hub Interactive Labs tab and quiet individual lab pages.
 - [x] Add the supplied States of Matter and Light Microscope simulations to the library.
 
-- [ ] Add Predict the Ripple Effect, Diagnostic Mystery, Evaluate & Rank, and Examiner's Hat to the Level 3 chooser, with editable content and student interactions.
-- [ ] Verify the four activities can save as drafts and work in student preview.
+- [x] Add Predict the Ripple Effect, Diagnostic Mystery, Evaluate & Rank, and Examiner's Hat to the Level 3 chooser, with editable content and student interactions.
+- [x] Verify the four activities can save as drafts and work in student preview.
 
 - [x] Add physical flashcard flips, subtle bottom confidence controls, and skip-to-end review, verified with sample cards; current public selection has no published cards.
 
