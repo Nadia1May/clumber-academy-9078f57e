@@ -36,6 +36,13 @@
       "when": 1795168742790,
       "tag": "0004_create_interactive_labs",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795510950922,
+      "tag": "0005_lock_worksheets",
+      "breakpoints": true
     }
   ]
 }
