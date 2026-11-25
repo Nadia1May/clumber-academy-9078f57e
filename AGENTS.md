@@ -16,4 +16,5 @@
 - Student profile (stage, year, board, extra time) lives in browser localStorage via src/lib/student-profile, so lessons adapt without logins; timers scale through scaledMinutes.
 - Level 3 archetypes use distinct worksheet schemas and a shared reasoning renderer, so authoring, draft saves and student previews retain each activity's own interaction without changing existing lessons.
 - The AQA tracker reads src/lib/aqa-combined-spec.ts, which keeps AQA's spec wording and lists shared lesson ids, so one lesson serves several boards without renaming.
-- Interactive Labs store trusted complete HTML in interactive_labs and render through the shared sandboxed InteractiveLabFrame, so admin can add simulations without changing lesson schemas or embedding third-party code in the main React tree.
+- Interactive Labs use a slug-keyed native component registry for rebuilt simulations and the sandboxed InteractiveLabFrame for other trusted stored HTML, so simulations share the lab page without changing lesson schemas.
+- Microscope canvas colours come from interface and specimen-specific CSS tokens, so scientific stain colours stay distinct from themed controls.
