@@ -43,6 +43,13 @@
       "when": 1795510950922,
       "tag": "0005_lock_worksheets",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795687871086,
+      "tag": "0006_lock_consultation_enquiries",
+      "breakpoints": true
     }
   ]
 }
