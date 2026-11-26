@@ -18,3 +18,5 @@
 - The AQA tracker reads src/lib/aqa-combined-spec.ts, which keeps AQA's spec wording and lists shared lesson ids, so one lesson serves several boards without renaming.
 - Interactive Labs use a slug-keyed native component registry for rebuilt simulations and the sandboxed InteractiveLabFrame for other trusted stored HTML, so simulations share the lab page without changing lesson schemas.
 - Microscope canvas colours come from interface and specimen-specific CSS tokens, so scientific stain colours stay distinct from themed controls.
+
+- Whole-lesson JSON pasted in the lesson admin is validated by src/lib/lesson-import against the worksheet block schemas and applied to the open draft, so bulk authoring reuses the normal save path and never writes to the database directly.

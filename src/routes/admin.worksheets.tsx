@@ -13,6 +13,9 @@ import { WorksheetBlocks } from "@/components/worksheet-blocks";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { BlockDrawer, BlockEditor } from "@/components/admin-block-editors";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
+import { LessonJsonImport } from "@/components/lesson-json-import";
+import { withLinkedCards, type ImportedLesson } from "@/lib/lesson-import";
+import { adminSaveRevisionCard } from "@/lib/revision-cards.functions";
 import { EXAM_BOARDS, GENERAL_TOPIC_BOARD, isCoreLesson, isHigherOnly, isKs3Subject, isTripleOnly, KS3_YEARS, SUBJECTS, TIERS, TOPIC_BOARDS } from "@/lib/worksheet-taxonomy";
 import {
   lessonMinutes,
@@ -139,6 +142,7 @@ function AdminWorksheets() {
 
   const list = useServerFn(adminListWorksheets);
   const save = useServerFn(saveWorksheet);
+  const saveCard = useServerFn(adminSaveRevisionCard);
   const remove = useServerFn(deleteWorksheet);
   const listTopics = useServerFn(adminListTopics);
   const createTopic = useServerFn(adminCreateTopic);
@@ -396,6 +400,41 @@ function AdminWorksheets() {
       next[target] = a;
       return { ...current, blocks: next };
     });
+
+  /* A pasted lesson fills the open editor. Its cards are saved as drafts tagged like this lesson, then linked in. */
+  const importLesson = async (lesson: ImportedLesson) => {
+    if (!draft) return;
+    const passcode = getStoredAdminPasscode();
+    const hasChapter = Boolean(draft.chapter_title.trim()) && draft.chapter_title !== "General";
+    const chapter = hasChapter ? draft.chapter_title : lesson.chapter_title || draft.chapter_title;
+    const cardIds: string[] = [];
+    for (const card of lesson.cards) {
+      const row = await saveCard({
+        data: {
+          passcode,
+          card: {
+            ...card,
+            subjects: draft.subjects.length ? draft.subjects : [draft.subject],
+            topics: [chapter],
+            exam_boards: draft.exam_boards,
+            year_group: draft.year_group,
+            higher_only: isHigherOnly(draft.tiers),
+            triple_only: isTripleOnly(draft.science_types),
+            published: false,
+          },
+        },
+      });
+      cardIds.push(row.id);
+    }
+    update({
+      title: draft.title.trim() || lesson.title,
+      description: lesson.description || draft.description,
+      chapter_title: chapter,
+      sub_topic: hasChapter ? draft.sub_topic : draft.sub_topic || lesson.sub_topic,
+      lesson_number: draft.lesson_number || lesson.lesson_number,
+      blocks: withLinkedCards(lesson.blocks, cardIds),
+    });
+  };
 
   /* Draft lessons save themselves quietly a moment after typing stops. Published lessons only change when Publish is pressed. */
   useEffect(() => {
@@ -853,6 +892,7 @@ function AdminWorksheets() {
             <DraftPreview draft={draft} />
           ) : (
           <div className="mt-6 grid max-w-3xl gap-5">
+            <LessonJsonImport hasContent={draft.blocks.length > 0} onApply={importLesson} />
             <div className="grid gap-4 rounded-lg border border-primary/10 bg-card p-6">
               <div className="grid gap-2">
                 <Label htmlFor="title">Title</Label>

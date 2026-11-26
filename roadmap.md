@@ -55,3 +55,4 @@
 - [x] Board-specific curriculum topics: exam board selector in Manage topics, topics saved per subject + board (existing 9 Biology topics set to Edexcel), chapter dropdown filters by the lesson's board, Student Hub roadmap shows only the chosen board's chapters.
 - [x] Boards consolidated to All Boards, AQA, Edexcel, OCR. Higher Tier and Triple (Separate) Science as additive toggles: Student Hub switches with badges, Curriculum Scope card in the lesson editor, Higher only / Triple only topic flags with inheritance, admin tree badges and Core / Extensions view filter.
 - [x] Worksheet descriptions are learning objectives: one per line in the editor, shown to students as a bulleted list under the lesson title, first objective on hub cards.
+- [x] Paste lesson code button in the lesson editor (fills objectives, activities and revision cards)
