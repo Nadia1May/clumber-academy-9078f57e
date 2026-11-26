@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Finish the native microscope practical in Interactive Labs, verify slide preparation, focus, magnification and full-screen viewing; leave lessons unchanged.
+- [x] Finish the native microscope practical in Interactive Labs, verify slide preparation, focus, magnification and full-screen viewing; leave lessons unchanged.
 
 - [x] Add bulk selection, publishing, draft controls and one-click status pills to Lessons admin.
 - [x] Add Drafts only toggles to Lessons and Revision Cards admin.
