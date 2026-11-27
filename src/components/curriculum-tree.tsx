@@ -4,11 +4,13 @@ import { Button } from "@/components/ui/button";
 import type { CurriculumChapter } from "@/lib/curriculum-structure";
 import { isHigherOnly, isTripleOnly } from "@/lib/worksheet-taxonomy";
 
-export function CurriculumTree({ chapters, renderLessons }: {
+export function CurriculumTree({ chapters, renderLessons, openYears = false }: {
+  /** Start with the year groups open, used when a student has picked one section. */
+  openYears?: boolean;
   chapters: CurriculumChapter[];
   renderLessons: (chapter: CurriculumChapter, index: number) => ReactNode;
 }) {
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(openYears ? chapters.map((c) => JSON.stringify([c.subject, c.year, c.board])) : []));
   const toggle = (key: string) => setExpanded((current) => {
     const next = new Set(current);
     if (next.has(key)) next.delete(key); else next.add(key);

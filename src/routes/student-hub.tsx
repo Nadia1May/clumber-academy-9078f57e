@@ -123,6 +123,13 @@ function StudentHub() {
   }), [worksheets, level, science, year, board, includeHigher, includeTriple]);
 
   const chapters = useMemo(() => curriculumChapters(visible, topics, board), [visible, topics, board]);
+  const [picked, setPicked] = useState<{ year: string; title: string; topics: string[] } | null>(null);
+  const focus = picked && course?.years && (year === picked.year || !(KS3_YEARS as readonly string[]).includes(year)) ? picked : null;
+  const shownChapters = focus ? chapters.filter((chapter) => chapter.year === focus.year && focus.topics.includes(chapter.title)) : chapters;
+  const showSection = (section: { year: string; title: string; topics: string[] }) => {
+    setPicked(section);
+    requestAnimationFrame(() => document.getElementById("roadmap-lessons")?.scrollIntoView({ block: "start" }));
+  };
 
   return <div>
     <section className="px-3 pt-4 sm:px-6"><div className="mx-auto max-w-7xl rounded-3xl bg-primary px-6 py-12 text-primary-foreground shadow-lg sm:px-10"><p className="text-sm text-secondary-tint">Student Hub</p>
@@ -150,7 +157,7 @@ function StudentHub() {
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display font-extrabold">Curriculum roadmap</h2><p className="mt-2 max-w-2xl text-muted-foreground">Topics are grouped into chapters, with short lessons you can revisit whenever you like.</p></div></div>
       {course?.modules && <div className="mt-8 grid gap-4 md:grid-cols-3">{course.modules.map((module, index) => <div key={module.title} className="rounded-2xl card-surface p-5"><p className="text-sm font-semibold text-secondary">Module {index + 1}</p><h3 className="mt-1 font-display font-bold">{module.title}</h3><ul className="mt-3 grid list-disc gap-1 pl-5 text-sm text-muted-foreground">{module.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul></div>)}</div>}
-      {course?.years && <div className="mt-8 grid gap-8">{course.years.filter((group) => !KS3_YEARS.includes(year as (typeof KS3_YEARS)[number]) || group.year === year).map((group) => <div key={group.year}><h3 className="font-display font-bold">{group.year}</h3><div className="mt-3 grid gap-4 md:grid-cols-3">{group.sciences.map((item) => <div key={item.title} className="rounded-2xl card-surface p-5"><p className="text-sm font-semibold text-secondary">{group.year}</p><h4 className="mt-1 font-display text-xl font-bold">{item.title}</h4><ul className="mt-3 grid list-disc gap-1 pl-5 text-sm text-muted-foreground">{item.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul></div>)}</div></div>)}</div>}
+      {course?.years && <div className="mt-8 grid gap-8">{course.years.filter((group) => !KS3_YEARS.includes(year as (typeof KS3_YEARS)[number]) || group.year === year).map((group) => <div key={group.year}><h3 className="font-display font-bold">{group.year}</h3><div className="mt-3 grid gap-4 md:grid-cols-3">{group.sciences.map((item) => { const on = focus?.year === group.year && focus.title === item.title; return <div key={item.title} onClick={() => showSection({ year: group.year, title: item.title, topics: item.topics })} className={`flex cursor-pointer flex-col rounded-2xl card-surface p-5 transition-all hover:-translate-y-0.5 ${on ? "ring-2 ring-secondary" : ""}`}><p className="text-sm font-semibold text-secondary">{group.year}</p><h4 className="mt-1 font-display text-xl font-bold">{item.title}</h4><ul className="mt-3 mb-4 grid list-disc gap-1 pl-5 text-sm text-muted-foreground">{item.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul><Button size="sm" variant={on ? "default" : "ghost"} aria-pressed={on} className="mt-auto self-start">{on ? "Showing lessons" : "Open lessons"}</Button></div>; })}</div></div>)}</div>}
       {profile && !showFilters && !course?.modules && <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
         <p className="text-sm"><span className="font-semibold">Showing:</span> {[level, level === "KS3 Science" ? year : science, level !== "KS3 Science" ? board : ""].filter((v) => v && v !== "All years" && v !== "All sciences").join(", ")}</p>
         <Button variant="ghost" size="sm" aria-expanded={false} onClick={() => setShowFilters(true)}>Change filters</Button>
@@ -182,7 +189,9 @@ function StudentHub() {
         {!course && level !== "KS3 Science" && <><p className="mt-5 text-sm font-semibold">Exam board (optional, leave on All Boards if unsure)</p>
         <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((option) => <Button key={option} variant={board === option ? "brand" : "ghost"} size="sm" aria-pressed={board === option} onClick={() => setBoard(option)}>{option}</Button>)}</div></>}
       </div>}
-      {chapters.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">{course?.modules ? "Lessons for this course are being written. They will appear here, module by module." : "Lessons for this specification are being crafted! In the meantime, explore our core topics above."}</p> : <div className="mt-8"><CurriculumTree chapters={chapters} renderLessons={(chapter, chapterIndex) => <div className="grid gap-5">
+      <div id="roadmap-lessons" className="scroll-mt-6">
+      {focus && <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4"><p className="text-sm"><span className="font-semibold">Showing:</span> {focus.year}, {focus.title}</p><Button variant="ghost" size="sm" onClick={() => setPicked(null)}>Show all topics</Button></div>}
+      {shownChapters.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">{focus ? "Lessons for this section are being written. They will appear here soon." : course?.modules ? "Lessons for this course are being written. They will appear here, module by module." : "Lessons for this specification are being crafted! In the meantime, explore our core topics above."}</p> : <div className="mt-8"><CurriculumTree key={focus ? `${focus.year} ${focus.title}` : "all"} openYears={Boolean(focus)} chapters={shownChapters} renderLessons={(chapter, chapterIndex) => <div className="grid gap-5">
         {lessonSections(chapter.lessons).map((section) => <div key={section.title} className="grid gap-2">
           {section.title && <h4 className="border-b border-primary/20 py-3 text-lg font-bold">{section.title}</h4>}
           {section.lessons.map((sheet) => {
@@ -197,6 +206,7 @@ function StudentHub() {
           })}
         </div>)}
       </div>} /></div>}
+      </div>
 
 
       {savedChecklists.length > 0 && (
