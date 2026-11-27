@@ -10,6 +10,8 @@ export type Course = {
   board: string;
   triple: boolean;
   modules?: { title: string; topics: string[] }[];
+  /** Year by year overview, each year split into sciences with their topic lists. */
+  years?: { year: string; sciences: { title: string; topics: string[] }[] }[];
 };
 
 /** The courses a student can choose on the Student Hub. The choice is remembered in the browser profile. */
@@ -22,6 +24,23 @@ export const COURSES: Course[] = [
     level: "KS3 Science",
     board: "All Boards",
     triple: false,
+    years: [
+      { year: "Year 7", sciences: [
+        { title: "Biology", topics: ["Cells & Organisation", "Ecosystems: Relationships & Feeding"] },
+        { title: "Chemistry", topics: ["The Particulate Nature of Matter", "Pure & Impure Substances", "Acids, Alkalis & Neutralisation", "The Earth, Rocks & Atmosphere"] },
+        { title: "Physics", topics: ["Introduction to Forces & Balanced Motion", "Describing Motion", "Energy Stores, Fuel & Domestic Use", "Sound Waves"] },
+      ] },
+      { year: "Year 8", sciences: [
+        { title: "Biology", topics: ["Nutrition & Digestion", "The Skeletal & Muscular Systems", "Reproduction in Plants and Humans", "Gas Exchange Systems"] },
+        { title: "Chemistry", topics: ["Atoms, Elements & The Periodic Table", "Chemical Reactions"] },
+        { title: "Physics", topics: ["Light Waves", "Heating & Thermal Transfers", "Electricity: Circuits & Components", "Magnetism & Electromagnetism"] },
+      ] },
+      { year: "Year 9", sciences: [
+        { title: "Biology", topics: ["Bioenergetics: Respiration & Photosynthesis", "Genetics, DNA & Inheritance", "Evolution & Natural Selection", "Human Impact & Health"] },
+        { title: "Chemistry", topics: ["The Reactivity Series & Extraction", "Energetics & Catalysts", "Earth Resources & Materials Science"] },
+        { title: "Physics", topics: ["Fluids & Turning Forces", "Elasticity & Work Done", "Static Electricity & Electric Fields", "Space Physics"] },
+      ] },
+    ],
   },
   {
     id: "aqa-triple-science",
