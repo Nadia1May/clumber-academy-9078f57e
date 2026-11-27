@@ -4,6 +4,7 @@ export const SUBJECTS = [
   "GCSE Chemistry",
   "GCSE Physics",
   "A-Level Biology",
+  "iGCSE Human Biology",
 ] as const;
 
 export const EXAM_BOARDS = ["All Boards", "AQA", "Edexcel", "OCR"] as const;
@@ -27,7 +28,7 @@ export const isTripleOnly = (scienceTypes: string[]) =>
 export const isCoreLesson = (sheet: { tiers: string[]; science_types: string[] }) =>
   !isHigherOnly(sheet.tiers) && !isTripleOnly(sheet.science_types);
 
-export const HUB_LEVELS = ["KS3 Science", "GCSE Science", "A-Level Biology"] as const;
+export const HUB_LEVELS = ["KS3 Science", "GCSE Science", "A-Level Biology", "iGCSE Human Biology"] as const;
 export type HubLevel = (typeof HUB_LEVELS)[number];
 
 export const KS3_YEARS = ["Year 7", "Year 8", "Year 9"] as const;
@@ -37,6 +38,7 @@ export const LEVEL_SUBJECTS: Record<HubLevel, readonly string[]> = {
   "KS3 Science": ["KS3 Science"],
   "GCSE Science": ["GCSE Biology", "GCSE Chemistry", "GCSE Physics"],
   "A-Level Biology": ["A-Level Biology"],
+  "iGCSE Human Biology": ["iGCSE Human Biology"],
 };
 
 export const GCSE_SCIENCE_FILTERS = ["All sciences", "Biology", "Chemistry", "Physics"] as const;
@@ -73,5 +75,6 @@ export const STAGE_YEARS: Record<HubLevel, readonly string[]> = {
   "KS3 Science": KS3_YEARS,
   "GCSE Science": ["Year 10", "Year 11"],
   "A-Level Biology": ["Year 12", "Year 13"],
+  "iGCSE Human Biology": [],
 };
 export const stageHasBoard = (level: string) => level !== "KS3 Science";

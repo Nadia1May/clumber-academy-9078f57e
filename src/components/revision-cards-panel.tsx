@@ -4,6 +4,7 @@ import { ArrowRight, Lightbulb, RotateCcw, SkipForward } from "lucide-react";
 import { finishCard, skipCard } from "@/lib/card-deck";
 import { CARD_CONFIDENCE_EVENT, readCardConfidence, setCardConfidence, type Confidence } from "@/lib/card-confidence";
 import type { RevisionCard } from "@/lib/revision-cards.functions";
+import { courseById } from "@/lib/courses";
 import { EXAM_BOARDS, GCSE_SCIENCE_FILTERS, HUB_LEVELS, KS3_YEARS, LEVEL_SUBJECTS, type HubLevel } from "@/lib/worksheet-taxonomy";
 import { PROFILE_EVENT, readStudentProfile } from "@/lib/student-profile";
 
@@ -116,6 +117,8 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
       setYear((KS3_YEARS as readonly string[]).includes(saved.year) ? saved.year : "All years");
       setScience("All sciences");
       setTopic("All topics");
+      const course = courseById(saved.course);
+      if (course) setTriple(course.triple);
     };
     apply();
     window.addEventListener(PROFILE_EVENT, apply);

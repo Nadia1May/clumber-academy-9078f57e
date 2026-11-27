@@ -49,9 +49,9 @@ export function StudentProfileCard({ profile }: { profile: StudentProfile | null
       </div>
       {open && (
         <div className="mt-4 grid gap-4">
-          <div><p className="text-sm font-semibold">My stage</p>{pick("level", HUB_LEVELS)}</div>
-          <div><p className="text-sm font-semibold">My year (optional)</p>{pick("year", ["", ...years], { "": "Skip, any year" })}<p className="mt-1 text-sm text-muted-foreground">Just a guide, pick whatever fits you.</p></div>
-          {stageHasBoard(draft.level) && <div><p className="text-sm font-semibold">My exam board</p>{pick("board", EXAM_BOARDS)}</div>}
+          {!profile?.course && <div><p className="text-sm font-semibold">My stage</p>{pick("level", HUB_LEVELS)}</div>}
+          {years.length > 0 && <div><p className="text-sm font-semibold">My year (optional)</p>{pick("year", ["", ...years], { "": "Skip, any year" })}<p className="mt-1 text-sm text-muted-foreground">Just a guide, pick whatever fits you.</p></div>}
+          {!profile?.course && stageHasBoard(draft.level) && <div><p className="text-sm font-semibold">My exam board</p>{pick("board", EXAM_BOARDS)}</div>}
           <div>
             <p className="text-sm font-semibold">How I like my time</p>
             <p className="text-sm text-muted-foreground">Reading never has a timer. Activities can match your access arrangements, or have no countdown at all.</p>

@@ -5,6 +5,8 @@ export type StudentProfile = {
   year: string;
   board: string;
   extraTime: ExtraTime;
+  /** Id of the course chosen on the Student Hub, see src/lib/courses. */
+  course?: string;
 };
 
 const STORAGE_KEY = "clumber-student-profile";

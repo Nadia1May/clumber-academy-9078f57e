@@ -25,7 +25,8 @@ import { WeeklyMenu } from "@/components/marble-jar";
 import { StudentProfileCard } from "@/components/student-profile-card";
 import { InteractiveLabsPanel } from "@/components/interactive-labs-panel";
 import { listPublishedInteractiveLabs } from "@/lib/interactive-labs.functions";
-import { PROFILE_EVENT, readStudentProfile, type StudentProfile } from "@/lib/student-profile";
+import { COURSES, courseById, profileForCourse } from "@/lib/courses";
+import { PROFILE_EVENT, readStudentProfile, writeStudentProfile, type StudentProfile } from "@/lib/student-profile";
 
 export const Route = createFileRoute("/student-hub")({
   head: () => ({ meta: [
@@ -69,12 +70,19 @@ function StudentHub() {
   const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const course = courseById(profile?.course);
+  const showPicker = ready && (!course || picking);
 
   useEffect(() => {
     const apply = () => {
       const saved = readStudentProfile();
       setProfile(saved);
+      setReady(true);
       if (!saved) return;
+      const chosen = courseById(saved.course);
+      if (chosen) { setIncludeTriple(chosen.triple); setScience("All sciences"); }
       if ((HUB_LEVELS as readonly string[]).includes(saved.level)) setLevel(saved.level as HubLevel);
       setBoard(saved.level === "KS3 Science" ? "All Boards" : saved.board || "All Boards");
       setYear((KS3_YEARS as readonly string[]).includes(saved.year) ? saved.year : "All years");
@@ -117,7 +125,19 @@ function StudentHub() {
   const chapters = useMemo(() => curriculumChapters(visible, topics, board), [visible, topics, board]);
 
   return <div>
-    <section className="px-3 pt-4 sm:px-6"><div className="mx-auto max-w-7xl rounded-3xl bg-primary px-6 py-12 text-primary-foreground shadow-lg sm:px-10"><p className="text-sm text-secondary-tint">Student Hub</p><h1 className="mt-4 max-w-4xl font-extrabold">Your science curriculum, <span className="text-secondary-tint">one calm step at a time.</span></h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></div></section>
+    <section className="px-3 pt-4 sm:px-6"><div className="mx-auto max-w-7xl rounded-3xl bg-primary px-6 py-12 text-primary-foreground shadow-lg sm:px-10"><p className="text-sm text-secondary-tint">Student Hub</p>
+      {showPicker ? <><h1 className="mt-4 max-w-4xl font-extrabold">Which course are you studying?</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Pick one and this page will remember it on this device. No account needed, and you can switch whenever you like.</p></>
+      : course ? <><h1 className="mt-4 max-w-4xl font-extrabold">Welcome to <span className="text-secondary-tint">{course.title}</span></h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">{course.subtitle}</p><Button variant="brand" className="mt-6" onClick={() => setPicking(true)}>Switch course</Button></>
+      : <><h1 className="mt-4 max-w-4xl font-extrabold">Your science curriculum, <span className="text-secondary-tint">one calm step at a time.</span></h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></>}
+    </div></section>
+    {showPicker && <section aria-label="Choose your course" className="mx-auto max-w-7xl px-5 py-10 sm:px-6">
+      <div className="grid gap-5 md:grid-cols-3">{COURSES.map((option) => <button key={option.id} type="button" aria-pressed={course?.id === option.id} onClick={() => { writeStudentProfile(profileForCourse(option, profile)); setPicking(false); setShowFilters(false); setHubTab("roadmap"); }} className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+        <h2 className="font-display text-xl font-bold">{option.title}</h2>
+        <p className="mt-2 flex-1 text-muted-foreground">{option.blurb}</p>
+        <span className="mt-5 inline-flex min-h-11 items-center self-start rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground shadow-md group-hover:bg-secondary/90">{course?.id === option.id ? "Keep this course" : "Choose this course"}</span>
+      </button>)}</div>
+    </section>}
+    {ready && !showPicker && <>
     <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><StudentProfileCard key={profile ? JSON.stringify(profile) : "new"} profile={profile} /></div>
     <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><div role="tablist" aria-label="Student Hub sections" className="flex flex-wrap gap-3">
       <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "roadmap"} variant={hubTab === "roadmap" ? "default" : "ghost"} onClick={() => setHubTab("roadmap")}>Curriculum roadmap</Button>
@@ -129,14 +149,15 @@ function StudentHub() {
     {hubTab === "week" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">My week &amp; marble jar</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Fill your week from the menu, at your own pace. Everything stays private on this device.</p><WeeklyMenu /></section> : hubTab === "confidence" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">My confidence tracker</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Every point in your course. Tap how each one feels today. Then open "Where do I start?" to see your focus list, with lessons ready to open. Everything stays private on this device.</p><ConfidenceTracker board={level === "KS3 Science" ? "" : board} year={year} publishedIds={worksheets.map((w) => w.id)} lessons={worksheets} /></section> : hubTab === "cards" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Revision cards</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p><RevisionCardsPanel cards={cards} /></section> : hubTab === "labs" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Interactive Labs</h2><div className="mt-2"><InteractiveLabsPanel labs={labs} /></div></section> :
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="font-display font-extrabold">Curriculum roadmap</h2><p className="mt-2 max-w-2xl text-muted-foreground">Topics are grouped into chapters, with short lessons you can revisit whenever you like.</p></div></div>
-      {profile && !showFilters && <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
+      {course?.modules && <div className="mt-8 grid gap-4 md:grid-cols-3">{course.modules.map((module, index) => <div key={module.title} className="rounded-2xl card-surface p-5"><p className="text-sm font-semibold text-secondary">Module {index + 1}</p><h3 className="mt-1 font-display font-bold">{module.title}</h3><ul className="mt-3 grid list-disc gap-1 pl-5 text-sm text-muted-foreground">{module.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul></div>)}</div>}
+      {profile && !showFilters && !course?.modules && <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
         <p className="text-sm"><span className="font-semibold">Showing:</span> {[level, level === "KS3 Science" ? year : science, level !== "KS3 Science" ? board : ""].filter((v) => v && v !== "All years" && v !== "All sciences").join(", ")}</p>
         <Button variant="ghost" size="sm" aria-expanded={false} onClick={() => setShowFilters(true)}>Change filters</Button>
       </div>}
-      {(!profile || showFilters) && <div className="mt-7 border-y border-primary/15 py-6">
+      {(!profile || showFilters) && !course?.modules && <div className="mt-7 border-y border-primary/15 py-6">
         {profile && <div className="mb-4 flex justify-end"><Button variant="ghost" size="sm" aria-expanded onClick={() => setShowFilters(false)}>Hide filters</Button></div>}
-        <p className="text-sm font-semibold">Choose your level</p>
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} className="shrink-0" aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); setYear("All years"); if (tab === "KS3 Science") setBoard("All Boards"); }}>{tab}</Button>)}</div>
+        {!course && <><p className="text-sm font-semibold">Choose your level</p>
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-2">{HUB_LEVELS.map((tab) => <Button key={tab} size="lg" variant={level === tab ? "default" : "ghost"} className="shrink-0" aria-pressed={level === tab} onClick={() => { setLevel(tab); setScience("All sciences"); setYear("All years"); if (tab === "KS3 Science") setBoard("All Boards"); }}>{tab}</Button>)}</div></>}
         {level === "KS3 Science" && <>
           <p className="mt-5 text-sm font-semibold">Choose your year</p>
           <div className="mt-3 flex flex-wrap gap-2">{["All years", ...KS3_YEARS].map((option) => <Button key={option} variant={year === option ? "default" : "ghost"} size="sm" aria-pressed={year === option} onClick={() => setYear(option)}>{option}</Button>)}</div>
@@ -157,10 +178,10 @@ function StudentHub() {
             </div>
           </div>
         </>}
-        {level !== "KS3 Science" && <><p className="mt-5 text-sm font-semibold">Exam board (optional, leave on All Boards if unsure)</p>
+        {!course && level !== "KS3 Science" && <><p className="mt-5 text-sm font-semibold">Exam board (optional, leave on All Boards if unsure)</p>
         <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((option) => <Button key={option} variant={board === option ? "brand" : "ghost"} size="sm" aria-pressed={board === option} onClick={() => setBoard(option)}>{option}</Button>)}</div></>}
       </div>}
-      {chapters.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">Lessons for this specification are being crafted! In the meantime, explore our core topics above.</p> : <div className="mt-8"><CurriculumTree chapters={chapters} renderLessons={(chapter, chapterIndex) => <div className="grid gap-5">
+      {chapters.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">{course?.modules ? "Lessons for this course are being written. They will appear here, module by module." : "Lessons for this specification are being crafted! In the meantime, explore our core topics above."}</p> : <div className="mt-8"><CurriculumTree chapters={chapters} renderLessons={(chapter, chapterIndex) => <div className="grid gap-5">
         {lessonSections(chapter.lessons).map((section) => <div key={section.title} className="grid gap-2">
           {section.title && <h4 className="border-b border-primary/20 py-3 text-lg font-bold">{section.title}</h4>}
           {section.lessons.map((sheet) => {
@@ -212,5 +233,6 @@ function StudentHub() {
         </section>
       )}
     </section>}
+    </>}
   </div>;
 }
