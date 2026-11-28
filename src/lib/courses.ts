@@ -69,6 +69,13 @@ export const COURSES: Course[] = [
 
 export const courseById = (id: string | undefined) => COURSES.find((course) => course.id === id);
 
+export type CourseSection = { courseId: string; year: string; title: string; topics: string[] };
+
+/** Match saved chapter names without mixing years or widening the selected topic list. */
+export const chapterInSection = (chapter: { year: string; title: string }, section: CourseSection) =>
+  (!section.year || chapter.year === section.year) && section.topics.some((topic) =>
+    topic.trim().toLowerCase() === chapter.title.trim().toLowerCase());
+
 /** Choosing a course sets the stage and exam board, and keeps the student's time preference. */
 export const profileForCourse = (course: Course, current: StudentProfile | null): StudentProfile => ({
   level: course.level,

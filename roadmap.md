@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Let KS3 science blocks and Human Biology modules open a focused lesson view with a back button instead of jumping down the overview.
+
 - [x] Draft the four Year 7 Acids, Alkalis and Neutralisation lessons from Nadia's supplied reading, with no extra facts in activities and no generated images.
 
 - [x] Finish the native microscope practical in Interactive Labs, verify slide preparation, focus, magnification and full-screen viewing; leave lessons unchanged.
