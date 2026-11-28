@@ -211,7 +211,7 @@ function StudentHub() {
       </>}
       {(focus || (!course?.years && !course?.modules)) && <div id="roadmap-lessons" className="scroll-mt-6">
 
-      {shownChapters.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">{focus ? "Lessons for this section are being written. They will appear here soon." : course?.modules ? "Lessons for this course are being written. They will appear here, module by module." : "Lessons for this specification are being crafted! In the meantime, explore our core topics above."}</p> : <div className="mt-8"><CurriculumTree key={focus ? `${focus.year} ${focus.title}` : "all"} openYears={Boolean(focus)} chapters={shownChapters} renderLessons={(chapter, chapterIndex) => <div className="grid gap-5">
+      {shownChapters.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">{focus ? "Lessons for this section are being written. They will appear here soon." : course?.modules ? "Lessons for this course are being written. They will appear here, module by module." : "Lessons for this specification are being crafted! In the meantime, explore our core topics above."}</p> : <div className="mt-8"><CurriculumTree key={focus ? `${focus.year} ${focus.title}` : "all"} hideGroupHeaders={Boolean(focus)} chapters={shownChapters} renderLessons={(chapter, chapterIndex) => <div className="grid gap-5">
         {lessonSections(chapter.lessons).map((section) => <div key={section.title} className="grid gap-2">
           {section.title && <h4 className="border-b border-primary/20 py-3 text-lg font-bold">{section.title}</h4>}
           {section.lessons.map((sheet) => {

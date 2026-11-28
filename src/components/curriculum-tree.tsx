@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import type { CurriculumChapter } from "@/lib/curriculum-structure";
 import { isHigherOnly, isTripleOnly } from "@/lib/worksheet-taxonomy";
 
-export function CurriculumTree({ chapters, renderLessons, openYears = false }: {
+export function CurriculumTree({ chapters, renderLessons, openYears = false, hideGroupHeaders = false }: {
   /** Start with the year groups open, used when a student has picked one section. */
   openYears?: boolean;
+  /** Focused sections already identify the year and course above the lesson list. */
+  hideGroupHeaders?: boolean;
   chapters: CurriculumChapter[];
   renderLessons: (chapter: CurriculumChapter, index: number) => ReactNode;
 }) {
@@ -49,7 +51,7 @@ export function CurriculumTree({ chapters, renderLessons, openYears = false }: {
         </section>;
       })}</div>;
       return <section key={key} className="grid gap-4">
-        {first.year ? <>
+        {hideGroupHeaders ? content : first.year ? <>
           <Button variant="ghost" aria-expanded={yearOpen} onClick={() => toggle(key)} className="card-surface h-auto min-h-16 w-full justify-between gap-4 whitespace-normal rounded-2xl px-6 py-4 text-left font-display text-xl font-bold">
             <span className="min-w-0">{first.year}<span className="ml-3 text-sm font-normal text-muted-foreground">{first.board}</span></span><ChevronDown className={`shrink-0 ${yearOpen ? "rotate-180" : ""}`} />
           </Button>{yearOpen && content}
