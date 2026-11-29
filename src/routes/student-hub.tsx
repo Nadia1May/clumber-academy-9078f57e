@@ -3,7 +3,7 @@ import { learningObjectives } from "@/lib/worksheet-objectives";
 import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, CheckCircle2, Clock3, Eye, ListChecks, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, Eye, ListChecks, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RAG_SAVED_EVENT, readSavedRag, removeSavedRag, type SavedRag } from "@/lib/rag-saved";
 import {
@@ -26,6 +26,7 @@ import { StudentProfileCard } from "@/components/student-profile-card";
 import { InteractiveLabsPanel } from "@/components/interactive-labs-panel";
 import { listPublishedInteractiveLabs } from "@/lib/interactive-labs.functions";
 import { COURSES, chapterInSection, courseById, profileForCourse, type CourseSection } from "@/lib/courses";
+import { readRecentLessons, RESUME_EVENT, resumeTrail } from "@/lib/resume-lesson";
 import { PROFILE_EVENT, readStudentProfile, writeStudentProfile, type StudentProfile } from "@/lib/student-profile";
 
 export const Route = createFileRoute("/student-hub")({
@@ -123,6 +124,18 @@ function StudentHub() {
   }), [worksheets, level, science, year, board, includeHigher, includeTriple]);
 
   const chapters = useMemo(() => curriculumChapters(visible, topics, board), [visible, topics, board]);
+  const [recentLessons, setRecentLessons] = useState<string[]>([]);
+  useEffect(() => {
+    const sync = () => setRecentLessons(readRecentLessons());
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener(RESUME_EVENT, sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener(RESUME_EVENT, sync);
+    };
+  }, []);
+  const resume = useMemo(() => resumeTrail(chapters.flatMap((chapter) => chapter.lessons), recentLessons), [chapters, recentLessons]);
   const [picked, setPicked] = useState<CourseSection | null>(null);
   const overviewScroll = useRef(0);
   const sectionHeading = useRef<HTMLHeadingElement>(null);
@@ -157,6 +170,18 @@ function StudentHub() {
       </button>)}</div>
     </section>}
     {ready && !showPicker && <>
+    {!focus && resume && <section aria-labelledby="resume-lesson" className="mx-auto max-w-7xl px-5 pt-8 sm:px-6">
+      <div className="rounded-3xl border-l-4 border-l-secondary-bright card-surface p-5 sm:p-7">
+        <h2 id="resume-lesson" className="text-sm font-semibold text-secondary">Resume where you left off</h2>
+        <p className="mt-2 font-display text-xl font-bold">{resume.current.lesson_number ? `${resume.current.lesson_number} ` : ""}{resume.current.title}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{[resume.current.chapter_title, `${resume.current.estimated_minutes} mins`].filter(Boolean).join(", ")}</p>
+        <Button asChild variant="brand" className="mt-4"><Link to="/worksheets/$id" params={{ id: resume.current.id }}>Resume lesson <ArrowRight /></Link></Button>
+        {(resume.previous || resume.next) && <div className="mt-5 grid gap-2 border-t border-primary/15 pt-4 text-sm sm:grid-cols-2">
+          {resume.previous ? <Link to="/worksheets/$id" params={{ id: resume.previous.id }} className="inline-flex min-w-0 items-center gap-2 text-muted-foreground underline-offset-4 hover:text-secondary hover:underline"><ArrowLeft className="size-4 shrink-0" /><span className="min-w-0"><span className="sr-only">Lesson before: </span>{resume.previous.title}</span></Link> : <span />}
+          {resume.next && <Link to="/worksheets/$id" params={{ id: resume.next.id }} className="inline-flex min-w-0 items-center gap-2 text-muted-foreground underline-offset-4 hover:text-secondary hover:underline sm:justify-self-end sm:text-right"><span className="min-w-0"><span className="sr-only">Lesson after: </span>{resume.next.title}</span><ArrowRight className="size-4 shrink-0" /></Link>}
+        </div>}
+      </div>
+    </section>}
     {!focus && <><div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><StudentProfileCard key={profile ? JSON.stringify(profile) : "new"} profile={profile} /></div>
     <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><div role="tablist" aria-label="Student Hub sections" className="flex flex-wrap gap-3">
       <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "roadmap"} variant={hubTab === "roadmap" ? "default" : "ghost"} onClick={() => setHubTab("roadmap")}>Curriculum roadmap</Button>

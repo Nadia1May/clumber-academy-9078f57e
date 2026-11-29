@@ -9,6 +9,7 @@ import { LessonConfidencePrompt } from "@/components/spec-confidence";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { getPublishedWorksheet, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-progress";
+import { rememberLesson } from "@/lib/resume-lesson";
 import { compareLessons } from "@/lib/worksheet-taxonomy";
 import { objectivesSummary } from "@/lib/worksheet-objectives";
 import { timedTasks } from "@/lib/worksheet-types";
@@ -80,6 +81,7 @@ function WorksheetPage() {
   }, []);
 
   useEffect(() => {
+    rememberLesson(worksheet.id);
     if (readWorksheetProgress()[worksheet.id] !== "completed") {
       writeWorksheetState(worksheet.id, "viewed");
     }
