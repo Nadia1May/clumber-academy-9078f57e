@@ -12,6 +12,8 @@ export const conceptBlock = z.object({
   callout: z.string().default(""),
   image: z.string().default(""),
   image_alt: z.string().default(""),
+  // Pictures placed inside the reading with a "[picture 1]" line; an empty src means removed, so numbers stay stable.
+  images: z.array(z.object({ src: z.string().default(""), alt: z.string().default("") })).default([]),
 });
 
 export const revealBlock = z.object({
@@ -414,7 +416,7 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
   const id = Math.random().toString(36).slice(2, 10);
   switch (kind) {
     case "concept":
-      return { kind, id, title: "", minutes: 3, text: "", callout: "", image: "", image_alt: "" };
+      return { kind, id, title: "", minutes: 3, text: "", callout: "", image: "", image_alt: "", images: [] };
     case "reveal":
       return { kind, id, title: "", minutes: 4, steps: [{ label: "Step 1", text: "" }] };
     case "selfcheck":

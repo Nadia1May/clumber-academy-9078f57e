@@ -80,3 +80,27 @@ export function applyFormat(
   const next = value.slice(0, start) + mark + selected + mark + value.slice(end);
   return { value: next, start: start + mark.length, end: start + mark.length + selected.length };
 }
+
+const PICTURE_LINE = /^\s*\[picture\s+(\d+)\]\s*$/i;
+
+export type TextSegment = { type: "text"; text: string } | { type: "picture"; index: number };
+
+/** Split reading text at "[picture 2]" lines so pictures can sit between paragraphs. Index is zero-based. */
+export function splitAtPictures(text: string): TextSegment[] {
+  const segments: TextSegment[] = [];
+  let buffer: string[] = [];
+  const flush = () => {
+    const joined = buffer.join("\n").trim();
+    if (joined) segments.push({ type: "text", text: joined });
+    buffer = [];
+  };
+  for (const line of text.replace(/\r\n/g, "\n").split("\n")) {
+    const match = PICTURE_LINE.exec(line);
+    if (match) {
+      flush();
+      segments.push({ type: "picture", index: Number(match[1]) - 1 });
+    } else buffer.push(line);
+  }
+  flush();
+  return segments;
+}

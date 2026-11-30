@@ -23,3 +23,4 @@
 - Student Hub courses are defined once in src/lib/courses.ts and the chosen course id is stored in the browser student profile, so the welcome banner, filters and card decks follow one choice without accounts.
 - Student Hub science and module blocks open a course-scoped local focused view using chapterInSection, preserving overview scroll position on return without new URLs or database changes; hide CurriculumTree group headers in this view to avoid repeating the section's year or course.
 - The Student Hub resume box reads a browser-local recent-lessons list via src/lib/resume-lesson and picks the newest one inside the chosen course's ordered lessons, so resuming needs no accounts and never shows another course's lesson.
+- Concept blocks keep in-text pictures in an images array placed by "[picture N]" lines split via splitAtPictures in src/lib/rich-text, so lesson text stays plain and removed pictures keep their numbers.

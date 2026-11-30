@@ -301,7 +301,30 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
         <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
         <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
         <Field label="Explanation" area value={block.text} onChange={(text) => onChange({ ...block, text })} />
-        <ImageField label="Picture or diagram (optional)" hint="Upload a photo or diagram from your device." value={block.image ?? ""} onChange={(image) => onChange({ ...block, image })} />
+        <div className="grid gap-3 rounded-lg border border-primary/15 p-4">
+          <ImageField
+            label="Add a picture inside the explanation"
+            value=""
+            hint="This adds a line like [picture 1] at the end of the explanation. Cut and paste that line to wherever the picture should sit, on a line of its own."
+            onChange={(src) => {
+              if (!src) return;
+              const images = [...(block.images ?? []), { src, alt: "" }];
+              onChange({ ...block, images, text: `${block.text.trimEnd()}\n\n[picture ${images.length}]\n` });
+            }}
+          />
+          {(block.images ?? []).map((picture, i) => picture.src ? (
+            <div key={i} className="grid gap-2 border-t border-primary/10 pt-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start">
+              <img src={picture.src} alt="" className="max-h-24 w-auto rounded-lg border border-primary/10 object-contain" />
+              <div className="grid gap-2">
+                <Field label={`Picture ${i + 1} description (for screen readers)`} value={picture.alt} onChange={(alt) => onChange({ ...block, images: (block.images ?? []).map((p, j) => (j === i ? { ...p, alt } : p)) })} />
+                <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={() => onChange({ ...block, images: (block.images ?? []).map((p, j) => (j === i ? { ...p, src: "" } : p)), text: block.text.split("\n").filter((line) => line.trim().toLowerCase() !== `[picture ${i + 1}]`).join("\n") })}>
+                  Remove picture {i + 1}
+                </Button>
+              </div>
+            </div>
+          ) : null)}
+        </div>
+        <ImageField label="Picture at the end (optional)" hint="Upload a photo or diagram from your device." value={block.image ?? ""} onChange={(image) => onChange({ ...block, image })} />
         {block.image && <Field label="Short picture description (for screen readers)" value={block.image_alt ?? ""} onChange={(image_alt) => onChange({ ...block, image_alt })} />}
         <Field label="Callout (optional)" area value={block.callout} onChange={(callout) => onChange({ ...block, callout })} />
       </>
