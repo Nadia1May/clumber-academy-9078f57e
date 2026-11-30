@@ -181,7 +181,7 @@ function WorksheetPage() {
           </span>
         </label>
 
-        <LessonConfidencePrompt lessonId={worksheet.id} slug={worksheet.slug} />
+        <LessonConfidencePrompt lessonId={worksheet.id} slug={worksheet.slug} description={worksheet.description ?? ""} />
 
         <nav className="mt-8 flex flex-wrap items-center justify-between gap-3" aria-label="Lesson navigation">
           {prev ? (

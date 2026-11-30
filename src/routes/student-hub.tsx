@@ -3,7 +3,7 @@ import { learningObjectives } from "@/lib/worksheet-objectives";
 import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, Eye, ListChecks, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Clock3, Eye, ListChecks, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RAG_SAVED_EVENT, readSavedRag, removeSavedRag, type SavedRag } from "@/lib/rag-saved";
 import {
@@ -20,8 +20,7 @@ import { readWorksheetProgress, type LessonState } from "@/lib/worksheet-progres
 import { listCurriculumTopics, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { RevisionCardsPanel } from "@/components/revision-cards-panel";
-import { ConfidenceTracker } from "@/components/spec-confidence";
-import { WeeklyMenu } from "@/components/marble-jar";
+import { ConfidenceTracker, FocusCards } from "@/components/spec-confidence";
 import { StudentProfileCard } from "@/components/student-profile-card";
 import { InteractiveLabsPanel } from "@/components/interactive-labs-panel";
 import { listPublishedInteractiveLabs } from "@/lib/interactive-labs.functions";
@@ -31,7 +30,7 @@ import { PROFILE_EVENT, readStudentProfile, writeStudentProfile, type StudentPro
 
 export const Route = createFileRoute("/student-hub")({
   head: () => ({ meta: [
-    { title: "Science Curriculum Roadmap | Clumber Academy Student Hub" },
+    { title: "Student Hub: Lessons, Revision and Labs | Clumber Academy" },
     { name: "description", content: "Explore calm, interactive science lessons by level, subject and exam board." },
     { property: "og:title", content: "Science Curriculum Roadmap | Clumber Academy" },
     { property: "og:description", content: "A calm curriculum roadmap with interactive science lessons at your pace." },
@@ -60,7 +59,9 @@ function StudentHub() {
   const cards = Route.useLoaderData({ select: (data) => data?.cards ?? [] });
   const topics = Route.useLoaderData({ select: (data) => data?.topics ?? [] });
   const labs = Route.useLoaderData({ select: (data) => data?.labs ?? [] });
-  const [hubTab, setHubTab] = useState<"roadmap" | "cards" | "confidence" | "week" | "labs">(Route.useSearch().tab ?? "roadmap");
+  const searchTab = Route.useSearch().tab;
+  const [hubTab, setHubTab] = useState<"roadmap" | "revision" | "labs">(searchTab === "confidence" ? "revision" : searchTab ?? "roadmap");
+  const [lessonView, setLessonView] = useState<"overview" | "tree">("overview");
   const [level, setLevel] = useState<HubLevel>("GCSE Science");
   const [science, setScience] = useState<string>("All sciences");
   const [year, setYear] = useState<string>("All years");
@@ -141,6 +142,7 @@ function StudentHub() {
   const sectionHeading = useRef<HTMLHeadingElement>(null);
   const focus = picked?.courseId === course?.id && !showPicker ? picked : null;
   const shownChapters = focus ? chapters.filter((chapter) => chapterInSection(chapter, focus)) : chapters;
+  const overviewCards = Boolean(course?.modules || course?.years);
   const showSection = (section: Omit<CourseSection, "courseId">) => {
     if (!course) return;
     overviewScroll.current = window.scrollY;
@@ -184,13 +186,23 @@ function StudentHub() {
     </section>}
     {!focus && <><div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><StudentProfileCard key={profile ? JSON.stringify(profile) : "new"} profile={profile} /></div>
     <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><div role="tablist" aria-label="Student Hub sections" className="flex flex-wrap gap-3">
-      <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "roadmap"} variant={hubTab === "roadmap" ? "default" : "ghost"} onClick={() => setHubTab("roadmap")}>Curriculum roadmap</Button>
-      <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "cards"} variant={hubTab === "cards" ? "default" : "ghost"} onClick={() => setHubTab("cards")}>Revision cards</Button>
-      <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "confidence"} variant={hubTab === "confidence" ? "default" : "ghost"} onClick={() => setHubTab("confidence")}>My confidence tracker</Button>
-      <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "week"} variant={hubTab === "week" ? "default" : "ghost"} onClick={() => setHubTab("week")}>My week &amp; marble jar</Button>
+      <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "roadmap"} variant={hubTab === "roadmap" ? "default" : "ghost"} onClick={() => setHubTab("roadmap")}>Lessons &amp; curriculum</Button>
+      <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "revision"} variant={hubTab === "revision" ? "default" : "ghost"} onClick={() => setHubTab("revision")}>Revision</Button>
       <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "labs"} variant={hubTab === "labs" ? "default" : "ghost"} onClick={() => setHubTab("labs")}>Interactive Labs</Button>
     </div></div></>}
-    {hubTab === "week" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">My week &amp; marble jar</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Fill your week from the menu, at your own pace. Everything stays private on this device.</p><WeeklyMenu /></section> : hubTab === "confidence" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">My confidence tracker</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Every point in your course. Tap how each one feels today. Then open "Where do I start?" to see your focus list, with lessons ready to open. Everything stays private on this device.</p><ConfidenceTracker board={level === "KS3 Science" ? "" : board} year={year} publishedIds={worksheets.map((w) => w.id)} lessons={worksheets} /></section> : hubTab === "cards" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Revision cards</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p><RevisionCardsPanel cards={cards} /></section> : hubTab === "labs" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Interactive Labs</h2><div className="mt-2"><InteractiveLabsPanel labs={labs} /></div></section> :
+    {hubTab === "revision" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6">
+      <h2 className="font-display font-extrabold">Revision</h2>
+      <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">One small step at a time. Everything here stays private on this device.</p>
+      <h3 className="mb-4 font-display font-bold">Where to focus next</h3>
+      <FocusCards lessons={worksheets} />
+      <h3 className="mt-12 font-display font-bold">Revision cards</h3>
+      <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p>
+      <RevisionCardsPanel cards={cards} />
+      {!course?.modules && <details className="group mt-12 rounded-2xl card-surface">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-xl font-bold"><span>My confidence ratings</span><ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" /></summary>
+        <div className="px-4 pb-5 sm:px-5"><p className="mb-6 max-w-2xl text-muted-foreground">Every point in your course. Tap how each one feels today, and change it whenever you like.</p><ConfidenceTracker board={level === "KS3 Science" ? "" : board} year={year} publishedIds={worksheets.map((w) => w.id)} lessons={worksheets} /></div>
+      </details>}
+    </section> : hubTab === "labs" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Interactive Labs</h2><div className="mt-2"><InteractiveLabsPanel labs={labs} /></div></section> :
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
       {focus ? <>
         <Button variant="outline" onClick={closeSection}><ArrowLeft />{focus.year ? `Back to ${focus.year} topics` : "Back to all modules"}</Button>
@@ -199,9 +211,13 @@ function StudentHub() {
         <ul className="mt-5 grid list-disc gap-2 pl-5 text-muted-foreground">{focus.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
         <h2 className="mt-10 font-display font-bold">Lessons</h2>
       </> : <>
-      <h2 className="font-display font-extrabold">Curriculum roadmap</h2>
-      {course?.modules && <div className="mt-8 grid gap-4 md:grid-cols-3">{course.modules.map((module, index) => <Button key={module.title} variant="outline" onClick={() => showSection({ year: "", title: `Module ${index + 1}: ${module.title}`, topics: module.topics })} className="card-surface h-auto min-w-0 flex-col items-start justify-start whitespace-normal rounded-2xl p-5 text-left"><span className="text-sm font-semibold text-secondary">Module {index + 1}</span><span className="mt-1 font-display text-xl font-bold">{module.title}</span><span className="mt-3 mb-4 grid gap-1 text-sm font-normal text-muted-foreground">{module.topics.map((topic) => <span key={topic}>{topic}</span>)}</span><span className="mt-auto rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">Open module</span></Button>)}</div>}
-      {course?.years && <div className="mt-8 grid gap-8">{course.years.filter((group) => !KS3_YEARS.includes(year as (typeof KS3_YEARS)[number]) || group.year === year).map((group) => <div key={group.year}><h3 className="font-display font-bold">{group.year}</h3><div className="mt-3 grid gap-4 md:grid-cols-3">{group.sciences.map((item) => <Button key={item.title} variant="outline" aria-label={`Open ${group.year} ${item.title}`} onClick={() => showSection({ year: group.year, title: item.title, topics: item.topics })} className="card-surface h-auto min-w-0 flex-col items-start justify-start whitespace-normal rounded-2xl p-5 text-left"><span className="text-sm font-semibold text-secondary">{group.year}</span><span className="mt-1 font-display text-xl font-bold">{item.title}</span><span className="mt-3 mb-4 grid gap-1 text-sm font-normal text-muted-foreground">{item.topics.map((topic) => <span key={topic}>{topic}</span>)}</span><span className="mt-auto rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">Open lessons</span></Button>)}</div></div>)}</div>}
+      <h2 className="font-display font-extrabold">Lessons &amp; curriculum</h2>
+      {overviewCards && <div role="group" aria-label="How to view your lessons" className="mt-5 flex flex-wrap gap-2">
+        <Button size="sm" variant={lessonView === "overview" ? "default" : "ghost"} aria-pressed={lessonView === "overview"} onClick={() => setLessonView("overview")}>{course?.modules ? "Module cards" : "Topic cards"}</Button>
+        <Button size="sm" variant={lessonView === "tree" ? "default" : "ghost"} aria-pressed={lessonView === "tree"} onClick={() => setLessonView("tree")}>Curriculum tree</Button>
+      </div>}
+      {lessonView === "overview" && course?.modules && <div className="mt-8 grid gap-4 md:grid-cols-3">{course.modules.map((module, index) => <Button key={module.title} variant="outline" onClick={() => showSection({ year: "", title: `Module ${index + 1}: ${module.title}`, topics: module.topics })} className="card-surface h-auto min-w-0 flex-col items-start justify-start whitespace-normal rounded-2xl p-5 text-left"><span className="text-sm font-semibold text-secondary">Module {index + 1}</span><span className="mt-1 font-display text-xl font-bold">{module.title}</span><span className="mt-3 mb-4 grid gap-1 text-sm font-normal text-muted-foreground">{module.topics.map((topic) => <span key={topic}>{topic}</span>)}</span><span className="mt-auto rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">Open module</span></Button>)}</div>}
+      {lessonView === "overview" && course?.years && <div className="mt-8 grid gap-8">{course.years.filter((group) => !KS3_YEARS.includes(year as (typeof KS3_YEARS)[number]) || group.year === year).map((group) => <div key={group.year}><h3 className="font-display font-bold">{group.year}</h3><div className="mt-3 grid gap-4 md:grid-cols-3">{group.sciences.map((item) => <Button key={item.title} variant="outline" aria-label={`Open ${group.year} ${item.title}`} onClick={() => showSection({ year: group.year, title: item.title, topics: item.topics })} className="card-surface h-auto min-w-0 flex-col items-start justify-start whitespace-normal rounded-2xl p-5 text-left"><span className="text-sm font-semibold text-secondary">{group.year}</span><span className="mt-1 font-display text-xl font-bold">{item.title}</span><span className="mt-3 mb-4 grid gap-1 text-sm font-normal text-muted-foreground">{item.topics.map((topic) => <span key={topic}>{topic}</span>)}</span><span className="mt-auto rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">Open lessons</span></Button>)}</div></div>)}</div>}
       {profile && !showFilters && !course?.modules && <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
         <p className="text-sm"><span className="font-semibold">Showing:</span> {[level, level === "KS3 Science" ? year : science, level !== "KS3 Science" ? board : ""].filter((v) => v && v !== "All years" && v !== "All sciences").join(", ")}</p>
         <Button variant="ghost" size="sm" aria-expanded={false} onClick={() => setShowFilters(true)}>Change filters</Button>
@@ -234,7 +250,7 @@ function StudentHub() {
         <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((option) => <Button key={option} variant={board === option ? "brand" : "ghost"} size="sm" aria-pressed={board === option} onClick={() => setBoard(option)}>{option}</Button>)}</div></>}
       </div>}
       </>}
-      {(focus || (!course?.years && !course?.modules)) && <div id="roadmap-lessons" className="scroll-mt-6">
+      {(focus || lessonView === "tree" || !overviewCards) && <div id="roadmap-lessons" className="scroll-mt-6">
 
       {shownChapters.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">{focus ? "Lessons for this section are being written. They will appear here soon." : course?.modules ? "Lessons for this course are being written. They will appear here, module by module." : "Lessons for this specification are being crafted! In the meantime, explore our core topics above."}</p> : <div className="mt-8"><CurriculumTree key={focus ? `${focus.year} ${focus.title}` : "all"} hideGroupHeaders={Boolean(focus)} chapters={shownChapters} renderLessons={(chapter, chapterIndex) => <div className="grid gap-5">
         {lessonSections(chapter.lessons).map((section) => <div key={section.title} className="grid gap-2">

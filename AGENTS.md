@@ -25,3 +25,5 @@
 - The Student Hub resume box reads a browser-local recent-lessons list via src/lib/resume-lesson and picks the newest one inside the chosen course's ordered lessons, so resuming needs no accounts and never shows another course's lesson.
 - Concept blocks keep in-text pictures in an images array placed by "[picture N]" lines split via splitAtPictures in src/lib/rich-text, so lesson text stays plain and removed pictures keep their numbers.
 - Picture size and position for lesson and blog images are class names from src/lib/picture-layout styled in src/styles.css, so both editors share one set of choices and the blog sanitizer only lets those classes through.
+- Student Hub has three tabs (lessons, revision, labs); the revision focus cards read rating times kept beside the browser-local confidence ratings via oldestFirst in src/lib/spec-confidence, so the least recently rated objective returns first without accounts.
+- Lesson confidence ratings use the lesson's own objectives keyed "<code>#<index>" (starter code or "KS3-<slug>"), so any course's lessons feed the focus cards without a per-course tracker.

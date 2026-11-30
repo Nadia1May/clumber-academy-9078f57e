@@ -8,7 +8,7 @@ import { learningObjectives } from "@/lib/worksheet-objectives";
 import { OCR_GATEWAY_SPEC } from "@/lib/ocr-gateway-spec";
 import { AQA_COMBINED_SPEC } from "@/lib/aqa-combined-spec";
 import {
-  SPEC_EVENT, SPEC_LESSONS, SPEC_RATINGS, clearSpecRatings, ratingLabel, readSpecOrigin, readSpecRatings,
+  SPEC_EVENT, SPEC_LESSONS, SPEC_RATINGS, clearSpecRatings, oldestFirst, ratingLabel, readSpecOrigin, readSpecRatings, readSpecRatingTimes,
   rememberSpecOrigin, setSpecRating, specCodesForLesson, type SpecRating,
 } from "@/lib/spec-confidence";
 
@@ -88,7 +88,7 @@ function OcrTracker({ publishedIds, lessons }: { publishedIds: string[]; lessons
     </div>
 
     {view === "focus" ? <div className="mt-6 grid gap-6">
-      {([["notyet", "Priority focus", "Pick two or three of these for your next session. No need to tackle them all."], ["almost", "Quick wins", "The foundation is there. A short recall or practice will lock these in."], ["gotit", "Secured strengths", "Lovely work. These feel solid."]] as const).map(([r, title, note]) => <section key={r} className="rounded-lg border border-primary/15 bg-card p-5">
+      {([["notyet", "Not quite yet", "Pick two or three of these for your next session. No need to tackle them all."], ["almost", "Almost there", "The foundation is there. A short recall or practice will lock these in."], ["gotit", "Smashed it", "Lovely work. These feel solid."]] as const).map(([r, title, note]) => <section key={r} className="rounded-lg border border-primary/15 bg-card p-5">
         <h3 className="font-display font-bold">{title} ({group(r).length})</h3><p className="mt-1 text-sm text-muted-foreground">{note}</p>
         {group(r).length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Nothing here yet.</p> : <ul className="mt-4 grid gap-3">{group(r).map((p) => <li key={p.code} className="grid gap-2 rounded-md bg-background p-4">
           <p><span className="font-bold text-secondary">{p.code}</span> {p.text}</p>
@@ -112,16 +112,18 @@ function OcrTracker({ publishedIds, lessons }: { publishedIds: string[]; lessons
 }
 
 /** End-of-lesson card: "Re-check" when the student came from the tracker, "Assess" otherwise. */
-export function LessonConfidencePrompt({ lessonId, slug = "" }: { lessonId: string; slug?: string }) {
+export function LessonConfidencePrompt({ lessonId, slug = "", description = "" }: { lessonId: string; slug?: string; description?: string }) {
   const ratings = useSpecRatings();
   const ks3 = KS3_SPEC.flatMap((y) => y.topics.flatMap((t) => t.points)).find((p) => p.slug === slug);
   const [origin, setOrigin] = useState<ReturnType<typeof readSpecOrigin>>(null);
   useEffect(() => setOrigin(readSpecOrigin(lessonId)), [lessonId]);
   const codes = origin ? [origin.code] : specCodesForLesson(lessonId);
-  if (ks3 && ks3.objectives.length > 0) return <section className="mt-8 rounded-2xl card-surface p-5">
+  const written = learningObjectives(description);
+  const objectives = written.length > 0 ? written : ks3?.objectives ?? [];
+  if ((ks3 || (codes.length === 0 && slug)) && objectives.length > 0) return <section className="mt-8 rounded-2xl card-surface p-5">
     <h2 className="text-xl font-bold">How confident do you feel?</h2>
     <p className="mt-1 text-muted-foreground">Rate each objective. Only you can see this.</p>
-    <ObjectiveRatings code={ks3.code} objectives={ks3.objectives} ratings={ratings} />
+    <ObjectiveRatings code={ks3?.code ?? `KS3-${slug}`} objectives={objectives} ratings={ratings} />
     <Link to="/student-hub" search={{ tab: "confidence" }} className="mt-4 inline-block text-sm font-semibold text-secondary underline">Back to my confidence tracker</Link>
   </section>;
   if (codes.length === 0) return null;
@@ -161,7 +163,7 @@ function Ks3Tracker({ year, lessons }: { year: string; lessons: Lesson[] }) {
         <Button size="sm" variant={view === "map" ? "default" : "ghost"} aria-pressed={view === "map"} onClick={() => setView("map")}>Confidence map</Button>
         <Button size="sm" variant={view === "focus" ? "default" : "ghost"} aria-pressed={view === "focus"} onClick={() => setView("focus")}>Where do I start?</Button>
       </div></div>
-    {view === "focus" ? ([["notyet", "Priority focus", "Pick two or three of these for your next session. No need to tackle them all."], ["almost", "Quick wins", "The foundation is there. A short recall or practice will lock these in."], ["gotit", "Secured strengths", "Lovely work. These feel solid."]] as const).map(([r, title, note]) => <section key={r} className="rounded-2xl card-surface p-5">
+    {view === "focus" ? ([["notyet", "Not quite yet", "Pick two or three of these for your next session. No need to tackle them all."], ["almost", "Almost there", "The foundation is there. A short recall or practice will lock these in."], ["gotit", "Smashed it", "Lovely work. These feel solid."]] as const).map(([r, title, note]) => <section key={r} className="rounded-2xl card-surface p-5">
       <h3 className="font-display font-bold">{title} ({group(r).length})</h3><p className="mt-1 text-sm text-muted-foreground">{note}</p>
       {group(r).length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Nothing here yet. Rate some objectives in your confidence map first.</p> : <ul className="mt-4 grid gap-3">{group(r).map((it) => { const id = idFor(it.point.slug); return <li key={it.key} className="grid gap-2 rounded-xl bg-background p-4">
         <p className="text-sm text-muted-foreground"><span className="font-semibold text-secondary">{it.point.number}</span> {it.point.title}</p><p>{it.text}</p>
@@ -201,5 +203,65 @@ function AqaTracker({ publishedIds }: { publishedIds: string[] }) {
         </li>; })}</ul>
       </details>)}</div>
     </section>)}
+  </div>;
+}
+
+const ratedAgo = (time: number | undefined) => {
+  if (!time) return "";
+  const days = Math.floor((Date.now() - time) / 86_400_000);
+  return days <= 0 ? "Rated today" : days === 1 ? "Rated yesterday" : `Rated ${days} days ago`;
+};
+
+/** One calm next step per rating: the objective rated longest ago comes back first. */
+export function FocusCards({ lessons }: { lessons: Lesson[] }) {
+  const ratings = useSpecRatings();
+  const times = useMemo(() => readSpecRatingTimes(), [ratings]);
+  const known = useMemo(() => {
+    const starter = KS3_SPEC.flatMap((y) => y.topics.flatMap((t) => t.points));
+    const publishedIds = lessons.map((l) => l.id);
+    const map = new Map<string, { text: string; label: string; lessonId?: string }>();
+    for (const l of lessons) {
+      const code = starter.find((p) => p.slug === l.slug)?.code ?? `KS3-${l.slug}`;
+      learningObjectives(l.description ?? "").forEach((text, i) => map.set(objectiveCode(code, i), { text, label: [l.lesson_number, l.title].filter(Boolean).join(" "), lessonId: l.id }));
+    }
+    for (const p of OCR_GATEWAY_SPEC.flatMap((s) => s.sections.flatMap((sec) => sec.points))) {
+      const lessonId = (SPEC_LESSONS[p.code] ?? []).find((id) => publishedIds.includes(id));
+      map.set(p.code, { text: p.text, label: p.code, ...(lessonId ? { lessonId } : {}) });
+    }
+    for (const p of AQA_COMBINED_SPEC.flatMap((s) => s.sections.flatMap((sec) => sec.points))) {
+      const lessonId = p.lessons.find((id) => publishedIds.includes(id));
+      map.set(`AQA ${p.code}`, { text: p.text, label: p.code, ...(lessonId ? { lessonId } : {}) });
+    }
+    return map;
+  }, [lessons]);
+  const groups = oldestFirst(ratings, times, [...known.keys()]);
+  const total = groups.notyet.length + groups.almost.length + groups.gotit.length;
+  if (total === 0) return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">Your next best step will appear here.</p><p className="mt-2 text-muted-foreground">At the end of any lesson, tap how each learning objective feels. This page will then gently bring back one thing at a time, starting with what you looked at longest ago.</p></div>;
+  const step = (rating: "notyet" | "almost", title: string, empty: string) => {
+    const key = groups[rating][0];
+    const item = key ? known.get(key) : undefined;
+    const more = groups[rating].length - 1;
+    return <section className={`flex flex-col rounded-2xl border-l-4 card-surface p-5 ${rating === "notyet" ? "border-l-secondary" : "border-l-secondary-bright"}`}>
+      <h3 className="font-display font-bold">{title}</h3>
+      {!key || !item ? <p className="mt-3 text-muted-foreground">{empty}</p> : <>
+        <p className="mt-3 text-sm text-muted-foreground">{[item.label, ratedAgo(times[key])].filter(Boolean).join(", ")}</p>
+        <p className="mt-2 text-lg">{item.text}</p>
+        <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
+          {item.lessonId ? <Button asChild variant="brand"><Link to="/worksheets/$id" params={{ id: item.lessonId }}>Open lesson</Link></Button> : <span className="text-sm text-muted-foreground">Lesson coming soon</span>}
+          {more > 0 && <span className="text-sm text-muted-foreground">{more} more will follow, one at a time.</span>}
+        </div>
+      </>}
+    </section>;
+  };
+  return <div className="grid gap-4 md:grid-cols-3">
+    {step("notyet", "Not quite yet", "Nothing waiting here right now.")}
+    {step("almost", "Almost there", "Nothing waiting here right now.")}
+    <section className="rounded-2xl border-l-4 border-l-primary card-surface p-5">
+      <h3 className="font-display font-bold">Smashed it</h3>
+      {groups.gotit.length === 0 ? <p className="mt-3 text-muted-foreground">Your secure objectives will collect here.</p> : <details className="group mt-3">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-full border border-primary/25 px-4 py-2 font-semibold"><span>{groups.gotit.length} {groups.gotit.length === 1 ? "objective feels" : "objectives feel"} solid</span><ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" /></summary>
+        <ul className="mt-3 grid gap-2">{groups.gotit.map((key) => <li key={key} className="rounded-xl bg-background p-3 text-sm">{known.get(key)?.text}</li>)}</ul>
+      </details>}
+    </section>
   </div>;
 }
