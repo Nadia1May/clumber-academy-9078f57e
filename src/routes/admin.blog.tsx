@@ -10,7 +10,8 @@ import { ADMIN_PASSCODE_STORAGE_KEY } from "@/lib/admin-config";
 import { adminListPosts, deletePost, savePost, type BlogPost } from "@/lib/blog.functions";
 import { blogContentHtml } from "@/lib/blog-html";
 import { DEFAULT_CTA, formatBlogDate } from "@/lib/blog-format";
-import { ImageField } from "@/components/admin-block-editors";
+import { ImageField, PictureLayoutPicker } from "@/components/admin-block-editors";
+import { pictureLayoutClass, type PictureAlign, type PictureSize } from "@/lib/picture-layout";
 
 export const Route = createFileRoute("/admin/blog")({
   head: () => ({
@@ -130,6 +131,7 @@ function BlogManager() {
   const [status, setStatus] = useState("");
   const [filter, setFilter] = useState<"all" | "published" | "draft">("all");
   const [imageAlt, setImageAlt] = useState("");
+  const [imageLayout, setImageLayout] = useState<{ size: PictureSize; align: PictureAlign }>({ size: "medium", align: "centre" });
 
   const list = useServerFn(adminListPosts);
   const save = useServerFn(savePost);
@@ -275,13 +277,15 @@ function BlogManager() {
                   const text = draft.contentText;
                   const start = el?.selectionStart ?? text.length;
                   const end = el?.selectionEnd ?? text.length;
-                  update({ contentText: `${text.slice(0, start)}\n<img src="${src}" alt="${escapeHtml(imageAlt.trim())}">\n${text.slice(end)}` });
+                  update({ contentText: `${text.slice(0, start)}\n<img class="${pictureLayoutClass(imageLayout.size, imageLayout.align)}" src="${src}" alt="${escapeHtml(imageAlt.trim())}">\n${text.slice(end)}` });
                   setImageAlt("");
                 }}
               />
               <div className="grid gap-2">
                 <Label htmlFor="body-image-alt">Picture description (helps screen readers)</Label>
                 <Input id="body-image-alt" value={imageAlt} onChange={(e) => setImageAlt(e.target.value)} placeholder="e.g. Labelled diagram of an animal cell" />
+                <PictureLayoutPicker name="Next picture" size={imageLayout.size} align={imageLayout.align} onChange={setImageLayout} />
+                <p className="text-sm text-muted-foreground">Choose the size and position first, then add the picture.</p>
               </div>
             </div>
 

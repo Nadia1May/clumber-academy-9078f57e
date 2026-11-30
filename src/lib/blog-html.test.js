@@ -15,3 +15,8 @@ describe("blog HTML safety and legacy content", () => {
 test("keeps uploaded pictures in the article body", () => {
   expect(blogContentHtml(['<img src="data:image/webp;base64,AAAA" alt="cell">'])).toContain('src="data:image/webp;base64,AAAA"');
 });
+test("keeps picture size and position classes but drops any other class", () => {
+  const html = blogContentHtml(['<img class="pic-small pic-centre sneaky" src="https://example.com/cell.jpg" alt="cell">']);
+  expect(html).toContain('class="pic-small pic-centre"');
+  expect(html).not.toContain("sneaky");
+});

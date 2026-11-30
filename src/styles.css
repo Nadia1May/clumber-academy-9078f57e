@@ -264,6 +264,14 @@ section.bg-card, section.card-surface, article.card-surface, section.bg-chapter 
 .blog-content a { color: var(--secondary); text-decoration: underline; text-underline-offset: 3px; }
 .blog-content blockquote { border-left: 3px solid var(--secondary); padding-left: 1.25rem; }
 .blog-content img { max-width: 100%; height: auto; border-radius: var(--radius); }
+/* Picture size and position choices, shared by lesson explanations and blog articles. */
+img.pic-small, img.pic-medium, img.pic-full { display: block; height: auto; width: auto; object-fit: contain; }
+img.pic-small { max-width: min(14rem, 100%); }
+img.pic-medium { max-width: min(26rem, 100%); }
+img.pic-full { max-width: 100%; max-height: 32rem; }
+img.pic-left { margin-left: 0; margin-right: auto; }
+img.pic-centre { margin-left: auto; margin-right: auto; }
+img.pic-right { margin-left: auto; margin-right: 0; }
 .blog-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .blog-content th, .blog-content td { border: 1px solid var(--border); padding: 0.75rem; text-align: left; }
 .blog-content pre { overflow-x: auto; background: var(--muted); padding: 1rem; }

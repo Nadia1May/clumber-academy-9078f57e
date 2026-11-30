@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pictureAligns, pictureSizes } from "@/lib/picture-layout";
 
 const minutesField = z.number().min(0).max(120).default(0);
 
@@ -13,7 +14,7 @@ export const conceptBlock = z.object({
   image: z.string().default(""),
   image_alt: z.string().default(""),
   // Pictures placed inside the reading with a "[picture 1]" line; an empty src means removed, so numbers stay stable.
-  images: z.array(z.object({ src: z.string().default(""), alt: z.string().default("") })).default([]),
+  images: z.array(z.object({ src: z.string().default(""), alt: z.string().default(""), size: z.enum(pictureSizes).default("full"), align: z.enum(pictureAligns).default("left") })).default([]),
 });
 
 export const revealBlock = z.object({

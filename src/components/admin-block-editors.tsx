@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Bold, ChevronDown, ImagePlus, Italic, List, Plus, Underline } from "lucide-react";
 import { applyFormat } from "@/lib/rich-text";
+import { pictureAlignLabels, pictureAligns, pictureSizeLabels, pictureSizes, type PictureAlign, type PictureSize } from "@/lib/picture-layout";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminListRevisionCards, adminSaveRevisionCard } from "@/lib/revision-cards.functions";
@@ -137,6 +138,26 @@ const downscale = (dataUrl: string) =>
     img.onerror = () => resolve(dataUrl);
     img.src = dataUrl;
   });
+
+export function PictureLayoutPicker({ name, size, align, onChange }: { name: string; size: PictureSize; align: PictureAlign; onChange: (layout: { size: PictureSize; align: PictureAlign }) => void }) {
+  const pill = (selected: boolean) => `min-h-9 rounded-full border px-4 text-sm font-semibold ${selected ? "border-secondary bg-secondary text-secondary-foreground" : "border-primary/30 bg-card text-foreground hover:bg-primary/5"}`;
+  return (
+    <div className="grid gap-2">
+      <div role="group" aria-label={`${name} size`} className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-semibold">Size</span>
+        {pictureSizes.map((s) => (
+          <button key={s} type="button" aria-pressed={size === s} className={pill(size === s)} onClick={() => onChange({ size: s, align })}>{pictureSizeLabels[s]}</button>
+        ))}
+      </div>
+      <div role="group" aria-label={`${name} position`} className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-semibold">Position</span>
+        {pictureAligns.map((a) => (
+          <button key={a} type="button" aria-pressed={align === a} className={pill(align === a)} onClick={() => onChange({ size, align: a })}>{pictureAlignLabels[a]}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function ImageField({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint?: string }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -308,7 +329,7 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
             hint="This adds a line like [picture 1] at the end of the explanation. Cut and paste that line to wherever the picture should sit, on a line of its own."
             onChange={(src) => {
               if (!src) return;
-              const images = [...(block.images ?? []), { src, alt: "" }];
+              const images = [...(block.images ?? []), { src, alt: "", size: "medium" as const, align: "centre" as const }];
               onChange({ ...block, images, text: `${block.text.trimEnd()}\n\n[picture ${images.length}]\n` });
             }}
           />
@@ -317,6 +338,12 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
               <img src={picture.src} alt="" className="max-h-24 w-auto rounded-lg border border-primary/10 object-contain" />
               <div className="grid gap-2">
                 <Field label={`Picture ${i + 1} description (for screen readers)`} value={picture.alt} onChange={(alt) => onChange({ ...block, images: (block.images ?? []).map((p, j) => (j === i ? { ...p, alt } : p)) })} />
+                <PictureLayoutPicker
+                  name={`Picture ${i + 1}`}
+                  size={picture.size ?? "full"}
+                  align={picture.align ?? "left"}
+                  onChange={(layout) => onChange({ ...block, images: (block.images ?? []).map((p, j) => (j === i ? { ...p, ...layout } : p)) })}
+                />
                 <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={() => onChange({ ...block, images: (block.images ?? []).map((p, j) => (j === i ? { ...p, src: "" } : p)), text: block.text.split("\n").filter((line) => line.trim().toLowerCase() !== `[picture ${i + 1}]`).join("\n") })}>
                   Remove picture {i + 1}
                 </Button>

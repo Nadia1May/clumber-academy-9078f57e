@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { splitAtPictures } from "@/lib/rich-text";
+import { pictureLayoutClass, type PictureAlign as PictureAlignOf, type PictureSize as PictureSizeOf } from "@/lib/picture-layout";
 import {
   ChevronDown,
   Download,
@@ -70,16 +71,16 @@ function ConceptBlock({ block }: { block: Extract<WorksheetBlock, { kind: "conce
   const images = block.images ?? [];
   const segments = splitAtPictures(block.text ?? "");
   const placed = new Set(segments.flatMap((segment) => (segment.type === "picture" ? [segment.index] : [])));
-  const pictureClass = "mt-5 max-h-96 w-auto max-w-full rounded-lg border border-primary/10 object-contain";
+  const pictureClass = (picture: { size?: PictureSizeOf; align?: PictureAlignOf }) => `mt-5 rounded-lg border border-primary/10 ${pictureLayoutClass(picture.size, picture.align)}`;
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       {segments.map((segment, i) => {
         if (segment.type === "text") return <RichText key={i} className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={segment.text} />;
         const picture = images[segment.index];
-        return picture?.src ? <img key={i} src={picture.src} alt={picture.alt} loading="lazy" className={pictureClass} /> : null;
+        return picture?.src ? <img key={i} src={picture.src} alt={picture.alt} loading="lazy" className={pictureClass(picture)} /> : null;
       })}
-      {images.map((picture, i) => picture.src && !placed.has(i) ? <img key={`extra-${i}`} src={picture.src} alt={picture.alt} loading="lazy" className={pictureClass} /> : null)}
+      {images.map((picture, i) => picture.src && !placed.has(i) ? <img key={`extra-${i}`} src={picture.src} alt={picture.alt} loading="lazy" className={pictureClass(picture)} /> : null)}
       {block.image && (
         <img src={block.image} alt={block.image_alt ?? ""} className="mt-5 max-h-96 w-auto max-w-full rounded-lg border border-primary/10 object-contain" />
       )}

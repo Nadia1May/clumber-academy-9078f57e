@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import { pictureLayoutClasses } from "@/lib/picture-layout";
 
 const escapeText = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -11,10 +12,11 @@ export function blogContentHtml(content: string[]): string {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, "img"],
     allowedAttributes: {
       a: ["href", "title", "target", "rel"],
-      img: ["src", "alt", "title", "width", "height"],
+      img: ["src", "alt", "title", "width", "height", "class"],
       th: ["colspan", "rowspan", "scope"],
       td: ["colspan", "rowspan"],
     },
+    allowedClasses: { img: pictureLayoutClasses },
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: { img: ["http", "https", "data"] },
     allowProtocolRelative: false,
