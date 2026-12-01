@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Unlock revision cards from completed lessons, add the exam override and an interleaved waterfall independent of objective ratings.
+
 - [x] Let KS3 science blocks and Human Biology modules open a focused lesson view with a back button instead of jumping down the overview.
 
 - [x] Draft the four Year 7 Acids, Alkalis and Neutralisation lessons from Nadia's supplied reading, with no extra facts in activities and no generated images.

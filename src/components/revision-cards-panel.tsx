@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { ArrowRight, Lightbulb, RotateCcw, SkipForward } from "lucide-react";
-import { finishCard, skipCard } from "@/lib/card-deck";
-import { CARD_CONFIDENCE_EVENT, readCardConfidence, setCardConfidence, type Confidence } from "@/lib/card-confidence";
+import { finishCard, skipCard, unlockedCardIds, waterfallQueue, rateInRound } from "@/lib/card-deck";
+import { CARD_CONFIDENCE_EVENT, readCardConfidence, readCardRatingTimes, setCardConfidence, type Confidence } from "@/lib/card-confidence";
+import type { Worksheet } from "@/lib/worksheet-types";
+import type { LessonState } from "@/lib/worksheet-progress";
 import type { RevisionCard } from "@/lib/revision-cards.functions";
 import { courseById } from "@/lib/courses";
 import { EXAM_BOARDS, GCSE_SCIENCE_FILTERS, HUB_LEVELS, KS3_YEARS, LEVEL_SUBJECTS, type HubLevel } from "@/lib/worksheet-taxonomy";
@@ -58,15 +61,25 @@ function FlipCard({ card, rating, onRate }: { card: RevisionCard; rating: Confid
   </article>;
 }
 
-function CardDeck({ cards, ratings }: { cards: RevisionCard[]; ratings: Record<string, Confidence> }) {
-  const [queue, setQueue] = useState(() => cards.map((card) => card.id));
+function CardDeck({ cards, ratings, waterfall = false, practiceAll = false }: { cards: RevisionCard[]; ratings: Record<string, Confidence>; waterfall?: boolean; practiceAll?: boolean }) {
+  const makeQueue = (all = practiceAll) => waterfall
+    ? waterfallQueue(cards.map((card) => card.id), readCardConfidence(), readCardRatingTimes(), Date.now(), all)
+    : cards.map((card) => card.id);
+  const [queue, setQueue] = useState(() => makeQueue());
   const [skipped, setSkipped] = useState<string[]>([]);
+  const [repeated, setRepeated] = useState<string[]>([]);
   const card = cards.find((item) => item.id === queue[0]);
-  if (!card) return <div className="py-10 text-center"><p className="font-display text-xl font-bold">This round is complete.</p><Button variant="calm" className="mt-4 min-h-11" onClick={() => { setQueue(cards.map((item) => item.id)); setSkipped([]); }}><RotateCcw />Review again</Button></div>;
+  if (!card) return <div className="py-10 text-center"><p className="font-display text-xl font-bold">{waterfall ? "You're up to date for now." : "This round is complete."}</p><Button variant="calm" className="mt-4 min-h-11" onClick={() => { setQueue(makeQueue(true)); setSkipped([]); setRepeated([]); }}><RotateCcw />Review again</Button></div>;
   const advance = () => { setQueue(finishCard); setSkipped((ids) => ids.filter((id) => id !== card.id)); };
   return <div className="mx-auto mt-4 max-w-lg">
     <div className="mb-2 flex flex-wrap justify-between gap-2 text-sm text-muted-foreground" role="status"><span>{queue.length} {queue.length === 1 ? "card" : "cards"} remaining</span>{skipped.includes(card.id) && <span>Back to a skipped card</span>}</div>
-    <FlipCard key={card.id} card={card} rating={ratings[card.id]} onRate={(value) => { setCardConfidence(card.id, value); advance(); }} />
+    <FlipCard key={`${card.id}-${repeated.length}`} card={card} rating={ratings[card.id]} onRate={(value) => {
+      setCardConfidence(card.id, value);
+      if (!waterfall) { advance(); return; }
+      setQueue((ids) => rateInRound(ids, value, repeated.includes(card.id)));
+      if (value === "red") setRepeated((ids) => [...ids, card.id]);
+      setSkipped((ids) => ids.filter((id) => id !== card.id));
+    }} />
     <div className="mt-3 flex flex-wrap justify-between gap-2">
       <Button variant="calm" className="min-h-11" disabled={queue.length < 2} onClick={() => { setQueue(skipCard); setSkipped((ids) => ids.includes(card.id) ? ids : [...ids, card.id]); }}><SkipForward />Skip</Button>
       <Button variant="calm" className="min-h-11" onClick={advance}>{queue.length === 1 ? "Finish round" : "Next card"}<ArrowRight /></Button>
@@ -86,7 +99,7 @@ export function LessonCardDeck({ cards }: { cards: RevisionCard[] }) {
   return <CardDeck key={cards.map((c) => c.id).join(",")} cards={cards} ratings={ratings} />;
 }
 
-export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
+export function RevisionCardsPanel({ cards, lessons, progress }: { cards: RevisionCard[]; lessons: Worksheet[]; progress: Record<string, LessonState> }) {
   const [level, setLevel] = useState<HubLevel>("GCSE Science");
   const [science, setScience] = useState("All sciences");
   const [year, setYear] = useState("All years");
@@ -98,6 +111,7 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
   const [ratings, setRatings] = useState<Record<string, Confidence>>({});
   const [hasProfile, setHasProfile] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [examMode, setExamMode] = useState(false);
 
   useEffect(() => {
     const sync = () => setRatings(readCardConfidence());
@@ -138,10 +152,19 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
 
   const topics = useMemo(() => [...new Set(scoped.flatMap((c) => c.topics))].sort(), [scoped]);
   const inTopic = topic === "All topics" ? scoped : scoped.filter((c) => c.topics.includes(topic));
-  const count = (r: Confidence) => inTopic.filter((c) => ratings[c.id] === r).length;
-  const shown = inTopic.filter((c) => focus === "all" || (focus === "unrated" ? !ratings[c.id] : ratings[c.id] === focus));
+  const unlocked = useMemo(() => unlockedCardIds(lessons, progress), [lessons, progress]);
+  const available = inTopic.filter((c) => examMode || unlocked.has(c.id));
+  const count = (r: Confidence) => available.filter((c) => ratings[c.id] === r).length;
+  const shown = available.filter((c) => focus === "all" || (focus === "unrated" ? !ratings[c.id] : ratings[c.id] === focus));
 
   return <div>
+    <div className="mb-6 flex flex-wrap items-center gap-3 border-y border-primary/15 py-4">
+      <label htmlFor="exam-card-mode" className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
+        <Switch id="exam-card-mode" checked={examMode} onCheckedChange={setExamMode} />
+        All cards (Exam mode)
+      </label>
+      <span className="text-sm text-muted-foreground">{examMode ? "All cards in your selection" : "Completed lessons"}</span>
+    </div>
     {!filtersOpen && <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
       <p className="text-sm"><span className="font-semibold">Showing:</span> {summary}</p>
       <Button variant="ghost" size="sm" aria-expanded={false} onClick={() => setShowFilters(true)}>Change filters</Button>
@@ -163,10 +186,10 @@ export function RevisionCardsPanel({ cards }: { cards: RevisionCard[] }) {
       <div className="mt-3 flex flex-wrap gap-2">{EXAM_BOARDS.map((o) => <Button key={o} size="sm" variant={board === o ? "brand" : "ghost"} aria-pressed={board === o} onClick={() => setBoard(o)}>{o}</Button>)}</div></>}
       {topics.length > 0 && <><p className="mt-5 text-sm font-semibold">Topic</p><div className="mt-3 flex flex-wrap gap-2">{["All topics", ...topics].map((o) => <Button key={o} size="sm" variant={topic === o ? "default" : "ghost"} aria-pressed={topic === o} onClick={() => setTopic(o)}>{o}</Button>)}</div></>}
     </div>}
-    {inTopic.length > 0 && <div className="mt-6 flex flex-wrap gap-2">
-      {([["all", `All (${inTopic.length})`], ["red", `Not yet (${count("red")})`], ["amber", `Getting there (${count("amber")})`], ["green", `Feeling good (${count("green")})`], ["unrated", "Not rated"]] as const).map(([v, label]) => <Button key={v} size="sm" variant={focus === v ? "default" : "ghost"} aria-pressed={focus === v} onClick={() => setFocus(v)}>{label}</Button>)}
+    {available.length > 0 && <div className="mt-6 flex flex-wrap gap-2">
+      {([["all", `Mixed review (${available.length})`], ["red", `Not yet (${count("red")})`], ["amber", `Getting there (${count("amber")})`], ["green", `Feeling good (${count("green")})`], ["unrated", "Not rated"]] as const).map(([v, label]) => <Button key={v} size="sm" variant={focus === v ? "default" : "ghost"} aria-pressed={focus === v} onClick={() => setFocus(v)}>{label}</Button>)}
     </div>}
-    {shown.length === 0 ? <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">{inTopic.length === 0 ? "Revision cards for this selection are being written. Try another topic or board." : "No cards here right now. Pick another group above."}</p>
-      : <CardDeck key={shown.map((c) => c.id).join(",")} cards={shown} ratings={ratings} />}
+    {shown.length === 0 ? <div className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground"><p>{inTopic.length === 0 ? "Revision cards for this selection are being written. Try another topic or board." : available.length === 0 ? "Your revision cards unlock when you mark a lesson as completed." : "No cards here right now. Pick another group above."}</p>{!examMode && inTopic.length > 0 && available.length === 0 && <Button variant="calm" className="mt-4" onClick={() => setExamMode(true)}>Show all cards</Button>}</div>
+      : <CardDeck key={`${examMode}-${focus}-${shown.map((c) => c.id).join(",")}`} cards={shown} ratings={ratings} waterfall practiceAll={examMode || focus !== "all"} />}
   </div>;
 }
