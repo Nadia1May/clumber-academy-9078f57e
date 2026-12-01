@@ -83,7 +83,7 @@ function ConceptBlock({ block }: { block: Extract<WorksheetBlock, { kind: "conce
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       {segments.map((segment, i) => {
-        if (segment.type === "table") return <div key={i} className="lesson-table mt-4 max-w-2xl" dangerouslySetInnerHTML={{ __html: lessonTableHtml(segment.html, images) }} />;
+        if (segment.type === "table") return <div key={i} className="lesson-table mt-4 w-full" dangerouslySetInnerHTML={{ __html: lessonTableHtml(segment.html, images) }} />;
         if (segment.type === "text") return <ReadingText key={i} className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={segment.text} />;
         const picture = images[segment.index];
         return picture?.src ? <img key={i} src={picture.src} alt={picture.alt} loading="lazy" className={pictureClass(picture)} /> : null;
