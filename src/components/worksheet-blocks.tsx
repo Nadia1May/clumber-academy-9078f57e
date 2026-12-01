@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { splitAtPictures } from "@/lib/rich-text";
+import { lessonTableHtml, splitAtTables } from "@/lib/lesson-table";
 import { pictureLayoutClass, type PictureAlign as PictureAlignOf, type PictureSize as PictureSizeOf } from "@/lib/picture-layout";
 import {
   ChevronDown,
@@ -76,7 +77,9 @@ function ConceptBlock({ block }: { block: Extract<WorksheetBlock, { kind: "conce
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       {segments.map((segment, i) => {
-        if (segment.type === "text") return <RichText key={i} className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={segment.text} />;
+        if (segment.type === "text") return splitAtTables(segment.text).map((part, j) => part.type === "table"
+          ? <div key={`${i}-${j}`} className="lesson-table mt-4 max-w-2xl" dangerouslySetInnerHTML={{ __html: lessonTableHtml(part.html) }} />
+          : <RichText key={`${i}-${j}`} className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={part.text} />);
         const picture = images[segment.index];
         return picture?.src ? <img key={i} src={picture.src} alt={picture.alt} loading="lazy" className={pictureClass(picture)} /> : null;
       })}

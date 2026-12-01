@@ -14,6 +14,7 @@
 - Revision card sessions use a browser-local ordered queue with shared card-deck helpers, so skipping and completing cards have testable, consistent behaviour without modifying saved content.
 - Hub revision eligibility uses explicit linked-card ids from completed published worksheets; card-only local rating timestamps schedule recall and shared queue helpers interleave familiar cards, so objective ratings and saved lesson content remain untouched.
 - Lesson text boxes store plain text with light markers (**bold**, *italic*, __underline__, "- " bullets) parsed by src/lib/rich-text into React elements, so formatting needs no stored HTML and old lessons read unchanged.
+- Concept readings may also hold pasted <table> blocks, split out by splitAtTables and cleaned by the allowlist in src/lib/lesson-table, so tables are the only stored HTML in lessons and cannot run code.
 - Student profile (stage, year, board, extra time) lives in browser localStorage via src/lib/student-profile, so lessons adapt without logins; timers scale through scaledMinutes.
 - Level 3 archetypes use distinct worksheet schemas and a shared reasoning renderer, so authoring, draft saves and student previews retain each activity's own interaction without changing existing lessons.
 - The AQA tracker reads src/lib/aqa-combined-spec.ts, which keeps AQA's spec wording and lists shared lesson ids, so one lesson serves several boards without renaming.

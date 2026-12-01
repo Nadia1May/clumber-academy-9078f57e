@@ -1,11 +1,21 @@
 import { Fragment } from "react";
 import { parseRichText, type InlineToken } from "@/lib/rich-text";
 
+/** Lets science text use <sub> and <sup>, for example CO<sub>2</sub>, without allowing any other HTML. */
+function withScripts(text: string): React.ReactNode {
+  if (!text.includes("<su")) return text;
+  return text.split(/(<su[bp]>[^<]*<\/su[bp]>)/).map((piece, index) => {
+    const match = /^<(su[bp])>([^<]*)<\/su[bp]>$/.exec(piece);
+    if (!match) return <Fragment key={index}>{piece}</Fragment>;
+    return match[1] === "sub" ? <sub key={index}>{match[2]}</sub> : <sup key={index}>{match[2]}</sup>;
+  });
+}
+
 function Inline({ tokens }: { tokens: InlineToken[] }) {
   return (
     <>
       {tokens.map((token, index) => {
-        let node: React.ReactNode = token.text;
+        let node: React.ReactNode = withScripts(token.text);
         if (token.underline) node = <u className="underline-offset-4">{node}</u>;
         if (token.italic) node = <em>{node}</em>;
         if (token.bold) node = <strong className="font-semibold text-foreground">{node}</strong>;
