@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RichText } from "@/components/rich-text";
 import { splitAtPictures } from "@/lib/rich-text";
-import { lessonTableHtml, splitAtTables } from "@/lib/lesson-table";
+import { hasReadingHtml, lessonReadingHtml, lessonTableHtml, splitAtTables } from "@/lib/lesson-table";
 import { pictureLayoutClass, type PictureAlign as PictureAlignOf, type PictureSize as PictureSizeOf } from "@/lib/picture-layout";
 import {
   ChevronDown,
@@ -68,6 +68,13 @@ function BlockImage({ src, alt, className }: { src: string; alt?: string; classN
   );
 }
 
+/** Reading text is shown as HTML when it holds HTML tags; older plain-text lessons keep their light markers. */
+function ReadingText({ text, className }: { text: string; className: string }) {
+  return hasReadingHtml(text)
+    ? <div className={`lesson-html ${className}`} dangerouslySetInnerHTML={{ __html: lessonReadingHtml(text) }} />
+    : <RichText className={className} text={text} />;
+}
+
 function ConceptBlock({ block }: { block: Extract<WorksheetBlock, { kind: "concept" }> }) {
   const images = block.images ?? [];
   const segments = splitAtPictures(block.text ?? "");
@@ -79,7 +86,7 @@ function ConceptBlock({ block }: { block: Extract<WorksheetBlock, { kind: "conce
       {segments.map((segment, i) => {
         if (segment.type === "text") return splitAtTables(segment.text).map((part, j) => part.type === "table"
           ? <div key={`${i}-${j}`} className="lesson-table mt-4 max-w-2xl" dangerouslySetInnerHTML={{ __html: lessonTableHtml(part.html) }} />
-          : <RichText key={`${i}-${j}`} className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={part.text} />);
+          : <ReadingText key={`${i}-${j}`} className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={part.text} />);
         const picture = images[segment.index];
         return picture?.src ? <img key={i} src={picture.src} alt={picture.alt} loading="lazy" className={pictureClass(picture)} /> : null;
       })}
@@ -90,7 +97,7 @@ function ConceptBlock({ block }: { block: Extract<WorksheetBlock, { kind: "conce
       {block.callout && (
         <div className="mt-5 flex gap-3 rounded-lg border border-secondary/30 bg-secondary/10 p-4">
           <Sparkles className="mt-0.5 size-5 shrink-0 text-secondary" />
-          <RichText className="" text={block.callout} />
+          <ReadingText className="" text={block.callout} />
         </div>
       )}
     </>

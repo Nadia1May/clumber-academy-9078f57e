@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lessonTableHtml, splitAtTables } from "./lesson-table";
+import { hasReadingHtml, lessonReadingHtml, lessonTableHtml, splitAtTables } from "./lesson-table";
 
 describe("tables in lesson readings", () => {
   it("keeps the text before and after a table as plain text", () => {
@@ -13,5 +13,13 @@ describe("tables in lesson readings", () => {
   it("removes anything unsafe from a pasted table", () => {
     const html = lessonTableHtml('<table onclick="x()"><tr><td>**CO<sub>2</sub>**<script>alert(1)</script><a href="https://x.test">link</a></td></tr></table>');
     expect(html).toBe("<table><tr><td><strong>CO<sub>2</sub></strong>link</td></tr></table>");
+  });
+  it("keeps old plain-text readings out of the HTML path", () => {
+    expect(hasReadingHtml("Plain **bold** with CO<sub>2</sub> and pH < 7")).toBe(false);
+    expect(hasReadingHtml("<p>Hello</p>")).toBe(true);
+  });
+  it("shows HTML readings safely, with loose lines as paragraphs and bullets", () => {
+    const html = lessonReadingHtml('<h2 onclick="x()">Cells</h2>\n\nA **key** idea<script>alert(1)</script>\nsecond line\n\n- one\n- two\n\n<p style="color:red">Done</p>');
+    expect(html).toBe("<h3>Cells</h3>\n<p>A <strong>key</strong> idea<br />second line</p>\n<ul><li>one</li><li>two</li></ul>\n<p>Done</p>");
   });
 });

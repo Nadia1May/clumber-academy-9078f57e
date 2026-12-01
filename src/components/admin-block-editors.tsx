@@ -321,7 +321,8 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
       <>
         <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
         <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
-        <Field label="Explanation" area value={block.text} onChange={(text) => onChange({ ...block, text })} />
+        <Field label="Explanation" area rows={10} value={block.text} onChange={(text) => onChange({ ...block, text })} />
+        <p className="-mt-1 text-sm text-muted-foreground">This box accepts HTML, for example &lt;p&gt;, &lt;h3&gt;, &lt;ul&gt;, &lt;strong&gt; and &lt;table&gt;. Plain text still works too.</p>
         <div className="grid gap-3 rounded-lg border border-primary/15 p-4">
           <ImageField
             label="Add a picture inside the explanation"
