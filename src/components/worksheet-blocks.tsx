@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RichText } from "@/components/rich-text";
-import { splitAtPictures } from "@/lib/rich-text";
-import { hasReadingHtml, lessonReadingHtml, lessonTableHtml, splitAtTables } from "@/lib/lesson-table";
+import { hasReadingHtml, lessonReadingHtml, lessonTableHtml, splitConceptReading, tablePictureIndices } from "@/lib/lesson-table";
 import { pictureLayoutClass, type PictureAlign as PictureAlignOf, type PictureSize as PictureSizeOf } from "@/lib/picture-layout";
 import {
   ChevronDown,
@@ -77,16 +76,15 @@ function ReadingText({ text, className }: { text: string; className: string }) {
 
 function ConceptBlock({ block }: { block: Extract<WorksheetBlock, { kind: "concept" }> }) {
   const images = block.images ?? [];
-  const segments = splitAtPictures(block.text ?? "");
-  const placed = new Set(segments.flatMap((segment) => (segment.type === "picture" ? [segment.index] : [])));
+  const segments = splitConceptReading(block.text ?? "");
+  const placed = new Set(segments.flatMap((segment) => segment.type === "picture" ? [segment.index] : segment.type === "table" ? tablePictureIndices(segment.html) : []));
   const pictureClass = (picture: { size?: PictureSizeOf; align?: PictureAlignOf }) => `mt-5 rounded-lg border border-primary/10 ${pictureLayoutClass(picture.size, picture.align)}`;
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       {segments.map((segment, i) => {
-        if (segment.type === "text") return splitAtTables(segment.text).map((part, j) => part.type === "table"
-          ? <div key={`${i}-${j}`} className="lesson-table mt-4 max-w-2xl" dangerouslySetInnerHTML={{ __html: lessonTableHtml(part.html) }} />
-          : <ReadingText key={`${i}-${j}`} className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={part.text} />);
+        if (segment.type === "table") return <div key={i} className="lesson-table mt-4 max-w-2xl" dangerouslySetInnerHTML={{ __html: lessonTableHtml(segment.html, images) }} />;
+        if (segment.type === "text") return <ReadingText key={i} className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={segment.text} />;
         const picture = images[segment.index];
         return picture?.src ? <img key={i} src={picture.src} alt={picture.alt} loading="lazy" className={pictureClass(picture)} /> : null;
       })}

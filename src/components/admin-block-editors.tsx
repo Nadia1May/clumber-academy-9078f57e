@@ -327,7 +327,7 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
           <ImageField
             label="Add a picture inside the explanation"
             value=""
-            hint="This adds a line like [picture 1] at the end of the explanation. Cut and paste that line to wherever the picture should sit, on a line of its own."
+            hint="Add as many pictures as you need. Move each [picture N] marker to its own line in the explanation, or inside a table cell. A cell can contain several markers, for example <td>[picture 1][picture 2]</td>."
             onChange={(src) => {
               if (!src) return;
               const images = [...(block.images ?? []), { src, alt: "", size: "medium" as const, align: "centre" as const }];
@@ -345,7 +345,7 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
                   align={picture.align ?? "left"}
                   onChange={(layout) => onChange({ ...block, images: (block.images ?? []).map((p, j) => (j === i ? { ...p, ...layout } : p)) })}
                 />
-                <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={() => onChange({ ...block, images: (block.images ?? []).map((p, j) => (j === i ? { ...p, src: "" } : p)), text: block.text.split("\n").filter((line) => line.trim().toLowerCase() !== `[picture ${i + 1}]`).join("\n") })}>
+                <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={() => onChange({ ...block, images: (block.images ?? []).map((p, j) => (j === i ? { ...p, src: "" } : p)), text: block.text.replace(new RegExp(`\\[picture\\s+${i + 1}\\]`, "gi"), "") })}>
                   Remove picture {i + 1}
                 </Button>
               </div>

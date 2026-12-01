@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import { splitAtPictures, type TextSegment } from "./rich-text";
 
 export type ReadingPart = { type: "text"; text: string } | { type: "table"; html: string };
 
@@ -20,12 +21,34 @@ export function splitAtTables(text: string): ReadingPart[] {
   return parts;
 }
 
-/** Only table tags and light text formatting survive, so a pasted table can never run code on a student page. */
-export const lessonTableHtml = (html: string) =>
-  sanitizeHtml(html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"), {
-    allowedTags: ["table", "caption", "thead", "tbody", "tr", "th", "td", "strong", "b", "em", "i", "u", "sub", "sup", "br"],
-    allowedAttributes: { th: ["colspan", "rowspan", "scope"], td: ["colspan", "rowspan"] },
+const PICTURE_MARKER = /\[picture\s+(\d+)\]/gi;
+type TablePicture = { src: string; alt?: string };
+const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Tables stay intact even when a picture marker occupies its own line inside a cell. */
+export function splitConceptReading(text: string): (TextSegment | { type: "table"; html: string })[] {
+  return splitAtTables(text).flatMap<TextSegment | { type: "table"; html: string }>((part) => part.type === "table" ? [part] : splitAtPictures(part.text));
+}
+
+export function tablePictureIndices(html: string): number[] {
+  return Array.from(html.matchAll(PICTURE_MARKER), (match) => Number(match[1]) - 1);
+}
+
+/** Resolve any number of uploaded pictures, then allow only safe image sources and table formatting. */
+export const lessonTableHtml = (html: string, pictures: readonly TablePicture[] = []) => {
+  const resolved = html.replace(PICTURE_MARKER, (_match, number: string) => {
+    const picture = pictures[Number(number) - 1];
+    return picture?.src ? `<img src="${escapeAttribute(picture.src)}" alt="${escapeAttribute(picture.alt ?? "")}" loading="lazy">` : "";
   });
+  return sanitizeHtml(resolved.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"), {
+    allowedTags: ["table", "caption", "thead", "tbody", "tr", "th", "td", "strong", "b", "em", "i", "u", "sub", "sup", "br", "img"],
+    allowedAttributes: { th: ["colspan", "rowspan", "scope"], td: ["colspan", "rowspan"], img: ["src", "alt", "loading"] },
+    allowedSchemes: ["https"],
+    allowedSchemesByTag: { img: ["https", "data"] },
+    allowProtocolRelative: false,
+    exclusiveFilter: (frame) => frame.tag === "img" && !/^(https:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(frame.attribs["src"] ?? ""),
+  });
+};
 
 const HTML_TAG = /<\/?(?!su[bp]\b)[a-z][a-z0-9]*(\s[^>]*)?\/?>/i;
 const BLOCK_START = /^<\/?(p|h[1-6]|ul|ol|li|blockquote|hr|div)\b/i;
