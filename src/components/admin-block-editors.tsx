@@ -666,6 +666,24 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
         <Field label="Heading" value={block.title} onChange={(title) => onChange({ ...block, title })} />
         <Field label="Introduction (optional)" area rows={2} value={block.intro} onChange={(intro) => onChange({ ...block, intro })} />
         <MinutesField value={block.minutes} onChange={(minutes) => onChange({ ...block, minutes })} />
+        <div className="grid gap-2">
+          <Label htmlFor={`${block.id}-mode`}>How students use this diagram</Label>
+          <select
+            id={`${block.id}-mode`}
+            value={block.mode}
+            onChange={(e) => onChange({ ...block, mode: e.target.value as typeof block.mode })}
+            className="h-11 w-full rounded-lg border border-primary/20 bg-background px-3"
+          >
+            <option value="explore">Explore, students tap each pin to reveal its label</option>
+            <option value="label">Label it, students match each pin to a name in a word bank</option>
+            <option value="both">Both, students explore first, then label it themselves</option>
+          </select>
+          {block.mode !== "explore" && (
+            <p className="text-sm text-muted-foreground">
+              The word bank is made from your pin labels, in a mixed order. Gentle notes appear once a label is in the right place.
+            </p>
+          )}
+        </div>
         <ImageField label="Diagram image" value={block.image} onChange={(image) => onChange({ ...block, image })} />
         {block.image && (
           <div className="grid gap-2">

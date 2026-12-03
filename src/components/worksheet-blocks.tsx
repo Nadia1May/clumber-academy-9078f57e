@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { removeSavedRag, writeSavedRag } from "@/lib/rag-saved";
 import { blockMinutes, isReadingBlock, type WorksheetBlock } from "@/lib/worksheet-types";
+import { labelledPinIndices, markLabels } from "@/lib/diagram-labelling";
 import { scaledMinutes, type ExtraTime } from "@/lib/student-profile";
 import { useQuery } from "@tanstack/react-query";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
@@ -809,7 +810,238 @@ function RagBlock({ block, worksheet }: { block: Extract<WorksheetBlock, { kind:
   );
 }
 
-function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "annotator" }> }) {
+type AnnotatorData = Extract<WorksheetBlock, { kind: "annotator" }>;
+
+function AnnotatorBlock({ block }: { block: AnnotatorData }) {
+  const [view, setView] = useState<"explore" | "label">(block.mode === "label" ? "label" : "explore");
+  const showing = block.mode === "both" ? view : block.mode;
+  return (
+    <>
+      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      {block.mode === "both" && (
+        <div role="group" aria-label="Choose how to use this diagram" className="mt-4 flex flex-wrap gap-2">
+          {(
+            [
+              ["explore", "Explore the labels"],
+              ["label", "Label it yourself"],
+            ] as const
+          ).map(([value, text]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={view === value}
+              onClick={() => setView(value)}
+              className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors ${
+                view === value
+                  ? "border-secondary bg-secondary text-secondary-foreground"
+                  : "border-primary/30 bg-card text-foreground hover:bg-primary/10"
+              }`}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      )}
+      {showing === "label" ? <AnnotatorLabel block={block} /> : <AnnotatorExplore block={block} />}
+    </>
+  );
+}
+
+function AnnotatorLabel({ block }: { block: AnnotatorData }) {
+  const pinIndices = useMemo(() => labelledPinIndices(block.pins), [block.pins]);
+  const bankOrder = useMemo(
+    () => seededOrder(`${block.id}-labels`, pinIndices.length).map((position) => pinIndices[position]!),
+    [block.id, pinIndices],
+  );
+  const [placed, setPlaced] = useState<Record<number, number>>({});
+  const [locked, setLocked] = useState<number[]>([]);
+  const [activePin, setActivePin] = useState<number | null>(null);
+  const [activeLabel, setActiveLabel] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState("");
+
+  const usedLabels = Object.values(placed);
+  const allPlaced = pinIndices.length > 0 && pinIndices.every((pinIndex) => pinIndex in placed);
+  const allCorrect = pinIndices.length > 0 && locked.length === pinIndices.length;
+
+  const place = (pinIndex: number, labelIndex: number) => {
+    setPlaced((current) => {
+      const next: Record<number, number> = {};
+      for (const [key, value] of Object.entries(current)) {
+        if (value !== labelIndex) next[Number(key)] = value;
+      }
+      next[pinIndex] = labelIndex;
+      return next;
+    });
+    setActivePin(null);
+    setActiveLabel(null);
+    setFeedback("");
+  };
+
+  const tapPin = (pinIndex: number) => {
+    if (locked.includes(pinIndex)) return;
+    if (activeLabel !== null) place(pinIndex, activeLabel);
+    else setActivePin(activePin === pinIndex ? null : pinIndex);
+  };
+
+  const tapLabel = (labelIndex: number) => {
+    if (activePin !== null) place(activePin, labelIndex);
+    else setActiveLabel(activeLabel === labelIndex ? null : labelIndex);
+  };
+
+  const check = () => {
+    const { correct, retry } = markLabels(block.pins, placed);
+    setLocked(correct);
+    setPlaced((current) => {
+      const next = { ...current };
+      for (const pinIndex of retry) delete next[pinIndex];
+      return next;
+    });
+    setFeedback(
+      retry.length === 0
+        ? "Every label is in the right place, lovely work."
+        : `${correct.length} of ${pinIndices.length} in the right place. The others are back in the word bank, have another go when you are ready.`,
+    );
+  };
+
+  const startAgain = () => {
+    setPlaced({});
+    setLocked([]);
+    setActivePin(null);
+    setActiveLabel(null);
+    setFeedback("");
+  };
+
+  if (!block.image) return <p className="mt-4 text-sm text-muted-foreground">This diagram has not been added yet.</p>;
+
+  const pinTone = (pinIndex: number) => {
+    if (locked.includes(pinIndex)) return "border-primary bg-primary text-primary-foreground";
+    if (pinIndex in placed) return "border-primary bg-card text-foreground";
+    return "border-secondary bg-secondary text-secondary-foreground hover:bg-secondary/90";
+  };
+
+  return (
+    <>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {(block.mode === "label" && block.intro) ||
+          "Tap a numbered pin, then tap its name in the word bank. Take your time, you can change any label before you check."}
+      </p>
+      <div className="relative mt-5 inline-block max-w-full">
+        <img
+          src={block.image}
+          alt={block.title || "Diagram to label"}
+          className="max-h-[70vh] w-auto max-w-full rounded-lg border border-primary/10"
+        />
+        {pinIndices.map((pinIndex) => {
+          const pin = block.pins[pinIndex]!;
+          const chosen = placed[pinIndex];
+          const chosenText = chosen === undefined ? "" : block.pins[chosen]?.label ?? "";
+          return (
+            <button
+              key={pinIndex}
+              type="button"
+              aria-pressed={activePin === pinIndex}
+              aria-label={`Pin ${pinIndex + 1}${chosenText ? `, labelled ${chosenText}` : ", not labelled yet"}`}
+              onClick={() => tapPin(pinIndex)}
+              style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+              className={`absolute z-10 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-sm font-bold shadow-sm transition-colors ${pinTone(
+                pinIndex,
+              )} ${activePin === pinIndex ? "ring-3 ring-ring ring-offset-2 ring-offset-background" : ""}`}
+            >
+              {pinIndex + 1}
+            </button>
+          );
+        })}
+      </div>
+
+      {!allCorrect && (
+        <div className="mt-5">
+          <h3 className="font-display font-bold">Word bank</h3>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {bankOrder
+              .filter((labelIndex) => !usedLabels.includes(labelIndex))
+              .map((labelIndex) => (
+                <button
+                  key={labelIndex}
+                  type="button"
+                  aria-pressed={activeLabel === labelIndex}
+                  onClick={() => tapLabel(labelIndex)}
+                  className={`min-h-11 rounded-full border px-4 font-semibold transition-colors ${
+                    activeLabel === labelIndex
+                      ? "border-secondary bg-secondary text-secondary-foreground"
+                      : "border-primary/30 bg-card text-foreground hover:bg-primary/10"
+                  }`}
+                >
+                  {block.pins[labelIndex]!.label}
+                </button>
+              ))}
+          </div>
+        </div>
+      )}
+
+      <ol className="mt-5 grid gap-2 sm:grid-cols-2">
+        {pinIndices.map((pinIndex) => {
+          const chosen = placed[pinIndex];
+          const chosenText = chosen === undefined ? "" : block.pins[chosen]?.label ?? "";
+          const isLocked = locked.includes(pinIndex);
+          const note = block.pins[pinIndex]!.note;
+          return (
+            <li key={pinIndex}>
+              <button
+                type="button"
+                disabled={isLocked}
+                aria-pressed={activePin === pinIndex}
+                onClick={() => tapPin(pinIndex)}
+                className={`grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border p-3 text-left transition-colors ${
+                  isLocked
+                    ? "border-primary/30 bg-primary/10"
+                    : activePin === pinIndex
+                      ? "border-secondary bg-card ring-3 ring-ring"
+                      : "border-primary/15 bg-card hover:bg-primary/10"
+                }`}
+              >
+                <span className={`flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${pinTone(pinIndex)}`}>
+                  {pinIndex + 1}
+                </span>
+                <span className="min-w-0">
+                  {chosenText ? (
+                    <span className="font-semibold">{chosenText}</span>
+                  ) : (
+                    <span className="text-sm text-muted-foreground">Not labelled yet</span>
+                  )}
+                  {isLocked && <span className="ml-2 text-sm text-foreground/85">Correct</span>}
+                </span>
+              </button>
+              {isLocked && note && <RichText className="mt-1 px-3 text-sm text-foreground/85" text={note} />}
+            </li>
+          );
+        })}
+      </ol>
+
+      {feedback && (
+        <p aria-live="polite" className="mt-4 rounded-lg border border-primary/20 bg-primary/10 p-4 font-medium">
+          {feedback}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {!allCorrect && (
+          <Button variant="brand" onClick={check} disabled={!allPlaced}>
+            Check my labels
+          </Button>
+        )}
+        {(usedLabels.length > 0 || locked.length > 0) && (
+          <Button variant="ghost" onClick={startAgain}>
+            <RefreshCw /> Start again
+          </Button>
+        )}
+        {!allPlaced && !allCorrect && (
+          <span className="text-sm text-muted-foreground">Label every pin, then check them together.</span>
+        )}
+      </div>
+    </>
+  );
+}
+
+function AnnotatorExplore({ block }: { block: AnnotatorData }) {
   const [openPin, setOpenPin] = useState<number | null>(null);
   const [revealed, setRevealed] = useState<number[]>([]);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -835,7 +1067,6 @@ function AnnotatorBlock({ block }: { block: Extract<WorksheetBlock, { kind: "ann
 
   return (
     <>
-      {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       <p className="mt-2 text-sm text-muted-foreground">
         {block.intro || "Tap each numbered pin on the diagram to reveal its label. Take them in any order."}
       </p>

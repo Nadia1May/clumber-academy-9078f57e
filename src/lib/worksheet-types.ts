@@ -161,6 +161,8 @@ export const annotatorBlock = z.object({
   intro: z.string().default(""),
   minutes: minutesField,
   image: z.string().default(""),
+  // explore: tap pins to reveal labels. label: students match names from a word bank. both: a switch between the two.
+  mode: z.enum(["explore", "label", "both"]).default("explore"),
   pins: z
     .array(
       z.object({
@@ -498,7 +500,7 @@ export const newBlock = (kind: BlockKind): WorksheetBlock => {
     case "solutions":
       return { kind, id, title: "Solutions vault", intro: "", items: [{ label: "", text: "" }] };
     case "annotator":
-      return { kind, id, title: "", intro: "", minutes: 3, image: "", pins: [] };
+      return { kind, id, title: "", intro: "", minutes: 3, image: "", mode: "explore", pins: [] };
     case "categorysort":
       return {
         kind,

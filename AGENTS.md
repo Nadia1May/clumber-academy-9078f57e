@@ -29,3 +29,4 @@
 - Picture size and position for lesson and blog images are class names from src/lib/picture-layout styled in src/styles.css, so both editors share one set of choices and the blog sanitizer only lets those classes through.
 - Student Hub has three tabs (lessons, revision, labs); the revision focus cards read rating times kept beside the browser-local confidence ratings via oldestFirst in src/lib/spec-confidence, so the least recently rated objective returns first without accounts.
 - Lesson confidence ratings use the lesson's own objectives keyed "<code>#<index>" (starter code or "KS3-<slug>"), so any course's lessons feed the focus cards without a per-course tracker.
+- Diagram labeller mode (explore, label, both) marks via src/lib/diagram-labelling, so one set of pins serves both tasks.
