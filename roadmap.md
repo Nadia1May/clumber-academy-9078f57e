@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Create four iGCSE drafts: genes and RNA, transcription, translation, and mutations, each under 30 minutes with varied activities, five scavenger questions and four revision cards.
+- [x] Provide Nadia with Canva drawing suggestions and optional Gemini interactive ideas.
+
 - [x] Unlock revision cards from completed lessons, add the exam override and an interleaved waterfall independent of objective ratings.
 
 - [x] Let KS3 science blocks and Human Biology modules open a focused lesson view with a back button instead of jumping down the overview.
