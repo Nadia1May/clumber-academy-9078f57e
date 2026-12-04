@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Draft the last four Cells and tissues lessons (6.1 to 6.4: epithelial tissue, muscle tissues, bone blood and nervous tissue, sperm and egg) as unpublished drafts with varied activities, five scavenger questions and four revision cards each.
+
 - [x] Create four iGCSE drafts: genes and RNA, transcription, translation, and mutations, each under 30 minutes with varied activities, five scavenger questions and four revision cards.
 - [x] Provide Nadia with Canva drawing suggestions and optional Gemini interactive ideas.
 
