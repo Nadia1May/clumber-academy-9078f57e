@@ -430,11 +430,12 @@ export function BlockEditor({ block, onChange, lesson }: { block: WorksheetBlock
           </div>
         ))}
         <Button variant="ghost" onClick={() => onChange({ ...block, sources: [...block.sources, { label: "", detail: "" }] })}><Plus /> Add source</Button>
-        <Label>Checklist items</Label>
+        <Label>Questions and self-check answers</Label>
         {block.items.map((item, index) => (
           <div key={index} className="grid gap-2 rounded-lg border border-primary/10 p-4">
             <Field label={`Item ${index + 1}`} area rows={2} value={item.text} onChange={(text) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, text } : it)) })} />
             <Field label="Hint (optional)" value={item.hint} onChange={(hint) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, hint } : it)) })} />
+            <Field label="Model answer" area rows={2} value={item.answer ?? ""} onChange={(answer) => onChange({ ...block, items: block.items.map((it, i) => (i === index ? { ...it, answer } : it)) })} />
             <RemoveButton label="Remove item" onClick={() => onChange({ ...block, items: block.items.filter((_, i) => i !== index) })} />
           </div>
         ))}

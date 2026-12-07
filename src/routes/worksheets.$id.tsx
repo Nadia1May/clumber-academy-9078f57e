@@ -12,7 +12,7 @@ import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-prog
 import { rememberLesson } from "@/lib/resume-lesson";
 import { compareLessons } from "@/lib/worksheet-taxonomy";
 import { objectivesSummary } from "@/lib/worksheet-objectives";
-import { timedTasks } from "@/lib/worksheet-types";
+import { isReadingBlock, timedTasks } from "@/lib/worksheet-types";
 import { EXTRA_TIME_OPTIONS, PROFILE_EVENT, readStudentProfile, scaledMinutes, type ExtraTime } from "@/lib/student-profile";
 
 const worksheetQuery = (id: string) =>
@@ -139,7 +139,7 @@ function WorksheetPage() {
       <div className="mx-auto max-w-4xl px-6">
         {tasks.length > 0 && (
           <div className="sticky top-20 z-40 -mx-2 px-2 pt-4">
-            <TaskTimerBar tasks={tasks} activeId={activeTaskId} onStartTask={setActiveTaskId} />
+            <TaskTimerBar tasks={tasks} activeId={activeTaskId} onStartTask={setActiveTaskId} hasReading={worksheet.blocks.some(isReadingBlock)} />
           </div>
         )}
 

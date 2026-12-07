@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Pause, Play, Timer } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Pause, Play, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export type TimerTask = { id: string; title: string; minutes: number };
@@ -49,10 +49,12 @@ export function TaskTimerBar({
   tasks,
   activeId,
   onStartTask,
+  hasReading = false,
 }: {
   tasks: TimerTask[];
   activeId: string | null;
   onStartTask: (id: string) => void;
+  hasReading?: boolean;
 }) {
   const activeIndex = tasks.findIndex((task) => task.id === activeId);
   const activeTask = activeIndex >= 0 ? tasks[activeIndex] : undefined;
@@ -94,13 +96,17 @@ export function TaskTimerBar({
     >
       {!activeTask && (
         <div className="flex flex-wrap items-center justify-between gap-3 bg-card px-5 py-4">
+          {hasReading && <p className="w-full text-sm font-medium">Start with the reading and diagrams below, at your own pace. Start the tasks when you are ready.</p>}
           <p className="flex items-center gap-2 text-sm">
             <Timer className="size-4 text-secondary" />
             This lesson has {tasks.length} gentle {tasks.length === 1 ? "task" : "tasks"}, about {Math.round(total)} minutes in total.
           </p>
-          <Button variant="brand" onClick={() => onStartTask(tasks[0]!.id)}>
-            <Play /> Start the first task
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {hasReading && <Button variant="outline" onClick={() => document.querySelector("[data-lesson-reading]")?.scrollIntoView({ block: "start", behavior: "instant" })}><BookOpen /> Read first, no timer</Button>}
+            <Button variant="brand" onClick={() => { const first = tasks[0]; if (first) onStartTask(first.id); }}>
+              <Play /> {hasReading ? "I've read, start first task" : "Start the first task"}
+            </Button>
+          </div>
         </div>
       )}
 

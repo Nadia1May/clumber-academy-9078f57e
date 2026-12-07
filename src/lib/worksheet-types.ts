@@ -78,7 +78,7 @@ export const scavengerBlock = z.object({
   intro: z.string().default(""),
   minutes: z.number().min(0).max(120).default(8),
   sources: z.array(z.object({ label: z.string().default(""), detail: z.string().default("") })).default([]),
-  items: z.array(z.object({ text: z.string().default(""), hint: z.string().default("") })).default([]),
+  items: z.array(z.object({ text: z.string().default(""), hint: z.string().default(""), answer: z.string().optional() })).default([]),
 });
 
 export const breatherBlock = z.object({

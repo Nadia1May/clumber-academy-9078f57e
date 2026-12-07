@@ -14,6 +14,8 @@ import {
   Wind,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { keepReferenceVisible } from "@/lib/worksheet-focus";
 import { removeSavedRag, writeSavedRag } from "@/lib/rag-saved";
 import { blockMinutes, isReadingBlock, type WorksheetBlock } from "@/lib/worksheet-types";
 import { labelledPinIndices, markLabels } from "@/lib/diagram-labelling";
@@ -51,8 +53,8 @@ function Shell({
 function TaskBadge({ number, minutes, reading }: { number?: number | undefined; minutes: number | null; reading?: boolean }) {
   const label = minutes === null ? "your own pace" : minutes < 1 ? `${Math.round(minutes * 60)} seconds` : `${minutes} min`;
   return (
-    <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-secondary/40 bg-secondary/10 px-3 py-1 text-xs font-semibold text-secondary">
-      {reading ? `Reading · about ${label}, no timer` : `Task ${number} · ${label}`}
+    <p className="mb-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-secondary/40 bg-secondary/10 px-3 py-1 text-sm font-semibold text-secondary">
+      {reading ? `Read and explore · about ${label}, no timer` : `Task ${number} · ${label}`}
     </p>
   );
 }
@@ -207,6 +209,8 @@ function FlashcardBlock({ block }: { block: Extract<WorksheetBlock, { kind: "fla
 function ScavengerBlock({ block }: { block: Extract<WorksheetBlock, { kind: "scavenger" }> }) {
   const [found, setFound] = useState<number[]>([]);
   const [hints, setHints] = useState<number[]>([]);
+  const [notes, setNotes] = useState<Record<number, string>>({});
+  const [revealed, setRevealed] = useState<number[]>([]);
   const toggleFound = (index: number) =>
     setFound((current) => (current.includes(index) ? current.filter((i) => i !== index) : [...current, index]));
   const toggleHint = (index: number) =>
@@ -214,6 +218,9 @@ function ScavengerBlock({ block }: { block: Extract<WorksheetBlock, { kind: "sca
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
+      <p className="mt-3 max-w-2xl leading-relaxed text-foreground">
+        Look back at the reading and diagrams above to find each answer. Write a short note or a few keywords, then check your answer. This is not a memory test, you can look back as often as you like.
+      </p>
       {block.intro && <RichText className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={block.intro} />}
       {block.sources.length > 0 && (
         <div className="mt-5 rounded-lg border border-primary/10 bg-background p-4">
@@ -241,28 +248,53 @@ function ScavengerBlock({ block }: { block: Extract<WorksheetBlock, { kind: "sca
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className={isFound ? "font-medium" : ""}>{item.text}</p>
-                <div className="flex gap-2">
+                <label htmlFor={`${block.id}-note-${index}`} className="font-medium">{item.text}</label>
+                <div className="flex flex-wrap gap-2">
                   {item.hint && (
-                    <Button variant="ghost" size="sm" onClick={() => toggleHint(index)}>
+                    <Button variant="outline" size="sm" aria-expanded={hints.includes(index)} onClick={() => toggleHint(index)}>
                       <Lightbulb /> {hints.includes(index) ? "Hide hint" : "Hint"}
                     </Button>
                   )}
-                  <Button variant={isFound ? "brand" : "ghost"} size="sm" aria-pressed={isFound} onClick={() => toggleFound(index)}>
-                    {isFound ? "Found it" : "Mark as found"}
-                  </Button>
                 </div>
               </div>
               {item.hint && hints.includes(index) && (
                 <p className="mt-2 border-t border-primary/10 pt-2 text-sm text-muted-foreground">{item.hint}</p>
               )}
+              <Textarea
+                id={`${block.id}-note-${index}`}
+                className="mt-3 min-h-24"
+                rows={3}
+                placeholder="Your answer or keywords (optional)"
+                value={notes[index] ?? ""}
+                onChange={(event) => setNotes((current) => ({ ...current, [index]: event.target.value }))}
+              />
+              <Button variant="outline" size="sm" className="mt-3" aria-expanded={revealed.includes(index)} onClick={() => setRevealed((current) => current.includes(index) ? current.filter((i) => i !== index) : [...current, index])}>
+                {revealed.includes(index) ? "Hide self-check" : item.answer?.trim() ? "Check answer" : "Self-check with the reading"}
+              </Button>
+              {revealed.includes(index) && (
+                <div className="mt-3 border-t border-primary/20 pt-3" aria-live="polite">
+                  {item.answer?.trim() ? (
+                    <>
+                      <p className="font-semibold text-primary">Model answer</p>
+                      <RichText className="mt-2 leading-relaxed text-primary" text={item.answer} />
+                      <p className="mt-2 text-sm text-muted-foreground">Your words can be different. Check that you have the same scientific idea, and edit your note if you need to.</p>
+                    </>
+                  ) : (
+                    <p className="leading-relaxed">Look back at the reading or diagram and compare your note with the fact you found. You can use the hint to find the right part. There is no model answer for this question yet.</p>
+                  )}
+                  <Button variant={isFound ? "brand" : "outline"} size="sm" className="mt-3" aria-pressed={isFound} onClick={() => toggleFound(index)}>
+                    {isFound ? "Answer checked" : "I've checked my answer"}
+                  </Button>
+                </div>
+              )}
             </div>
           );
         })}
       </div>
+      <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">{found.length} of {block.items.length} answers checked</p>
       {found.length === block.items.length && block.items.length > 0 && (
         <p aria-live="polite" className="mt-4 rounded-lg border border-primary/20 bg-primary/10 p-4 font-medium">
-          Everything found, brilliant hunting. Take a breath before the next task.
+          You have checked every answer. Take a breath before the next task.
         </p>
       )}
     </>
@@ -1543,13 +1575,15 @@ export function WorksheetBlocks({
     const map = new Map<string, number>();
     let next = 1;
     blocks.forEach((block) => {
-      if (blockMinutes(block) > 0) {
+      if (blockMinutes(block) > 0 && !isReadingBlock(block)) {
         map.set(block.id, next);
         next += 1;
       }
     });
     return map;
   }, [blocks]);
+
+  const selectedIndex = activeTaskId != null ? blocks.findIndex((block) => block.id === activeTaskId) : focusMode ? active : -1;
 
   return (
     <div className="grid gap-5">
@@ -1558,11 +1592,12 @@ export function WorksheetBlocks({
         const isTask = taskNumber !== undefined;
         const taskActive = activeTaskId !== null && activeTaskId !== undefined && block.id === activeTaskId;
         const taskDimmed = activeTaskId != null && isTask && !taskActive;
+        const reference = keepReferenceVisible(blocks, index, selectedIndex);
         return (
-          <div key={block.id} onMouseEnter={() => focusMode && setActive(index)} onFocusCapture={() => focusMode && setActive(index)}>
+          <div key={block.id} data-lesson-reading={isReadingBlock(block) ? true : undefined} className="scroll-mt-64" onMouseEnter={() => focusMode && setActive(index)} onFocusCapture={() => focusMode && setActive(index)}>
             <BlockRenderer
               block={block}
-              dim={(focusMode && index !== active) || taskDimmed}
+              dim={!reference && ((focusMode && index !== active) || taskDimmed)}
               active={taskActive}
               taskNumber={taskNumber}
               onSelect={isTask && onTaskClick ? () => onTaskClick(block.id) : undefined}

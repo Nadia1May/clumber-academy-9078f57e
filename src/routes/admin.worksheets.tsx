@@ -23,6 +23,7 @@ import {
   cloneBlock,
   newBlock,
   timedTasks,
+  isReadingBlock,
   type Worksheet,
   type WorksheetBlock,
 } from "@/lib/worksheet-types";
@@ -1171,7 +1172,7 @@ function DraftPreview({ draft }: { draft: Draft }) {
       </div>
       {tasks.length > 0 && (
         <div className="sticky top-20 z-40 mt-4">
-          <TaskTimerBar tasks={tasks} activeId={activeTaskId} onStartTask={setActiveTaskId} />
+          <TaskTimerBar tasks={tasks} activeId={activeTaskId} onStartTask={setActiveTaskId} hasReading={draft.blocks.some(isReadingBlock)} />
         </div>
       )}
       <div className="mt-6">

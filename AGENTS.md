@@ -30,3 +30,4 @@
 - Student Hub has three tabs (lessons, revision, labs); the revision focus cards read rating times kept beside the browser-local confidence ratings via oldestFirst in src/lib/spec-confidence, so the least recently rated objective returns first without accounts.
 - Lesson confidence ratings use the lesson's own objectives keyed "<code>#<index>" (starter code or "KS3-<slug>"), so any course's lessons feed the focus cards without a per-course tracker.
 - Diagram labeller mode (explore, label, both) marks via src/lib/diagram-labelling, so one set of pins serves both tasks.
+- Scavenger questions have optional teacher-written model answers and session-local notes with explicit self-check confirmation; legacy questions fall back to reading comparison rather than invented answers, and worksheet-focus keeps reading and earlier scavenger references visible.
