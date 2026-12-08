@@ -608,7 +608,7 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
             <path d={connectorPath(dragLine.start, dragLine.end)} fill="none" stroke="var(--secondary)" strokeWidth="3" strokeLinecap="round" strokeDasharray="7 6" />
           )}
         </svg>
-        <div className="relative z-10 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-x-10 sm:gap-x-20">
+        <div className="relative z-10 grid grid-cols-2 gap-x-6 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-x-20">
           <div className="grid content-start gap-3">
             {block.pairs.map((pair, index) => {
               const isMatched = index in matched;
@@ -624,7 +624,7 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
                   onClick={() => {
                     if (!suppressClick.current) setSelectedLeft(selectedLeft === index ? null : index);
                   }}
-                  className={`relative h-auto min-h-14 w-full whitespace-normal break-words rounded-lg border py-3 pl-3 pr-6 text-left text-base font-semibold shadow-sm transition-colors disabled:opacity-100 ${
+                  className={`relative h-auto min-h-14 w-full justify-start whitespace-normal break-words rounded-lg border py-3 pl-3 pr-6 text-left text-base font-semibold shadow-sm transition-colors disabled:opacity-100 ${
                     isMatched
                       ? "border-primary/40 bg-primary/10"
                       : selectedLeft === index
