@@ -4,7 +4,9 @@ import { hasReadingHtml, lessonReadingHtml, lessonTableHtml, splitConceptReading
 import { pictureLayoutClass, type PictureAlign as PictureAlignOf, type PictureSize as PictureSizeOf } from "@/lib/picture-layout";
 import {
   ChevronDown,
+  ChevronUp,
   Download,
+  GripVertical,
   Heart,
   Lightbulb,
   RefreshCw,
@@ -19,6 +21,7 @@ import { keepReferenceVisible } from "@/lib/worksheet-focus";
 import { removeSavedRag, writeSavedRag } from "@/lib/rag-saved";
 import { blockMinutes, isReadingBlock, type WorksheetBlock } from "@/lib/worksheet-types";
 import { labelledPinIndices, markLabels } from "@/lib/diagram-labelling";
+import { moveToPosition } from "@/lib/interactive-ordering";
 import { scaledMinutes, type ExtraTime } from "@/lib/student-profile";
 import { useQuery } from "@tanstack/react-query";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
@@ -454,17 +457,61 @@ const seededOrder = (seed: string, length: number) => {
   return order;
 };
 
+type MatchPoint = { x: number; y: number };
+type MatchDrag = { left: number; pointerId: number; startClient: MatchPoint; start: MatchPoint; end: MatchPoint; moved: boolean };
+
+const connectorPath = (start: MatchPoint, end: MatchPoint) => {
+  const bend = Math.max(36, Math.abs(end.x - start.x) * 0.45);
+  return `M ${start.x} ${start.y} C ${start.x + bend} ${start.y}, ${end.x - bend} ${end.y}, ${end.x} ${end.y}`;
+};
+
 function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matching" }> }) {
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null);
   const [matched, setMatched] = useState<Record<number, number>>({});
   const [missed, setMissed] = useState(false);
+  const [dragLine, setDragLine] = useState<MatchDrag | null>(null);
+  const [hoveredRight, setHoveredRight] = useState<number | null>(null);
+  const [, setLayoutVersion] = useState(0);
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const leftRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+  const rightRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+  const dragRef = useRef<MatchDrag | null>(null);
+  const suppressClick = useRef(false);
   const rightOrder = useMemo(() => seededOrder(block.id, block.pairs.length), [block.id, block.pairs.length]);
   const allDone = block.pairs.length > 0 && Object.keys(matched).length === block.pairs.length;
 
-  const pickRight = (rightIndex: number) => {
-    if (selectedLeft === null) return;
-    if (rightIndex === selectedLeft) {
-      setMatched((current) => ({ ...current, [selectedLeft]: rightIndex }));
+  useEffect(() => {
+    const update = () => setLayoutVersion((version) => version + 1);
+    update();
+    window.addEventListener("resize", update);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    if (boardRef.current) observer?.observe(boardRef.current);
+    return () => {
+      window.removeEventListener("resize", update);
+      observer?.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    setLayoutVersion((version) => version + 1);
+  }, [matched, rightOrder]);
+
+  useEffect(() => {
+    if (!dragLine) return;
+    window.addEventListener("pointermove", moveConnector);
+    window.addEventListener("pointerup", finishConnector);
+    window.addEventListener("pointercancel", cancelConnector);
+    return () => {
+      window.removeEventListener("pointermove", moveConnector);
+      window.removeEventListener("pointerup", finishConnector);
+      window.removeEventListener("pointercancel", cancelConnector);
+    };
+  }, [dragLine]);
+
+  const pickRight = (rightIndex: number, leftIndex: number | null = selectedLeft) => {
+    if (leftIndex === null || leftIndex in matched) return;
+    if (rightIndex === leftIndex) {
+      setMatched((current) => ({ ...current, [leftIndex]: rightIndex }));
       setMissed(false);
     } else {
       setMissed(true);
@@ -472,60 +519,166 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
     setSelectedLeft(null);
   };
 
+  const anchorPoint = (element: HTMLElement | null, side: "left" | "right"): MatchPoint | null => {
+    const board = boardRef.current?.getBoundingClientRect();
+    if (!board || !element) return null;
+    const rect = element.getBoundingClientRect();
+    return { x: (side === "left" ? rect.right : rect.left) - board.left, y: rect.top + rect.height / 2 - board.top };
+  };
+
+  const rightAtPointer = (clientX: number, clientY: number) => {
+    const target = document.elementFromPoint(clientX, clientY);
+    const value = target?.closest<HTMLElement>("[data-match-right]")?.dataset["matchRight"];
+    if (value === undefined) return null;
+    const index = Number(value);
+    return Number.isInteger(index) && block.pairs[index] && !(index in matched) ? index : null;
+  };
+
+  const startConnector = (event: React.PointerEvent<HTMLSpanElement>, leftIndex: number) => {
+    if (event.button !== 0 || leftIndex in matched) return;
+    const start = anchorPoint(leftRefs.current[leftIndex] ?? null, "left");
+    const board = boardRef.current?.getBoundingClientRect();
+    if (!start || !board) return;
+    event.stopPropagation();
+    const drag: MatchDrag = {
+      left: leftIndex,
+      pointerId: event.pointerId,
+      startClient: { x: event.clientX, y: event.clientY },
+      start,
+      end: { x: event.clientX - board.left, y: event.clientY - board.top },
+      moved: false,
+    };
+    dragRef.current = drag;
+    setSelectedLeft(leftIndex);
+    setMissed(false);
+    setDragLine(drag);
+  };
+
+  const moveConnector = (event: PointerEvent) => {
+    const drag = dragRef.current;
+    const board = boardRef.current?.getBoundingClientRect();
+    if (!drag || !board || drag.pointerId !== event.pointerId) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.startClient.x, event.clientY - drag.startClient.y) < 6) return;
+    const next = {
+      ...drag,
+      end: { x: event.clientX - board.left, y: event.clientY - board.top },
+      moved: true,
+    };
+    dragRef.current = next;
+    setDragLine(next);
+    setHoveredRight(rightAtPointer(event.clientX, event.clientY));
+  };
+
+  const finishConnector = (event: PointerEvent) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (drag.moved) {
+      const rightIndex = rightAtPointer(event.clientX, event.clientY);
+      if (rightIndex !== null) pickRight(rightIndex, drag.left);
+      suppressClick.current = true;
+      window.setTimeout(() => { suppressClick.current = false; }, 0);
+    }
+    dragRef.current = null;
+    setDragLine(null);
+    setHoveredRight(null);
+  };
+
+  const cancelConnector = () => {
+    dragRef.current = null;
+    setDragLine(null);
+    setHoveredRight(null);
+  };
+
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       <p className="mt-2 text-sm text-muted-foreground">
-        {block.intro || "Tap an item on the left, then tap its partner on the right. Correct pairs lock in gently."}
+        {block.intro || "Drag a line from the dot on a term to its partner, or tap the term and then its partner. Correct pairs stay connected."}
       </p>
-      <div className="mt-5 grid gap-6 sm:grid-cols-2">
-        <div className="grid content-start gap-3">
-          {block.pairs.map((pair, index) => {
-            const isMatched = index in matched;
-            return (
-              <button
-                key={index}
-                type="button"
-                disabled={isMatched}
-                onClick={() => setSelectedLeft(index)}
-                className={`flex min-h-14 items-center justify-center rounded-lg border px-4 py-3 text-center font-semibold transition-colors ${
-                  isMatched
-                    ? "border-primary/40 bg-primary/10 opacity-60"
-                    : selectedLeft === index
-                      ? "border-secondary bg-secondary/15"
-                      : "border-primary/15 bg-background hover:border-primary/40"
-                }`}
-              >
-                {pair.leftImage ? <BlockImage src={pair.leftImage} alt={pair.left || "Match item"} /> : pair.left}
-              </button>
-            );
+      <div ref={boardRef} className="relative mt-5">
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible">
+          {Object.entries(matched).map(([leftValue, rightIndex]) => {
+            const leftIndex = Number(leftValue);
+            const start = anchorPoint(leftRefs.current[leftIndex] ?? null, "left");
+            const end = anchorPoint(rightRefs.current[rightIndex] ?? null, "right");
+            if (!start || !end) return null;
+            return <path key={leftIndex} d={connectorPath(start, end)} fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinecap="round" />;
           })}
-        </div>
-        <div className="grid content-start gap-3">
-          {rightOrder.map((pairIndex) => {
-            const pair = block.pairs[pairIndex]!;
-            const isMatched = Object.values(matched).includes(pairIndex);
-            return (
-              <button
-                key={pairIndex}
-                type="button"
-                disabled={isMatched}
-                onClick={() => pickRight(pairIndex)}
-                className={`min-h-14 rounded-lg border px-4 py-3 text-center transition-colors ${
-                  isMatched
-                    ? "border-primary/40 bg-primary/10 opacity-60"
-                    : "border-primary/15 bg-background hover:border-primary/40"
-                }`}
-              >
-                {pair.right}
-              </button>
-            );
-          })}
+          {dragLine?.moved && (
+            <path d={connectorPath(dragLine.start, dragLine.end)} fill="none" stroke="var(--secondary)" strokeWidth="3" strokeLinecap="round" strokeDasharray="7 6" />
+          )}
+        </svg>
+        <div className="relative z-10 grid gap-6 sm:grid-cols-2">
+          <div className="grid content-start gap-3">
+            {block.pairs.map((pair, index) => {
+              const isMatched = index in matched;
+              return (
+                <button
+                  key={index}
+                  ref={(element) => { leftRefs.current[index] = element; }}
+                  type="button"
+                  data-match-left={index}
+                  disabled={isMatched}
+                  aria-pressed={selectedLeft === index}
+                  onClick={() => {
+                    if (!suppressClick.current) setSelectedLeft(selectedLeft === index ? null : index);
+                  }}
+                  className={`relative flex min-h-14 items-center justify-center rounded-lg border px-6 py-3 text-center font-semibold transition-colors ${
+                    isMatched
+                      ? "border-primary/40 bg-primary/10"
+                      : selectedLeft === index
+                        ? "border-secondary bg-secondary/15"
+                        : "border-primary/15 bg-background hover:border-primary/40"
+                  }`}
+                >
+                  {pair.leftImage ? <BlockImage src={pair.leftImage} alt={pair.left || "Match item"} /> : pair.left}
+                  {!isMatched && (
+                    <span
+                      aria-hidden="true"
+                      onPointerDownCapture={(event) => startConnector(event, index)}
+                      className={`absolute top-1/2 -right-2.5 size-5 -translate-y-1/2 cursor-grab touch-none rounded-full border-2 border-card bg-secondary-bright shadow-sm active:cursor-grabbing ${
+                        selectedLeft === index ? "ring-3 ring-ring" : ""
+                      }`}
+                    />
+                  )}
+                  {isMatched && <span aria-hidden="true" className="absolute top-1/2 -right-2 size-4 -translate-y-1/2 rounded-full border-2 border-card bg-primary" />}
+                </button>
+              );
+            })}
+          </div>
+          <div className="grid content-start gap-3">
+            {rightOrder.map((pairIndex) => {
+              const pair = block.pairs[pairIndex]!;
+              const isMatched = Object.values(matched).includes(pairIndex);
+              return (
+                <button
+                  key={pairIndex}
+                  ref={(element) => { rightRefs.current[pairIndex] = element; }}
+                  type="button"
+                  data-match-right={pairIndex}
+                  disabled={isMatched}
+                  onClick={() => pickRight(pairIndex)}
+                  className={`relative min-h-14 rounded-lg border px-6 py-3 text-center transition-colors ${
+                    isMatched
+                      ? "border-primary/40 bg-primary/10"
+                      : hoveredRight === pairIndex
+                        ? "border-secondary bg-secondary/15 ring-3 ring-ring"
+                        : selectedLeft !== null
+                          ? "border-secondary/50 bg-background hover:bg-secondary/10"
+                          : "border-primary/15 bg-background hover:border-primary/40"
+                  }`}
+                >
+                  <span aria-hidden="true" className={`absolute top-1/2 -left-2 size-4 -translate-y-1/2 rounded-full border-2 border-card ${isMatched ? "bg-primary" : "bg-secondary-bright"}`} />
+                  {pair.right}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
       {missed && (
         <p aria-live="polite" className="mt-4 rounded-lg border border-secondary/30 bg-secondary/10 p-3 text-sm">
-          Not a pair, no penalty. Try another combination.
+          Not a pair, no penalty. The line has come back so you can try another combination.
         </p>
       )}
       {allDone && (
@@ -890,6 +1043,7 @@ function AnnotatorLabel({ block }: { block: AnnotatorData }) {
   const [activePin, setActivePin] = useState<number | null>(null);
   const [activeLabel, setActiveLabel] = useState<number | null>(null);
   const [feedback, setFeedback] = useState("");
+  const [dragOverPin, setDragOverPin] = useState<number | null>(null);
 
   const usedLabels = Object.values(placed);
   const allPlaced = pinIndices.length > 0 && pinIndices.every((pinIndex) => pinIndex in placed);
@@ -918,6 +1072,15 @@ function AnnotatorLabel({ block }: { block: AnnotatorData }) {
   const tapLabel = (labelIndex: number) => {
     if (activePin !== null) place(activePin, labelIndex);
     else setActiveLabel(activeLabel === labelIndex ? null : labelIndex);
+  };
+
+  const dropLabel = (event: React.DragEvent<HTMLButtonElement>, pinIndex: number) => {
+    event.preventDefault();
+    setDragOverPin(null);
+    if (locked.includes(pinIndex)) return;
+    const raw = event.dataTransfer.getData("text/plain");
+    const labelIndex = raw === "" ? activeLabel : Number(raw);
+    if (labelIndex !== null && Number.isInteger(labelIndex) && block.pins[labelIndex]) place(pinIndex, labelIndex);
   };
 
   const check = () => {
@@ -955,7 +1118,7 @@ function AnnotatorLabel({ block }: { block: AnnotatorData }) {
     <>
       <p className="mt-2 text-sm text-muted-foreground">
         {(block.mode === "label" && block.intro) ||
-          "Tap a numbered pin, then tap its name in the word bank. Take your time, you can change any label before you check."}
+          "Drag a name onto a numbered pin, or tap a pin and then its name. Take your time, you can change any label before you check."}
       </p>
       <div className="relative mt-5 inline-block max-w-full">
         <img
@@ -974,10 +1137,18 @@ function AnnotatorLabel({ block }: { block: AnnotatorData }) {
               aria-pressed={activePin === pinIndex}
               aria-label={`Pin ${pinIndex + 1}${chosenText ? `, labelled ${chosenText}` : ", not labelled yet"}`}
               onClick={() => tapPin(pinIndex)}
+              onDragOver={(event) => {
+                if (locked.includes(pinIndex)) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                setDragOverPin(pinIndex);
+              }}
+              onDragLeave={() => setDragOverPin(null)}
+              onDrop={(event) => dropLabel(event, pinIndex)}
               style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-              className={`absolute z-10 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-sm font-bold shadow-sm transition-colors ${pinTone(
+              className={`absolute z-10 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-sm font-bold shadow-sm transition-colors ${pinTone(
                 pinIndex,
-              )} ${activePin === pinIndex ? "ring-3 ring-ring ring-offset-2 ring-offset-background" : ""}`}
+              )} ${activePin === pinIndex || dragOverPin === pinIndex ? "ring-3 ring-ring ring-offset-2 ring-offset-background" : ""}`}
             >
               {pinIndex + 1}
             </button>
@@ -995,9 +1166,18 @@ function AnnotatorLabel({ block }: { block: AnnotatorData }) {
                 <button
                   key={labelIndex}
                   type="button"
+                  draggable
+                  data-label-word={labelIndex}
                   aria-pressed={activeLabel === labelIndex}
+                  onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", String(labelIndex));
+                    setActiveLabel(labelIndex);
+                    setFeedback("");
+                  }}
+                  onDragEnd={() => setDragOverPin(null)}
                   onClick={() => tapLabel(labelIndex)}
-                  className={`min-h-11 rounded-full border px-4 font-semibold transition-colors ${
+                  className={`min-h-11 cursor-grab rounded-full border px-4 font-semibold transition-colors active:cursor-grabbing ${
                     activeLabel === labelIndex
                       ? "border-secondary bg-secondary text-secondary-foreground"
                       : "border-primary/30 bg-card text-foreground hover:bg-primary/10"
@@ -1021,12 +1201,21 @@ function AnnotatorLabel({ block }: { block: AnnotatorData }) {
               <button
                 type="button"
                 disabled={isLocked}
+                data-label-list-pin={pinIndex}
                 aria-pressed={activePin === pinIndex}
                 onClick={() => tapPin(pinIndex)}
+                onDragOver={(event) => {
+                  if (isLocked) return;
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                  setDragOverPin(pinIndex);
+                }}
+                onDragLeave={() => setDragOverPin(null)}
+                onDrop={(event) => dropLabel(event, pinIndex)}
                 className={`grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border p-3 text-left transition-colors ${
                   isLocked
                     ? "border-primary/30 bg-primary/10"
-                    : activePin === pinIndex
+                    : activePin === pinIndex || dragOverPin === pinIndex
                       ? "border-secondary bg-card ring-3 ring-ring"
                       : "border-primary/15 bg-card hover:bg-primary/10"
                 }`}
@@ -1167,25 +1356,34 @@ function CategorySortBlock({ block }: { block: Extract<WorksheetBlock, { kind: "
   const [selected, setSelected] = useState<number | null>(null);
   const [placed, setPlaced] = useState<Record<number, number>>({});
   const [missed, setMissed] = useState(false);
+  const [dragOverBin, setDragOverBin] = useState<number | null>(null);
   const itemOrder = useMemo(() => seededOrder(`${block.id}-items`, block.items.length), [block.id, block.items.length]);
   const allDone = block.items.length > 0 && Object.keys(placed).length === block.items.length;
 
-  const pickBin = (binIndex: number) => {
-    if (selected === null) return;
-    if (block.items[selected]!.bin === binIndex) {
-      setPlaced((current) => ({ ...current, [selected]: binIndex }));
+  const pickBin = (binIndex: number, itemIndex: number | null = selected) => {
+    if (itemIndex === null || !block.items[itemIndex] || itemIndex in placed) return;
+    if (block.items[itemIndex].bin === binIndex) {
+      setPlaced((current) => ({ ...current, [itemIndex]: binIndex }));
       setMissed(false);
     } else {
       setMissed(true);
     }
     setSelected(null);
+    setDragOverBin(null);
+  };
+
+  const dropItem = (event: React.DragEvent<HTMLDivElement>, binIndex: number) => {
+    event.preventDefault();
+    const raw = event.dataTransfer.getData("text/plain");
+    const itemIndex = raw === "" ? selected : Number(raw);
+    pickBin(binIndex, itemIndex !== null && Number.isInteger(itemIndex) ? itemIndex : null);
   };
 
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       <p className="mt-2 text-sm text-muted-foreground">
-        {block.intro || "Tap an item, then tap the group it belongs to. There is no penalty for trying."}
+        {block.intro || "Drag an item into its group, or tap the item and then the group. There is no penalty for trying."}
       </p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {itemOrder.map((itemIndex) => {
@@ -1195,12 +1393,21 @@ function CategorySortBlock({ block }: { block: Extract<WorksheetBlock, { kind: "
             <button
               key={itemIndex}
               type="button"
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", String(itemIndex));
+                setSelected(itemIndex);
+                setMissed(false);
+              }}
+              onDragEnd={() => setDragOverBin(null)}
               onClick={() => setSelected(selected === itemIndex ? null : itemIndex)}
               aria-pressed={selected === itemIndex}
-              className={`flex min-h-14 items-center justify-center rounded-lg border px-4 py-3 text-center font-semibold transition-colors ${
+              className={`flex min-h-14 cursor-grab items-center justify-center gap-2 rounded-lg border px-4 py-3 text-center font-semibold transition-colors active:cursor-grabbing ${
                 selected === itemIndex ? "border-secondary bg-secondary/15" : "border-primary/15 bg-background hover:border-primary/40"
               }`}
             >
+              <GripVertical aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               {item.image ? <BlockImage src={item.image} alt={item.text || "Sort item"} /> : item.text}
             </button>
           );
@@ -1208,7 +1415,18 @@ function CategorySortBlock({ block }: { block: Extract<WorksheetBlock, { kind: "
       </div>
       <div className={`mt-5 grid gap-3 ${block.bins.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         {block.bins.map((bin, binIndex) => (
-          <div key={binIndex} className="rounded-lg border border-primary/10 bg-background p-4">
+          <div
+            key={binIndex}
+            data-sort-bin={binIndex}
+            onDragOver={(event) => {
+              event.preventDefault();
+              event.dataTransfer.dropEffect = "move";
+              setDragOverBin(binIndex);
+            }}
+            onDragLeave={() => setDragOverBin(null)}
+            onDrop={(event) => dropItem(event, binIndex)}
+            className={`rounded-lg border bg-background p-4 transition-colors ${dragOverBin === binIndex ? "border-secondary bg-secondary/10 ring-3 ring-ring" : "border-primary/10"}`}
+          >
             <button
               type="button"
               onClick={() => pickBin(binIndex)}
@@ -1249,69 +1467,107 @@ function CategorySortBlock({ block }: { block: Extract<WorksheetBlock, { kind: "
 }
 
 function SequenceBlock({ block }: { block: Extract<WorksheetBlock, { kind: "sequence" }> }) {
-  const [placement, setPlacement] = useState<Record<number, number>>({});
+  const initialOrder = useMemo(() => seededOrder(`${block.id}-seq`, block.items.length), [block.id, block.items.length]);
+  const [order, setOrder] = useState<number[]>(initialOrder);
   const [checked, setChecked] = useState(false);
-  const order = useMemo(() => seededOrder(`${block.id}-seq`, block.items.length), [block.id, block.items.length]);
-  const placedCount = Object.keys(placement).length;
-  const allPlaced = block.items.length > 0 && placedCount === block.items.length;
-  const correctCount = block.items.filter((_, index) => placement[index] === index + 1).length;
-  const allCorrect = allPlaced && correctCount === block.items.length;
+  const [dragged, setDragged] = useState<number | null>(null);
+  const [dropTarget, setDropTarget] = useState<number | null>(null);
+  const correctCount = order.reduce((count, itemIndex, position) => count + (itemIndex === position ? 1 : 0), 0);
+  const allCorrect = block.items.length > 0 && correctCount === block.items.length;
 
-  const tap = (itemIndex: number) => {
+  const move = (itemIndex: number, targetPosition: number) => {
+    const from = order.indexOf(itemIndex);
+    if (from < 0) return;
+    setOrder((current) => moveToPosition(current, from, targetPosition));
     setChecked(false);
-    setPlacement((current) => {
-      if (itemIndex in current) {
-        const next = { ...current };
-        delete next[itemIndex];
-        return next;
-      }
-      const used = Object.values(current);
-      let position = 1;
-      while (used.includes(position)) position += 1;
-      return { ...current, [itemIndex]: position };
-    });
   };
 
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
       <p className="mt-2 text-sm text-muted-foreground">
-        {block.intro || "Tap the cards in the order you think they happen. Tap a numbered card again to change your mind."}
+        {block.intro || "Drag the cards into the order you think they happen, or use the up and down buttons. Then check your order."}
       </p>
-      <div className="mt-5 grid gap-3">
-        {order.map((itemIndex) => {
-          const position = placement[itemIndex];
+      <ol className="mt-5 grid gap-3">
+        {order.map((itemIndex, position) => {
+          const isCorrect = checked && itemIndex === position;
           return (
-            <button
+            <li
               key={itemIndex}
-              type="button"
-              onClick={() => tap(itemIndex)}
-              className={`flex min-h-14 items-center gap-4 rounded-lg border px-4 py-3 text-left transition-colors ${
-                position !== undefined
-                  ? checked && position === itemIndex + 1
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", String(itemIndex));
+                setDragged(itemIndex);
+                setChecked(false);
+              }}
+              onDragOver={(event) => {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                setDropTarget(itemIndex);
+              }}
+              onDragLeave={() => setDropTarget(null)}
+              onDrop={(event) => {
+                event.preventDefault();
+                const raw = event.dataTransfer.getData("text/plain");
+                const dropped = raw === "" ? dragged : Number(raw);
+                if (dropped !== null && Number.isInteger(dropped)) move(dropped, position);
+                setDragged(null);
+                setDropTarget(null);
+              }}
+              onDragEnd={() => {
+                setDragged(null);
+                setDropTarget(null);
+              }}
+              className={`flex min-h-14 items-center gap-3 rounded-lg border px-3 py-3 text-left transition-colors ${
+                dropTarget === itemIndex && dragged !== itemIndex
+                  ? "border-secondary bg-secondary/15 ring-3 ring-ring"
+                  : isCorrect
                     ? "border-primary/40 bg-primary/10"
-                    : "border-secondary/40 bg-secondary/10"
-                  : "border-primary/15 bg-background hover:border-primary/40"
-              }`}
+                    : checked
+                      ? "border-secondary/40 bg-secondary/10"
+                      : "border-primary/15 bg-background"
+              } ${dragged === itemIndex ? "opacity-50" : ""}`}
             >
+              <GripVertical aria-hidden="true" className="size-5 shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing" />
               <span
                 className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${
-                  position !== undefined ? "border-secondary bg-secondary text-secondary-foreground" : "border-primary/20 text-muted-foreground"
+                  isCorrect ? "border-primary bg-primary text-primary-foreground" : "border-secondary bg-secondary text-secondary-foreground"
                 }`}
               >
-                {position ?? "·"}
+                {position + 1}
               </span>
-              <span className="font-medium">{block.items[itemIndex]!.text}</span>
-            </button>
+              <span className="min-w-0 flex-1 font-medium">{block.items[itemIndex]!.text}</span>
+              <span className="flex shrink-0 gap-1">
+                <button
+                  type="button"
+                  aria-label={`Move ${block.items[itemIndex]!.text} up`}
+                  disabled={position === 0}
+                  onClick={() => move(itemIndex, position - 1)}
+                  className="flex size-11 items-center justify-center rounded-full border border-primary/20 bg-card text-foreground transition-colors hover:bg-primary/10 disabled:opacity-35"
+                >
+                  <ChevronUp aria-hidden="true" className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Move ${block.items[itemIndex]!.text} down`}
+                  disabled={position === order.length - 1}
+                  onClick={() => move(itemIndex, position + 1)}
+                  className="flex size-11 items-center justify-center rounded-full border border-primary/20 bg-card text-foreground transition-colors hover:bg-primary/10 disabled:opacity-35"
+                >
+                  <ChevronDown aria-hidden="true" className="size-5" />
+                </button>
+              </span>
+            </li>
           );
         })}
-      </div>
+      </ol>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button variant="brand" disabled={!allPlaced} onClick={() => setChecked(true)}>
+        <Button variant="brand" disabled={block.items.length === 0} onClick={() => setChecked(true)}>
           Check my order
         </Button>
         {checked && !allCorrect && (
-          <Button variant="ghost" onClick={() => { setPlacement({}); setChecked(false); }}>
+          <Button variant="ghost" onClick={() => { setOrder(initialOrder); setChecked(false); }}>
             <RefreshCw /> Start the order again
           </Button>
         )}
