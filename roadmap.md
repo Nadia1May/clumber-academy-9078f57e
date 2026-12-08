@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Draft all seven Biological molecules lessons as unpublished lessons, with practical methods, varied activities, five scavenger questions and four linked revision cards each; keep checks minimal as requested.
+
 - [x] Add drag or tap interactions to matching, sequence ordering, category sorting and diagram labelling, with clipping connector lines for matching pairs.
 
 - [x] Clarify reading-first guidance, add scavenger notes and teacher-authored answer reveals with legacy self-checks, and keep earlier reference material bright during hunts.
