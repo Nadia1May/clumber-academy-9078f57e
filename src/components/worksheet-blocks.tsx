@@ -608,12 +608,13 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
             <path d={connectorPath(dragLine.start, dragLine.end)} fill="none" stroke="var(--secondary)" strokeWidth="3" strokeLinecap="round" strokeDasharray="7 6" />
           )}
         </svg>
-        <div className="relative z-10 grid gap-6 sm:grid-cols-2">
+        <div className="relative z-10 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-x-12 sm:gap-x-24">
           <div className="grid content-start gap-3">
             {block.pairs.map((pair, index) => {
               const isMatched = index in matched;
               return (
-                <button
+                <Button
+                  variant="outline"
                   key={index}
                   ref={(element) => { leftRefs.current[index] = element; }}
                   type="button"
@@ -623,7 +624,7 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
                   onClick={() => {
                     if (!suppressClick.current) setSelectedLeft(selectedLeft === index ? null : index);
                   }}
-                  className={`relative flex min-h-14 items-center justify-center rounded-lg border px-6 py-3 text-center font-semibold transition-colors ${
+                  className={`relative h-auto min-h-11 w-fit max-w-full justify-self-end whitespace-normal break-words rounded-lg border px-3 py-2 text-center text-base font-semibold shadow-none transition-colors disabled:opacity-100 ${
                     isMatched
                       ? "border-primary/40 bg-primary/10"
                       : selectedLeft === index
@@ -642,23 +643,25 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
                     />
                   )}
                   {isMatched && <span aria-hidden="true" className="absolute top-1/2 -right-2 size-4 -translate-y-1/2 rounded-full border-2 border-card bg-primary" />}
-                </button>
+                </Button>
               );
             })}
           </div>
           <div className="grid content-start gap-3">
             {rightOrder.map((pairIndex) => {
-              const pair = block.pairs[pairIndex]!;
+              const pair = block.pairs[pairIndex];
+              if (!pair) return null;
               const isMatched = Object.values(matched).includes(pairIndex);
               return (
-                <button
+                <Button
+                  variant="outline"
                   key={pairIndex}
                   ref={(element) => { rightRefs.current[pairIndex] = element; }}
                   type="button"
                   data-match-right={pairIndex}
                   disabled={isMatched}
                   onClick={() => pickRight(pairIndex)}
-                  className={`relative min-h-14 rounded-lg border px-6 py-3 text-center transition-colors ${
+                  className={`relative h-auto min-h-11 w-fit max-w-full justify-self-start whitespace-normal break-words rounded-lg border px-3 py-2 text-center text-base font-normal shadow-none transition-colors disabled:opacity-100 ${
                     isMatched
                       ? "border-primary/40 bg-primary/10"
                       : hoveredRight === pairIndex
@@ -670,7 +673,7 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
                 >
                   <span aria-hidden="true" className={`absolute top-1/2 -left-2 size-4 -translate-y-1/2 rounded-full border-2 border-card ${isMatched ? "bg-primary" : "bg-secondary-bright"}`} />
                   {pair.right}
-                </button>
+                </Button>
               );
             })}
           </div>
