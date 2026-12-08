@@ -523,7 +523,7 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
     const board = boardRef.current?.getBoundingClientRect();
     if (!board || !element) return null;
     const rect = element.getBoundingClientRect();
-    return { x: (side === "left" ? rect.right : rect.left) - board.left, y: rect.top + rect.height / 2 - board.top };
+    return { x: (side === "left" ? rect.right - 8 : rect.left + 8) - board.left, y: rect.top + rect.height / 2 - board.top };
   };
 
   const rightAtPointer = (clientX: number, clientY: number) => {
@@ -608,7 +608,7 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
             <path d={connectorPath(dragLine.start, dragLine.end)} fill="none" stroke="var(--secondary)" strokeWidth="3" strokeLinecap="round" strokeDasharray="7 6" />
           )}
         </svg>
-        <div className="relative z-10 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-x-12 sm:gap-x-24">
+        <div className="relative z-10 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-x-10 sm:gap-x-20">
           <div className="grid content-start gap-3">
             {block.pairs.map((pair, index) => {
               const isMatched = index in matched;
@@ -624,12 +624,12 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
                   onClick={() => {
                     if (!suppressClick.current) setSelectedLeft(selectedLeft === index ? null : index);
                   }}
-                  className={`relative h-auto min-h-11 w-fit max-w-full justify-self-end whitespace-normal break-words rounded-lg border px-3 py-2 text-center text-base font-semibold shadow-none transition-colors disabled:opacity-100 ${
+                  className={`relative h-auto min-h-14 w-full whitespace-normal break-words rounded-lg border py-3 pl-3 pr-6 text-left text-base font-semibold shadow-sm transition-colors disabled:opacity-100 ${
                     isMatched
                       ? "border-primary/40 bg-primary/10"
                       : selectedLeft === index
                         ? "border-secondary bg-secondary/15"
-                        : "border-primary/15 bg-background hover:border-primary/40"
+                        : "border-primary/20 bg-card hover:border-primary/40"
                   }`}
                 >
                   {pair.leftImage ? <BlockImage src={pair.leftImage} alt={pair.left || "Match item"} /> : pair.left}
@@ -637,12 +637,12 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
                     <span
                       aria-hidden="true"
                       onPointerDownCapture={(event) => startConnector(event, index)}
-                      className={`absolute top-1/2 -right-2.5 size-5 -translate-y-1/2 cursor-grab touch-none rounded-full border-2 border-card bg-secondary-bright shadow-sm active:cursor-grabbing ${
+                      className={`absolute top-1/2 right-0 size-4 -translate-y-1/2 cursor-grab touch-none rounded-full border-2 border-card bg-secondary-bright active:cursor-grabbing ${
                         selectedLeft === index ? "ring-3 ring-ring" : ""
                       }`}
                     />
                   )}
-                  {isMatched && <span aria-hidden="true" className="absolute top-1/2 -right-2 size-4 -translate-y-1/2 rounded-full border-2 border-card bg-primary" />}
+                  {isMatched && <span aria-hidden="true" className="absolute top-1/2 right-0 size-4 -translate-y-1/2 rounded-full border-2 border-card bg-primary" />}
                 </Button>
               );
             })}
@@ -661,17 +661,17 @@ function MatchingBlock({ block }: { block: Extract<WorksheetBlock, { kind: "matc
                   data-match-right={pairIndex}
                   disabled={isMatched}
                   onClick={() => pickRight(pairIndex)}
-                  className={`relative h-auto min-h-11 w-fit max-w-full justify-self-start whitespace-normal break-words rounded-lg border px-3 py-2 text-center text-base font-normal shadow-none transition-colors disabled:opacity-100 ${
+                  className={`relative h-auto min-h-14 w-full justify-start whitespace-normal break-words rounded-lg border py-3 pl-6 pr-3 text-left text-base font-normal shadow-sm transition-colors disabled:opacity-100 ${
                     isMatched
                       ? "border-primary/40 bg-primary/10"
                       : hoveredRight === pairIndex
                         ? "border-secondary bg-secondary/15 ring-3 ring-ring"
                         : selectedLeft !== null
-                          ? "border-secondary/50 bg-background hover:bg-secondary/10"
-                          : "border-primary/15 bg-background hover:border-primary/40"
+                          ? "border-secondary/50 bg-card hover:bg-secondary/10"
+                          : "border-primary/20 bg-card hover:border-primary/40"
                   }`}
                 >
-                  <span aria-hidden="true" className={`absolute top-1/2 -left-2 size-4 -translate-y-1/2 rounded-full border-2 border-card ${isMatched ? "bg-primary" : "bg-secondary-bright"}`} />
+                  <span aria-hidden="true" className={`absolute top-1/2 left-0 size-4 -translate-y-1/2 rounded-full border-2 border-card ${isMatched ? "bg-primary" : "bg-secondary-bright"}`} />
                   {pair.right}
                 </Button>
               );
