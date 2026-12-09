@@ -138,7 +138,13 @@ function WorksheetPage() {
 
       <div className="mx-auto max-w-4xl px-6">
         {tasks.length > 0 && (
-          <div className="sticky top-20 z-40 -mx-2 px-2 pt-4">
+          <p className="pt-4 text-sm sm:hidden">
+            {worksheet.blocks.some(isReadingBlock) && "Start with the reading and diagrams below, at your own pace. "}
+            This lesson has {tasks.length} gentle {tasks.length === 1 ? "task" : "tasks"}, about {Math.round(tasks.reduce((sum, task) => sum + task.minutes, 0))} minutes in total.
+          </p>
+        )}
+        {tasks.length > 0 && (
+          <div className="sticky top-20 z-40 -mx-2 px-2 pt-2 sm:pt-4">
             <TaskTimerBar tasks={tasks} activeId={activeTaskId} onStartTask={setActiveTaskId} hasReading={worksheet.blocks.some(isReadingBlock)} />
           </div>
         )}

@@ -95,29 +95,29 @@ export function TaskTimerBar({
       style={activeTask && !finished ? { backgroundColor: background, color: "var(--primary-foreground)" } : undefined}
     >
       {!activeTask && (
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-card px-5 py-4">
-          {hasReading && <p className="w-full text-sm font-medium">Start with the reading and diagrams below, at your own pace. Start the tasks when you are ready.</p>}
-          <p className="flex items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-2 py-2 sm:px-5 sm:py-4">
+          {hasReading && <p className="hidden w-full text-sm font-medium sm:block">Start with the reading and diagrams below, at your own pace. Start the tasks when you are ready.</p>}
+          <p className="hidden items-center gap-2 text-sm sm:flex">
             <Timer className="size-4 text-secondary" />
             This lesson has {tasks.length} gentle {tasks.length === 1 ? "task" : "tasks"}, about {Math.round(total)} minutes in total.
           </p>
-          <div className="flex flex-wrap gap-2">
-            {hasReading && <Button variant="outline" onClick={() => document.querySelector("[data-lesson-reading]")?.scrollIntoView({ block: "start", behavior: "instant" })}><BookOpen /> Read first, no timer</Button>}
-            <Button variant="brand" onClick={() => { const first = tasks[0]; if (first) onStartTask(first.id); }}>
-              <Play /> {hasReading ? "I've read, start first task" : "Start the first task"}
+          <div className="flex w-full gap-2 sm:w-auto sm:flex-wrap">
+            {hasReading && <Button variant="outline" className="flex-1 px-3 sm:flex-none sm:px-4" onClick={() => document.querySelector("[data-lesson-reading]")?.scrollIntoView({ block: "start", behavior: "instant" })}><BookOpen /> Read first<span className="hidden sm:inline">, no timer</span></Button>}
+            <Button variant="brand" className="flex-1 px-3 sm:flex-none sm:px-4" onClick={() => { const first = tasks[0]; if (first) onStartTask(first.id); }}>
+              <Play /> {hasReading && <span className="hidden sm:inline">I've read, start first task</span>}<span className={hasReading ? "sm:hidden" : undefined}>{hasReading ? "Start first task" : "Start the first task"}</span>
             </Button>
           </div>
         </div>
       )}
 
       {activeTask && !finished && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-1.5 sm:px-5 sm:py-4">
           <p className="min-w-0">
-            <span className="block text-xs opacity-80">Active task</span>
-            <span className="block truncate font-display text-lg font-bold">{activeTask.title}</span>
+            <span className="hidden text-xs opacity-80 sm:block">Active task</span>
+            <span className="block truncate font-display text-base font-bold sm:text-lg">{activeTask.title}</span>
           </p>
           <div className="flex items-center gap-3">
-            <span className="font-display text-2xl font-extrabold tabular-nums">{formatTime(secondsLeft)}</span>
+            <span className="font-display text-xl font-extrabold tabular-nums sm:text-2xl">{formatTime(secondsLeft)}</span>
             <Button
               variant="ghost"
               size="icon"
@@ -132,12 +132,12 @@ export function TaskTimerBar({
       )}
 
       {finished && activeTask && (
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-card px-5 py-4">
-          <p className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-3 py-2 sm:gap-3 sm:px-5 sm:py-4">
+          <p className="flex items-center gap-2 text-sm sm:text-base">
             <Check className="size-5 text-primary" />
             <span>
               <span className="font-semibold">Task complete, lovely work.</span>{" "}
-              <span className="text-muted-foreground">{nextTask ? "Ready for the next task when you are." : "That was the last task, well done."}</span>
+              <span className="hidden text-muted-foreground sm:inline">{nextTask ? "Ready for the next task when you are." : "That was the last task, well done."}</span>
             </span>
           </p>
           {nextTask && (
