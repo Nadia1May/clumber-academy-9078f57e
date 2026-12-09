@@ -1868,7 +1868,7 @@ export function WorksheetBlocks({
         const taskDimmed = activeTaskId != null && isTask && !taskActive;
         const reference = keepReferenceVisible(blocks, index, selectedIndex);
         return (
-          <div key={block.id} data-lesson-reading={isReadingBlock(block) ? true : undefined} data-lesson-block={block.id} className="scroll-mt-40 sm:scroll-mt-64" onMouseEnter={() => focusMode && setActive(index)} onFocusCapture={() => focusMode && setActive(index)}>
+          <div key={block.id} data-lesson-reading={isReadingBlock(block) ? true : undefined} data-lesson-kind={block.kind} data-lesson-block={block.id} className="scroll-mt-52" onMouseEnter={() => focusMode && setActive(index)} onFocusCapture={() => focusMode && setActive(index)}>
             <BlockRenderer
               block={block}
               dim={!reference && ((focusMode && index !== active) || taskDimmed)}

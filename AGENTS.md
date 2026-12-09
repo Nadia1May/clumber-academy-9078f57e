@@ -36,4 +36,4 @@
 - Enrolment requests are saved in consultation_enquiries and emailed to the owner by submitEnrolmentRequest, and student welcome emails are sent only from the passcode-checked functions in src/lib/students.functions.ts, so no request from a visitor can unlock a course or choose an email recipient.
 - Course prices and the ways-to-learn comparison render only through CoursePricing in src/components/course-pricing.tsx on /courses, so the homepage stays short and prices change in one place.
 
-- SiteShell owns desktop side navigation and the phone menu from one link list, so navigation stays consistent across screen sizes.
+- SiteShell uses one top bar and collapsible menu at every size; lesson controls dock directly below it to avoid gaps.

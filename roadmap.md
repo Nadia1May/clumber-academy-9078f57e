@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Use a slim top menu, rename Student Hub, dock lesson controls and add a reading-to-scavenger jump.
+
 - [x] Student accounts: Students admin tab with codes, enrolments, progress and printable report; code box on the Student Hub saving lesson ticks.
 - [x] Lock paid lessons behind enrolment, keeping the first lesson of each course as a free taster.
 - [x] Build the course-first homepage and navigation with the agreed pricing toggle and comparison grid.

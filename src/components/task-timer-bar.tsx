@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Check, Pause, Play, Timer } from "lucide-react";
+import { ArrowDown, ArrowRight, BookOpen, Check, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { jumpToLesson } from "@/components/worksheet-blocks";
 
@@ -51,11 +51,13 @@ export function TaskTimerBar({
   activeId,
   onStartTask,
   hasReading = false,
+  hasScavenger = false,
 }: {
   tasks: TimerTask[];
   activeId: string | null;
   onStartTask: (id: string) => void;
   hasReading?: boolean;
+  hasScavenger?: boolean;
 }) {
   const activeIndex = tasks.findIndex((task) => task.id === activeId);
   const activeTask = activeIndex >= 0 ? tasks[activeIndex] : undefined;
@@ -83,43 +85,33 @@ export function TaskTimerBar({
     return () => window.clearTimeout(timer);
   }, [running, secondsLeft]);
 
-  if (tasks.length === 0) return null;
+  if (tasks.length === 0 && !hasReading && !hasScavenger) return null;
 
   const startAndJump = (id: string) => {
     onStartTask(id);
     jumpToLesson(`[data-lesson-block="${CSS.escape(id)}"]`);
   };
 
-  const total = tasks.reduce((sum, task) => sum + task.minutes, 0);
   const nextTask = activeIndex >= 0 ? tasks[activeIndex + 1] : undefined;
   const background = activeTask ? TASK_BACKGROUNDS[activeIndex % TASK_BACKGROUNDS.length] : undefined;
 
   return (
     <div
       aria-live="polite"
-      className="rounded-xl border border-primary/15 shadow-sm transition-colors duration-700"
+      className="overflow-hidden rounded-b-lg border border-primary/15 shadow-sm transition-colors duration-700"
       style={activeTask && !finished ? { backgroundColor: background, color: "var(--primary-foreground)" } : undefined}
     >
-      {!activeTask && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-2 py-2 sm:px-5 sm:py-4">
-          {hasReading && <p className="hidden w-full text-sm font-medium sm:block">Start with the reading and diagrams below, at your own pace. Start the tasks when you are ready.</p>}
-          <p className="hidden items-center gap-2 text-sm sm:flex">
-            <Timer className="size-4 text-secondary" />
-            This lesson has {tasks.length} gentle {tasks.length === 1 ? "task" : "tasks"}, about {Math.round(total)} minutes in total.
-          </p>
-          <div className="flex w-full gap-2 sm:w-auto sm:flex-wrap">
-            {hasReading && <Button variant="outline" className="flex-1 px-3 sm:flex-none sm:px-4" onClick={() => jumpToLesson("[data-lesson-reading]")}><BookOpen /> Read first<span className="hidden sm:inline">, no timer</span></Button>}
-            <Button variant="brand" className="flex-1 px-3 sm:flex-none sm:px-4" onClick={() => { const first = tasks[0]; if (first) startAndJump(first.id); }}>
-              <Play /> {hasReading && <span className="hidden sm:inline">I've read, start first task</span>}<span className={hasReading ? "sm:hidden" : undefined}>{hasReading ? "Start first task" : "Start the first task"}</span>
-            </Button>
-          </div>
+      {(hasReading || hasScavenger || !activeTask) && (
+        <div className="flex flex-wrap items-center gap-2 bg-card px-2 py-2 sm:px-4">
+          {hasReading && <Button variant="outline" className="flex-1 px-3 sm:flex-none" onClick={() => jumpToLesson("[data-lesson-reading]")}><BookOpen /> Reading</Button>}
+          {hasScavenger && <Button variant="brand" className="h-auto min-h-10 min-w-0 flex-1 whitespace-normal px-3 sm:flex-none" onClick={() => jumpToLesson('[data-lesson-kind="scavenger"]')}><ArrowDown /> Hop to scavenger hunt</Button>}
+          {!activeTask && !hasScavenger && tasks.length > 0 && <Button variant="brand" className="flex-1 px-3 sm:flex-none" onClick={() => { const first = tasks[0]; if (first) startAndJump(first.id); }}><Play /> Start first task</Button>}
         </div>
       )}
 
       {activeTask && !finished && (
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-1.5 sm:px-5 sm:py-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-1.5 sm:px-4">
           <p className="min-w-0">
-            <span className="hidden text-xs opacity-80 sm:block">Active task</span>
             <span className="block truncate font-display text-base font-bold sm:text-lg">{activeTask.title}</span>
           </p>
           <div className="flex items-center gap-3">
@@ -128,7 +120,7 @@ export function TaskTimerBar({
               variant="ghost"
               size="icon"
               aria-label={running ? "Pause the timer" : "Resume the timer"}
-              className="min-h-11 min-w-11 border border-current/30 text-current hover:bg-white/10"
+              className="min-h-11 min-w-11 border border-current/30 text-current hover:bg-primary-foreground/10"
               onClick={() => setRunning((current) => !current)}
             >
               {running ? <Pause /> : <Play />}
