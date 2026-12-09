@@ -344,7 +344,7 @@ img.pic-right { margin-left: auto; margin-right: 0; }
 
 /* Printing from the admin student page shows only the progress report. */
 @media print {
-  body:has(.print-report) * { visibility: hidden; }
+  body:has(.print-report) * { visibility: hidden; transition: none !important; }
   body:has(.print-report) .print-report, body:has(.print-report) .print-report * { visibility: visible; }
   .print-report { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 0; color: #123524; }
 }
