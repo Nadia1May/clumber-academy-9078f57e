@@ -42,9 +42,10 @@ type Lesson = { id: string; slug: string; description?: string; title?: string; 
 
 /** The KS3 tracker is built from the published KS3 lessons themselves, so deleting or adding a lesson updates it.
  *  Codes reuse the starter list where the slug matches, so earlier ratings are kept. */
-function ks3TrackerYears(lessons: Lesson[], year: string) {
+function ks3TrackerYears(lessons: Lesson[], year: string, igcse = false) {
   const spec = KS3_SPEC.flatMap((y) => y.topics.flatMap((t, ti) => t.points.map((p) => ({ ...p, ti }))));
-  const ks3 = lessons.filter((l) => l.subjects?.includes("KS3 Science") && l.year_group && (year === "All years" || l.year_group === year));
+  // iGCSE lessons arrive already filtered to the course and have no year, so they share one "Topics" group.
+  const ks3 = igcse ? lessons.map((l) => ({ ...l, year_group: "Topics" })) : lessons.filter((l) => l.subjects?.includes("KS3 Science") && l.year_group && (year === "All years" || l.year_group === year));
   const yearOrder = ["Year 7", "Year 8", "Year 9"];
   return [...new Set(ks3.map((l) => l.year_group!))].sort((a, b) => yearOrder.indexOf(a) - yearOrder.indexOf(b)).map((y) => {
     const inYear = ks3.filter((l) => l.year_group === y);
@@ -58,7 +59,8 @@ function ks3TrackerYears(lessons: Lesson[], year: string) {
   }).filter((y) => y.topics.length > 0);
 }
 
-export function ConfidenceTracker({ publishedIds, board, year = "All years", lessons = [] }: { publishedIds: string[]; board: string; year?: string; lessons?: Lesson[] }) {
+export function ConfidenceTracker({ publishedIds, board, year = "All years", lessons = [], level = "" }: { publishedIds: string[]; board: string; year?: string; lessons?: Lesson[]; level?: string }) {
+  if (level === "iGCSE Human Biology") return <Ks3Tracker year="All years" lessons={lessons} igcse />;
   if (board === "") return <Ks3Tracker year={year} lessons={lessons} />;
   if (board === "AQA") return <AqaTracker publishedIds={publishedIds} />;
   if (board !== "OCR") return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">{board === "All Boards" ? "Choose your exam board to see your tracker." : `The ${board} tracker is coming soon.`}</p><p className="mt-2 text-muted-foreground">{board === "All Boards" ? "Pick your board in My learning profile or the roadmap filters. OCR and AQA are ready now." : "Right now the OCR and AQA trackers are ready."}</p></div>;
@@ -146,10 +148,10 @@ function ObjectiveRatings({ code, objectives, ratings }: { code: string; objecti
   </li>)}</ul>;
 }
 
-function Ks3Tracker({ year, lessons }: { year: string; lessons: Lesson[] }) {
+function Ks3Tracker({ year, lessons, igcse = false }: { year: string; lessons: Lesson[]; igcse?: boolean }) {
   const ratings = useSpecRatings();
   // Lesson objectives saved in the editor win over the starter list, so the tracker always matches the lessons.
-  const years = ks3TrackerYears(lessons, year);
+  const years = ks3TrackerYears(lessons, year, igcse);
   const idFor = (slug: string) => lessons.find((l) => l.slug === slug)?.id;
   const all = years.flatMap((y) => y.topics.flatMap((t) => t.points.flatMap((p) => p.objectives.map((_, i) => objectiveCode(p.code, i)))));
   const rated = all.filter((c) => ratings[c]).length;
@@ -157,8 +159,9 @@ function Ks3Tracker({ year, lessons }: { year: string; lessons: Lesson[] }) {
   const [view, setView] = useState<"map" | "focus">("map");
   const items = years.flatMap((y) => y.topics.flatMap((t) => t.points.flatMap((p) => p.objectives.map((o, i) => ({ key: objectiveCode(p.code, i), text: o, point: p })))));
   const group = (r: SpecRating) => items.filter((it) => ratings[it.key] === r);
+  if (all.length === 0) return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">Your RAG sheet is on its way.</p><p className="mt-2 text-muted-foreground">Objectives appear here as lessons are published, ready for you to rate.</p></div>;
   return <div className="grid gap-6">
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl card-surface p-5"><div><p className="font-semibold">KS3 Science{year !== "All years" ? `, ${year}` : ", Years 7 to 9"}</p><p className="text-sm text-muted-foreground">{rated} of {all.length} objectives reflected on. No scores, just a map for you.</p></div>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl card-surface p-5"><div><p className="font-semibold">{igcse ? "Pearson Edexcel iGCSE Human Biology" : `KS3 Science${year !== "All years" ? `, ${year}` : ", Years 7 to 9"}`}</p><p className="text-sm text-muted-foreground">{rated} of {all.length} objectives reflected on. No scores, just a map for you.</p></div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant={view === "map" ? "default" : "ghost"} aria-pressed={view === "map"} onClick={() => setView("map")}>Confidence map</Button>
         <Button size="sm" variant={view === "focus" ? "default" : "ghost"} aria-pressed={view === "focus"} onClick={() => setView("focus")}>Where do I start?</Button>
@@ -213,7 +216,7 @@ const ratedAgo = (time: number | undefined) => {
 };
 
 /** One calm next step per rating: the objective rated longest ago comes back first. */
-export function FocusCards({ lessons }: { lessons: Lesson[] }) {
+export function FocusCards({ lessons, board, title }: { lessons: Lesson[]; board?: string; title?: string }) {
   const ratings = useSpecRatings();
   const times = useMemo(() => readSpecRatingTimes(), [ratings]);
   const known = useMemo(() => {
@@ -224,18 +227,19 @@ export function FocusCards({ lessons }: { lessons: Lesson[] }) {
       const code = starter.find((p) => p.slug === l.slug)?.code ?? `KS3-${l.slug}`;
       learningObjectives(l.description ?? "").forEach((text, i) => map.set(objectiveCode(code, i), { text, label: [l.lesson_number, l.title].filter(Boolean).join(" "), lessonId: l.id }));
     }
-    for (const p of OCR_GATEWAY_SPEC.flatMap((s) => s.sections.flatMap((sec) => sec.points))) {
+    if (!board || board === "OCR") for (const p of OCR_GATEWAY_SPEC.flatMap((s) => s.sections.flatMap((sec) => sec.points))) {
       const lessonId = (SPEC_LESSONS[p.code] ?? []).find((id) => publishedIds.includes(id));
       map.set(p.code, { text: p.text, label: p.code, ...(lessonId ? { lessonId } : {}) });
     }
-    for (const p of AQA_COMBINED_SPEC.flatMap((s) => s.sections.flatMap((sec) => sec.points))) {
+    if (!board || board === "AQA") for (const p of AQA_COMBINED_SPEC.flatMap((s) => s.sections.flatMap((sec) => sec.points))) {
       const lessonId = p.lessons.find((id) => publishedIds.includes(id));
       map.set(`AQA ${p.code}`, { text: p.text, label: p.code, ...(lessonId ? { lessonId } : {}) });
     }
     return map;
-  }, [lessons]);
+  }, [lessons, board]);
   const groups = oldestFirst(ratings, times, [...known.keys()]);
   const total = groups.notyet.length + groups.almost.length + groups.gotit.length;
+  if (total === 0 && title) return null;
   if (total === 0) return <div className="rounded-2xl card-surface p-6"><p className="font-semibold">Your next best step will appear here.</p><p className="mt-2 text-muted-foreground">At the end of any lesson, tap how each learning objective feels. This page will then gently bring back one thing at a time, starting with what you looked at longest ago.</p></div>;
   const step = (rating: "notyet" | "almost", title: string, empty: string) => {
     const key = groups[rating][0];
@@ -253,7 +257,7 @@ export function FocusCards({ lessons }: { lessons: Lesson[] }) {
       </>}
     </section>;
   };
-  return <div className="grid gap-4 md:grid-cols-3">
+  return <>{title && <h3 className="mb-4 font-display font-bold">{title}</h3>}<div className={`grid gap-4 md:grid-cols-3 ${title ? "mb-10" : ""}`}>
     {step("notyet", "Not quite yet", "Nothing waiting here right now.")}
     {step("almost", "Almost there", "Nothing waiting here right now.")}
     <section className="rounded-2xl border-l-4 border-l-primary card-surface p-5">
@@ -263,5 +267,5 @@ export function FocusCards({ lessons }: { lessons: Lesson[] }) {
         <ul className="mt-3 grid gap-2">{groups.gotit.map((key) => <li key={key} className="rounded-xl bg-background p-3 text-sm">{known.get(key)?.text}</li>)}</ul>
       </details>}
     </section>
-  </div>;
+  </div></>;
 }

@@ -4,7 +4,7 @@ import { Leaf, Settings2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { RevisionCardsPanel } from '@/components/revision-cards-panel';
 import { InteractiveLabsPanel } from '@/components/interactive-labs-panel';
-import { FocusCards } from '@/components/spec-confidence';
+import { ConfidenceTracker, FocusCards } from '@/components/spec-confidence';
 import { FREE_SAMPLE_LESSON_ID } from '@/lib/lesson-access';
 import { FREE_STUDY_KEY, matchesLab, matchesStudy, validFreeFilters, type FreeStudyFilters } from '@/lib/free-study';
 import type { Worksheet } from '@/lib/worksheet-types';
@@ -16,7 +16,7 @@ export function FreeStudySpace({ worksheets, cards, labs, initialTab }: { worksh
   const [filters, setFilters] = useState<FreeStudyFilters | null>(null);
   const [draft, setDraft] = useState<FreeStudyFilters>({ level: 'iGCSE Human Biology', board: 'Edexcel', year: '' });
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState(initialTab);
+  const [tab, setTab] = useState<'revision' | 'rag' | 'labs'>(initialTab);
   useEffect(() => {
     try { const saved: unknown = JSON.parse(localStorage.getItem(FREE_STUDY_KEY) ?? 'null'); if (validFreeFilters(saved)) { setFilters(saved); setDraft(saved); return; } } catch { /* Ask again if browser storage is unavailable. */ }
     setOpen(true);
@@ -36,8 +36,8 @@ export function FreeStudySpace({ worksheets, cards, labs, initialTab }: { worksh
       <div className="mt-6 flex flex-wrap gap-3"><Button asChild variant="brand"><Link to="/worksheets/$id" params={{ id: FREE_SAMPLE_LESSON_ID }}>Try sample lesson (Animal Cells)</Link></Button><Button asChild variant="outline"><Link to="/courses">Explore the paid course</Link></Button></div>
     </header>
     {filters && <><div className="flex flex-wrap items-center justify-between gap-3 py-6"><p className="font-semibold">{filters.level}, {filters.level === 'KS3 Science' ? filters.year : filters.board}</p><Button variant="outline" onClick={() => { setDraft(filters); setOpen(true); }}><Settings2 /> Change filters</Button></div>
-    <div role="tablist" aria-label="Free study sections" className="flex flex-wrap gap-3"><Button role="tab" aria-selected={tab === 'revision'} variant={tab === 'revision' ? 'brand' : 'outline'} onClick={() => setTab('revision')}>Free revision</Button><Button role="tab" aria-selected={tab === 'labs'} variant={tab === 'labs' ? 'brand' : 'outline'} onClick={() => setTab('labs')}>Interactive Labs</Button></div>
-    <section className="py-8">{tab === 'revision' ? <><h2 className="font-bold">Where to focus next</h2><div className="mt-5"><FocusCards lessons={lessons} /></div><h2 className="mt-10 mb-5 font-bold">Free revision cards</h2><RevisionCardsPanel key={JSON.stringify(filters)} cards={deck} lessons={lessons} progress={{}} studyProfile={{ ...filters, extraTime: 'none' }} freeMode /></> : <><h2 className="mb-5 font-bold">Interactive Labs</h2><InteractiveLabsPanel key={JSON.stringify(filters)} labs={selectedLabs} /></>}</section></>}
+    <div role="tablist" aria-label="Free study sections" className="flex flex-wrap gap-3"><Button role="tab" aria-selected={tab === 'revision'} variant={tab === 'revision' ? 'brand' : 'outline'} onClick={() => setTab('revision')}>Free revision</Button><Button role="tab" aria-selected={tab === 'rag'} variant={tab === 'rag' ? 'brand' : 'outline'} onClick={() => setTab('rag')}>RAG sheet</Button><Button role="tab" aria-selected={tab === 'labs'} variant={tab === 'labs' ? 'brand' : 'outline'} onClick={() => setTab('labs')}>Interactive Labs</Button></div>
+    <section className="py-8">{tab === 'revision' ? <><h2 className="mb-5 font-bold">Free revision cards</h2><RevisionCardsPanel key={JSON.stringify(filters)} cards={deck} lessons={lessons} progress={{}} studyProfile={{ ...filters, extraTime: 'none' }} freeMode /></> : tab === 'rag' ? <><h2 className="font-bold">My RAG sheet</h2><p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Tap how each point feels today, from Not quite yet to Smashed it. Your choices stay private on this device, and you can change them whenever you like.</p><FocusCards lessons={lessons} board={filters.level === 'GCSE Science' ? filters.board : 'none'} title="Where to focus next" /><ConfidenceTracker level={filters.level} board={filters.level === 'KS3 Science' ? '' : filters.board} year={filters.year || 'All years'} publishedIds={lessons.map(l => l.id)} lessons={lessons} /></> : <><h2 className="mb-5 font-bold">Interactive Labs</h2><InteractiveLabsPanel key={JSON.stringify(filters)} labs={selectedLabs} /></>}</section></>}
     {open && <div role="dialog" aria-modal="true" aria-labelledby="free-study-title" className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-primary/90 p-4">
       <div className="relative my-auto w-full max-w-2xl rounded-3xl bg-card p-6 text-foreground shadow-lg sm:p-8">
         {filters && <Button size="icon" variant="outline" className="absolute right-4 top-4" aria-label="Close revision choices" onClick={() => setOpen(false)}><X /></Button>}

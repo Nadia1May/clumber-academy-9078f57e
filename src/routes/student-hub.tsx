@@ -237,10 +237,10 @@ function StudentHub() {
       <h3 className="mt-12 font-display font-bold">Revision cards</h3>
       <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p>
       <RevisionCardsPanel cards={courseCards} lessons={visible} progress={progress} studyProfile={profile ?? { level, board, year, extraTime: "none" }} />
-      {!course?.modules && <details className="group mt-12 rounded-2xl card-surface">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-xl font-bold"><span>My confidence ratings</span><ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" /></summary>
-        <div className="px-4 pb-5 sm:px-5"><p className="mb-6 max-w-2xl text-muted-foreground">Every point in your course. Tap how each one feels today, and change it whenever you like.</p><ConfidenceTracker board={level === "KS3 Science" ? "" : board} year={year} publishedIds={visible.map((w) => w.id)} lessons={visible} /></div>
-      </details>}
+      <details className="group mt-12 rounded-2xl card-surface">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-xl font-bold"><span>My RAG sheet</span><ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" /></summary>
+        <div className="px-4 pb-5 sm:px-5"><p className="mb-6 max-w-2xl text-muted-foreground">Every point in your course. Tap how each one feels today, and change it whenever you like.</p><ConfidenceTracker level={level} board={level === "KS3 Science" ? "" : board} year={year} publishedIds={visible.map((w) => w.id)} lessons={visible} /></div>
+      </details>
     </section> : hubTab === "labs" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Interactive Labs</h2><div className="mt-2"><InteractiveLabsPanel labs={courseLabs} /></div></section> :
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
       {focus ? <>
