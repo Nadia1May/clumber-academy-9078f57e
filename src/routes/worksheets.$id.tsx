@@ -159,8 +159,8 @@ function WorksheetPage() {
         <div className="mx-auto max-w-4xl px-6">
           <div className="mt-8 rounded-2xl card-surface p-6">
             <h2 className="flex items-center gap-2 font-display font-bold"><Lock className="size-6 shrink-0 text-secondary" /> This lesson opens with your access code</h2>
-            <p className="mt-3">It is part of {enrolmentLabel(lessonEnrolment(worksheet) ?? "")}. Lesson 1.1, the revision cards and the interactive labs are free for everyone to try.</p>
-            <p className="mt-3 text-muted-foreground">If you have already saved a code and still see this, your code does not include this module yet. Message Nadia and she can add it.</p>
+            <p className="mt-3">It is part of {enrolmentLabel(lessonEnrolment(worksheet) ?? "")}. The first lesson of every course, the revision cards and the interactive labs are free for everyone to try.</p>
+            <p className="mt-3 text-muted-foreground">If you have already saved a code and still see this, your code does not include this course or module yet. Message Nadia and she can add it.</p>
             <div className="mt-5"><StudentCodeBox /></div>
             <Button asChild variant="outline" className="mt-5"><Link to="/student-hub"><ArrowLeft /> Back to the Student Hub</Link></Button>
           </div>

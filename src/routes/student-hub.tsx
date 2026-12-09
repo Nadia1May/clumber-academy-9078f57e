@@ -4,7 +4,7 @@ import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Clock3, Eye, ListChecks, Lock, Trash2 } from "lucide-react";
-import { lessonUnlocked } from "@/lib/lesson-access";
+import { enrolledCourseIds, greetingForHour, lessonUnlocked } from "@/lib/lesson-access";
 import { readStudentAccount, STUDENT_ACCOUNT_EVENT } from "@/lib/student-account";
 import { Button } from "@/components/ui/button";
 import { RAG_SAVED_EVENT, readSavedRag, removeSavedRag, type SavedRag } from "@/lib/rag-saved";
@@ -100,8 +100,22 @@ function StudentHub() {
   }, []);
 
   const [enrolled, setEnrolled] = useState<string[]>([]);
+  const [firstName, setFirstName] = useState("");
+  const [greeting, setGreeting] = useState("");
+  const ownCourses = enrolledCourseIds(enrolled);
   useEffect(() => {
-    const sync = () => setEnrolled(readStudentAccount()?.modules ?? []);
+    const sync = () => {
+      const account = readStudentAccount();
+      const modules = account?.modules ?? [];
+      setEnrolled(modules);
+      setFirstName(account?.firstName ?? "");
+      setGreeting(greetingForHour(new Date().getHours()));
+      // A student's code opens their own course, so the hub settles on it.
+      const own = enrolledCourseIds(modules);
+      const saved = readStudentProfile();
+      const target = courseById(own[0]);
+      if (target && !own.includes(saved?.course ?? "")) writeStudentProfile(profileForCourse(target, saved));
+    };
     sync();
     window.addEventListener(STUDENT_ACCOUNT_EVENT, sync);
     return () => window.removeEventListener(STUDENT_ACCOUNT_EVENT, sync);
@@ -174,18 +188,18 @@ function StudentHub() {
   return <div>
     {!focus && <section className="px-3 pt-4 sm:px-6"><div className="mx-auto max-w-7xl rounded-3xl bg-primary px-6 py-12 text-primary-foreground shadow-lg sm:px-10"><p className="text-sm text-secondary-tint">Student Hub</p>
       {showPicker ? <><h1 className="mt-4 max-w-4xl font-extrabold">Which course are you studying?</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Pick one and this page will remember it on this device. No account needed, and you can switch whenever you like.</p></>
-      : course ? <><h1 className="mt-4 max-w-4xl font-extrabold">Welcome to <span className="text-secondary-tint">{course.title}</span></h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">{course.subtitle}</p><Button variant="brand" className="mt-6" onClick={() => setPicking(true)}>Switch course</Button></>
+      : course ? <><h1 className="mt-4 max-w-4xl font-extrabold">{firstName && greeting ? `${greeting} ${firstName}, welcome to ` : "Welcome to "}<span className="text-secondary-tint">{course.title}</span></h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">{course.subtitle}</p>{ownCourses.length !== 1 && <Button variant="brand" className="mt-6" onClick={() => setPicking(true)}>Switch course</Button>}</>
       : <><h1 className="mt-4 max-w-4xl font-extrabold">Your science curriculum, <span className="text-secondary-tint">one calm step at a time.</span></h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></>}
     </div></section>}
+    {ready && !focus && <section aria-label="Your access code" className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><StudentCodeBox {...(linkCode ? { linkCode } : {})} onLinked={() => { if (linkCode) void navigate({ to: ".", search: ({ code: _code, ...rest }) => rest, replace: true }); }} /></section>}
     {showPicker && <section aria-label="Choose your course" className="mx-auto max-w-7xl px-5 py-10 sm:px-6">
-      <div className="grid gap-5 md:grid-cols-3">{COURSES.map((option) => <button key={option.id} type="button" aria-pressed={course?.id === option.id} onClick={() => { writeStudentProfile(profileForCourse(option, profile)); setPicking(false); setPicked(null); setShowFilters(false); setHubTab("roadmap"); }} className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+      <div className="grid gap-5 md:grid-cols-3">{COURSES.filter((option) => !ownCourses.length || ownCourses.includes(option.id)).map((option) => <button key={option.id} type="button" aria-pressed={course?.id === option.id} onClick={() => { writeStudentProfile(profileForCourse(option, profile)); setPicking(false); setPicked(null); setShowFilters(false); setHubTab("roadmap"); }} className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
         <h2 className="font-display text-xl font-bold">{option.title}</h2>
         <p className="mt-2 flex-1 text-muted-foreground">{option.blurb}</p>
         <span className="mt-5 inline-flex min-h-11 items-center self-start rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground shadow-md group-hover:bg-secondary/90">{course?.id === option.id ? "Keep this course" : "Choose this course"}</span>
       </button>)}</div>
     </section>}
     {ready && !showPicker && <>
-    {!focus && <section aria-label="Your access code" className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><StudentCodeBox {...(linkCode ? { linkCode } : {})} onLinked={() => { if (linkCode) void navigate({ to: ".", search: ({ code: _code, ...rest }) => rest, replace: true }); }} /></section>}
     {!focus && resume && <section aria-labelledby="resume-lesson" className="mx-auto max-w-7xl px-5 pt-8 sm:px-6">
       <div className="rounded-3xl border-l-4 border-l-secondary-bright card-surface p-5 sm:p-7">
         <h2 id="resume-lesson" className="text-sm font-semibold text-secondary">Resume where you left off</h2>
