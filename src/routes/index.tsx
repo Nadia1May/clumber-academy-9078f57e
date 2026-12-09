@@ -34,12 +34,11 @@ function Index() {
         <div className="animate-rise rounded-3xl bg-primary p-7 text-primary-foreground md:p-14">
           <p className="flex items-center gap-2 text-sm font-semibold text-secondary-tint"><Sparkles className="size-5" aria-hidden="true" />Science that works with your brain</p>
           <h1 className="mt-6 max-w-3xl font-extrabold leading-[1.08]">Calm, bite-sized science courses.</h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Structured iGCSE Human Biology for neurodivergent learners, home-educated families and adults returning to science for nursing or Access to HE. Learn on your own path, at your own pace.</p>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Structured science for neurodivergent learners, home-educated families and adults returning to education. Learn on your own path, at your own pace.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: "230e554b-522e-4ae2-88e2-3bc48e932d21" }}>Try a free lesson, no sign-up <ArrowRight /></Link></Button>
             <Button asChild variant="inverse" size="lg"><Link to="/courses">Explore courses and prices</Link></Button>
           </div>
-          <p className="mt-5 text-sm text-primary-foreground/70">The first lesson of every course, all revision cards and all interactive labs are free to try.</p>
         </div>
       </section>
 
@@ -98,7 +97,7 @@ function Index() {
 
       <section className="bg-primary py-14 text-primary-foreground">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <div><h2 className="font-extrabold">Not sure yet? Try a lesson first.</h2><p className="mt-3 max-w-2xl leading-relaxed text-primary-foreground/80">Lesson 1.1 is free, with no sign-up and no card details. See how it feels before you decide.</p></div>
+          <div><h2 className="font-extrabold">Not sure yet? Try a lesson first.</h2><p className="mt-3 max-w-2xl leading-relaxed text-primary-foreground/80">Try a free lesson with no sign-up and no card details. See how it feels before you decide.</p></div>
           <Button asChild variant="brand" size="lg" className="w-fit shrink-0"><Link to="/worksheets/$id" params={{ id: "230e554b-522e-4ae2-88e2-3bc48e932d21" }}>Try a free lesson <ArrowRight /></Link></Button>
         </div>
       </section>
