@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import leafLogo from "@/assets/leaf-logo.png.asset.json";
 
 const links = [
-  { to: "/", hash: "course", label: "The course" },
+  { to: "/courses", label: "Courses" },
   { to: "/worksheets/$id", id: "230e554b-522e-4ae2-88e2-3bc48e932d21", label: "Free taster" },
   { to: "/tuition", label: "1:1 tuition" },
   { to: "/", hash: "about", label: "About" },
