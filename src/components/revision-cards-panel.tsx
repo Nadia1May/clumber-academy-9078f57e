@@ -9,7 +9,7 @@ import type { LessonState } from "@/lib/worksheet-progress";
 import type { RevisionCard } from "@/lib/revision-cards.functions";
 import { courseById } from "@/lib/courses";
 import { EXAM_BOARDS, GCSE_SCIENCE_FILTERS, HUB_LEVELS, KS3_YEARS, LEVEL_SUBJECTS, type HubLevel } from "@/lib/worksheet-taxonomy";
-import { PROFILE_EVENT, readStudentProfile } from "@/lib/student-profile";
+import { PROFILE_EVENT, readStudentProfile, type StudentProfile } from "@/lib/student-profile";
 
 const RATINGS: { value: Confidence; label: string; className: string }[] = [
   { value: "red", label: "Not yet", className: "bg-secondary" },
@@ -99,7 +99,7 @@ export function LessonCardDeck({ cards }: { cards: RevisionCard[] }) {
   return <CardDeck key={cards.map((c) => c.id).join(",")} cards={cards} ratings={ratings} />;
 }
 
-export function RevisionCardsPanel({ cards, lessons, progress }: { cards: RevisionCard[]; lessons: Worksheet[]; progress: Record<string, LessonState> }) {
+export function RevisionCardsPanel({ cards, lessons, progress, studyProfile, freeMode = false }: { cards: RevisionCard[]; lessons: Worksheet[]; progress: Record<string, LessonState>; studyProfile?: StudentProfile; freeMode?: boolean }) {
   const [level, setLevel] = useState<HubLevel>("GCSE Science");
   const [science, setScience] = useState("All sciences");
   const [year, setYear] = useState("All years");
@@ -123,7 +123,7 @@ export function RevisionCardsPanel({ cards, lessons, progress }: { cards: Revisi
 
   useEffect(() => {
     const apply = () => {
-      const saved = readStudentProfile();
+      const saved = studyProfile ?? readStudentProfile();
       setHasProfile(!!saved);
       if (!saved) return;
       if ((HUB_LEVELS as readonly string[]).includes(saved.level)) setLevel(saved.level as HubLevel);
@@ -137,8 +137,8 @@ export function RevisionCardsPanel({ cards, lessons, progress }: { cards: Revisi
     apply();
     window.addEventListener(PROFILE_EVENT, apply);
     return () => window.removeEventListener(PROFILE_EVENT, apply);
-  }, []);
-  const filtersOpen = !hasProfile || showFilters;
+  }, [studyProfile]);
+  const filtersOpen = !studyProfile && (!hasProfile || showFilters);
   const summary = [level, level === "KS3 Science" ? year : science, level !== "KS3 Science" ? board : "", topic].filter((v) => v && !v.startsWith("All ")).join(", ");
 
   const scoped = useMemo(() => cards.filter((c) => {
@@ -153,19 +153,19 @@ export function RevisionCardsPanel({ cards, lessons, progress }: { cards: Revisi
   const topics = useMemo(() => [...new Set(scoped.flatMap((c) => c.topics))].sort(), [scoped]);
   const inTopic = topic === "All topics" ? scoped : scoped.filter((c) => c.topics.includes(topic));
   const unlocked = useMemo(() => unlockedCardIds(lessons, progress), [lessons, progress]);
-  const available = inTopic.filter((c) => examMode || unlocked.has(c.id));
+  const available = inTopic.filter((c) => freeMode || examMode || unlocked.has(c.id));
   const count = (r: Confidence) => available.filter((c) => ratings[c.id] === r).length;
   const shown = available.filter((c) => focus === "all" || (focus === "unrated" ? !ratings[c.id] : ratings[c.id] === focus));
 
   return <div>
-    <div className="mb-6 flex flex-wrap items-center gap-3 border-y border-primary/15 py-4">
+    {!freeMode && <div className="mb-6 flex flex-wrap items-center gap-3 border-y border-primary/15 py-4">
       <label htmlFor="exam-card-mode" className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
         <Switch id="exam-card-mode" checked={examMode} onCheckedChange={setExamMode} />
         All cards (Exam mode)
       </label>
       <span className="text-sm text-muted-foreground">{examMode ? "All cards in your selection" : "Completed lessons"}</span>
-    </div>
-    {!filtersOpen && <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
+    </div>}
+    {!filtersOpen && !studyProfile && <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
       <p className="text-sm"><span className="font-semibold">Showing:</span> {summary}</p>
       <Button variant="ghost" size="sm" aria-expanded={false} onClick={() => setShowFilters(true)}>Change filters</Button>
     </div>}
@@ -190,6 +190,6 @@ export function RevisionCardsPanel({ cards, lessons, progress }: { cards: Revisi
       {([["all", `Mixed review (${available.length})`], ["red", `Not yet (${count("red")})`], ["amber", `Getting there (${count("amber")})`], ["green", `Feeling good (${count("green")})`], ["unrated", "Not rated"]] as const).map(([v, label]) => <Button key={v} size="sm" variant={focus === v ? "default" : "ghost"} aria-pressed={focus === v} onClick={() => setFocus(v)}>{label}</Button>)}
     </div>}
     {shown.length === 0 ? <div className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground"><p>{inTopic.length === 0 ? "Revision cards for this selection are being written. Try another topic or board." : available.length === 0 ? "Your revision cards unlock when you mark a lesson as completed." : "No cards here right now. Pick another group above."}</p>{!examMode && inTopic.length > 0 && available.length === 0 && <Button variant="calm" className="mt-4" onClick={() => setExamMode(true)}>Show all cards</Button>}</div>
-      : <CardDeck key={`${examMode}-${focus}-${shown.map((c) => c.id).join(",")}`} cards={shown} ratings={ratings} waterfall practiceAll={examMode || focus !== "all"} />}
+      : <CardDeck key={`${examMode}-${focus}-${shown.map((c) => c.id).join(",")}`} cards={shown} ratings={ratings} waterfall practiceAll={freeMode || examMode || focus !== "all"} />}
   </div>;
 }

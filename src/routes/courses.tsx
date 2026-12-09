@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { CoursePricing, SectionHeading } from "@/components/course-pricing";
 import { courseById } from "@/lib/courses";
 
-const FREE_LESSON_ID = "230e554b-522e-4ae2-88e2-3bc48e932d21";
+import { FREE_SAMPLE_LESSON_ID } from "@/lib/lesson-access";
 
 export const Route = createFileRoute("/courses")({
   head: () => ({
@@ -34,7 +34,7 @@ function CoursesPage() {
     <div>
       <section className="mx-auto max-w-7xl px-5 pt-10 sm:px-6 md:pt-16">
         <SectionHeading label="Courses" title="Choose your course, then the support that fits" />
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">The first lesson of every course is free to try, with no sign-up. Prices are further down this page.</p>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">Try our free Animal Cells sample lesson, with no sign-up. Prices are further down this page.</p>
 
         <article className="card-surface mt-9 rounded-3xl border-t-4 border-t-secondary-bright p-7 md:p-10">
           <div className="flex items-center justify-between gap-4">
@@ -57,18 +57,11 @@ function CoursesPage() {
             </div>
           </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: FREE_LESSON_ID }}>Try the first lesson free <ArrowRight /></Link></Button>
+            <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: FREE_SAMPLE_LESSON_ID }}>Try sample lesson (Animal Cells) <ArrowRight /></Link></Button>
             <Button asChild variant="calm" size="lg"><Link to="/courses" hash="prices">See prices</Link></Button>
           </div>
         </article>
 
-        <article className="mt-5 flex flex-col gap-5 rounded-2xl border border-primary/15 bg-card p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
-          <div>
-            <h2 className="text-xl font-bold">KS3 Science</h2>
-            <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">Biology, chemistry and physics for Years 7, 8 and 9 in short, calm lessons. Browse the topics and try the first lesson free in the Student Hub.</p>
-          </div>
-          <Button asChild variant="calm" className="w-fit shrink-0"><Link to="/student-hub">Open the Student Hub <ArrowRight /></Link></Button>
-        </article>
       </section>
 
       <CoursePricing />
@@ -77,13 +70,13 @@ function CoursesPage() {
         <div className="mx-auto grid max-w-7xl gap-6 px-5 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
             <SectionHeading label="Additional one-to-one support" title="Specialist tuition, when only individual time will do" />
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Bespoke online tuition for KS3 and GCSE Science, and A-Level Biology. Availability is strictly limited so courses and small pods remain Nadia's main teaching focus.</p>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Bespoke online tuition for GCSE Science, and A-Level Biology. Availability is strictly limited so courses and small pods remain Nadia's main teaching focus.</p>
             <Button asChild variant="calm" size="lg" className="mt-7"><Link to="/tuition">Explore one-to-one tuition <ArrowRight /></Link></Button>
           </div>
           <div className="rounded-2xl bg-primary p-7 text-primary-foreground shadow-card">
             <div className="flex items-center gap-3"><MessagesSquare className="size-7 text-secondary-tint" aria-hidden="true" /><h3 className="font-bold">One-to-one rates</h3></div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              <p className="rounded-xl border border-primary-foreground/20 p-4"><span className="block text-sm text-primary-foreground/75">KS3 and GCSE Science</span><strong className="mt-1 block font-display text-2xl">£45 per hour</strong></p>
+              <p className="rounded-xl border border-primary-foreground/20 p-4"><span className="block text-sm text-primary-foreground/75">GCSE Science</span><strong className="mt-1 block font-display text-2xl">£45 per hour</strong></p>
               <p className="rounded-xl border border-primary-foreground/20 p-4"><span className="block text-sm text-primary-foreground/75">A-Level Biology</span><strong className="mt-1 block font-display text-2xl">£55 per hour</strong></p>
             </div>
             <p className="mt-5 text-sm text-primary-foreground/75">Strictly limited availability. Join the waitlist through the tuition page.</p>

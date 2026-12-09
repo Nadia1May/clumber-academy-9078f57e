@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Separate the free study space, remember first-visit filters, scope focus cards and keep Courses focused on iGCSE.
+
 - [x] Use a slim top menu, rename Student Hub, dock lesson controls and add a reading-to-scavenger jump.
 
 - [x] Student accounts: Students admin tab with codes, enrolments, progress and printable report; code box on the Student Hub saving lesson ticks.

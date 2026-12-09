@@ -1,3 +1,5 @@
+import { FreeStudySpace } from "@/components/free-study-space";
+import { matchesLab, matchesStudy } from "@/lib/free-study";
 import { CurriculumTree } from "@/components/curriculum-tree";
 import { learningObjectives } from "@/lib/worksheet-objectives";
 import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
@@ -188,6 +190,12 @@ function StudentHub() {
     sectionHeading.current?.focus({ preventScroll: true });
   }, [focus]);
 
+  if (ready && (searchTab || !hasCode) && !linkCode) return <FreeStudySpace worksheets={worksheets} cards={cards} labs={labs} initialTab={searchTab === "labs" ? "labs" : "revision"} />;
+
+  const courseFilters = { level, board, year };
+  const courseCards = cards.filter(card => matchesStudy(card, courseFilters));
+  const courseLabs = labs.filter(lab => matchesLab(lab, courseFilters));
+
   return <div>
     {!focus && <section className="px-3 pt-4 sm:px-6"><div className="mx-auto max-w-7xl rounded-3xl bg-primary px-6 py-12 text-primary-foreground shadow-lg sm:px-10"><p className="text-sm text-secondary-tint">Student Hub</p>
       {showPicker ? <><h1 className="mt-4 max-w-4xl font-extrabold">Which course are you studying?</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Pick one and this page will remember it on this device. No account needed, and you can switch whenever you like.</p></>
@@ -225,15 +233,15 @@ function StudentHub() {
       <h2 className="font-display font-extrabold">Revision</h2>
       <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">One small step at a time. Everything here stays private on this device.</p>
       <h3 className="mb-4 font-display font-bold">Where to focus next</h3>
-      <FocusCards lessons={worksheets} />
+      <FocusCards lessons={visible} />
       <h3 className="mt-12 font-display font-bold">Revision cards</h3>
       <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p>
-      <RevisionCardsPanel cards={cards} lessons={worksheets} progress={progress} />
+      <RevisionCardsPanel cards={courseCards} lessons={visible} progress={progress} studyProfile={profile ?? { level, board, year, extraTime: "none" }} />
       {!course?.modules && <details className="group mt-12 rounded-2xl card-surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-xl font-bold"><span>My confidence ratings</span><ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" /></summary>
-        <div className="px-4 pb-5 sm:px-5"><p className="mb-6 max-w-2xl text-muted-foreground">Every point in your course. Tap how each one feels today, and change it whenever you like.</p><ConfidenceTracker board={level === "KS3 Science" ? "" : board} year={year} publishedIds={worksheets.map((w) => w.id)} lessons={worksheets} /></div>
+        <div className="px-4 pb-5 sm:px-5"><p className="mb-6 max-w-2xl text-muted-foreground">Every point in your course. Tap how each one feels today, and change it whenever you like.</p><ConfidenceTracker board={level === "KS3 Science" ? "" : board} year={year} publishedIds={visible.map((w) => w.id)} lessons={visible} /></div>
       </details>}
-    </section> : hubTab === "labs" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Interactive Labs</h2><div className="mt-2"><InteractiveLabsPanel labs={labs} /></div></section> :
+    </section> : hubTab === "labs" ? <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6"><h2 className="font-display font-extrabold">Interactive Labs</h2><div className="mt-2"><InteractiveLabsPanel labs={courseLabs} /></div></section> :
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
       {focus ? <>
         <Button variant="outline" onClick={closeSection}><ArrowLeft />{focus.year ? `Back to ${focus.year} topics` : "Back to all modules"}</Button>
