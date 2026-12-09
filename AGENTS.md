@@ -35,5 +35,4 @@
 - Paid lesson access is decided by lessonEnrolment in src/lib/lesson-access and enforced in getPublishedWorksheet, which returns a locked lesson with no blocks unless the device code is enrolled on that course or module (every course in COURSES locks except its first lesson), so the lock rule lives in one tested place.
 - Enrolment requests are saved in consultation_enquiries and emailed to the owner by submitEnrolmentRequest, and student welcome emails are sent only from the passcode-checked functions in src/lib/students.functions.ts, so no request from a visitor can unlock a course or choose an email recipient.
 - Course prices and the ways-to-learn comparison render only through CoursePricing in src/components/course-pricing.tsx on /courses, so the homepage stays short and prices change in one place.
-
-- SiteShell uses one top bar and collapsible menu at every size; lesson controls dock directly below it to avoid gaps.
+- SiteShell uses one top bar and menu at every size with lesson controls docked below; its Student Hub buttons open StudentHubDoor (code holders go straight in, others choose code or free area).

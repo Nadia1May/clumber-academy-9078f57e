@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { StudentHubDoor } from "@/components/student-hub-door";
 import leafLogo from "@/assets/leaf-logo.png.asset.json";
 
 const links = [
@@ -27,7 +28,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
-            <Button asChild variant="brand" className="hidden sm:inline-flex"><Link to="/student-hub">Student Hub</Link></Button>
+            <StudentHubDoor>{(start) => <Button variant="brand" className="hidden sm:inline-flex" onClick={start}>Student Hub</Button>}</StudentHubDoor>
             <Button variant="outline" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>
               {open ? <X /> : <Menu />}<span>Menu</span>
             </Button>
@@ -42,7 +43,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <Button variant="ghost" size="icon" aria-label="Close menu" onClick={() => setOpen(false)}><X /></Button>
           </div>
           {links.map((link) => <MobileNavigationLink key={link.label} link={link} close={() => setOpen(false)} />)}
-          <Button asChild variant="brand" size="lg" className="mt-auto"><Link to="/student-hub" onClick={() => setOpen(false)}>Student Hub</Link></Button>
+          <StudentHubDoor onNavigate={() => setOpen(false)}>{(start) => <Button variant="brand" size="lg" className="mt-auto" onClick={start}>Student Hub</Button>}</StudentHubDoor>
         </nav>
       </div>}
       <main>{children}</main>
