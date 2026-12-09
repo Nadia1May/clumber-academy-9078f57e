@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResetButton, WorksheetBlocks } from "@/components/worksheet-blocks";
 import { LearningObjectives } from "@/components/learning-objectives";
@@ -9,7 +9,10 @@ import { LessonConfidencePrompt } from "@/components/spec-confidence";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { getPublishedWorksheet, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-progress";
-import { saveLessonForStudent } from "@/lib/student-account";
+import { readStudentAccount, saveLessonForStudent, STUDENT_ACCOUNT_EVENT } from "@/lib/student-account";
+import { StudentCodeBox } from "@/components/student-code-box";
+import { lessonEnrolment } from "@/lib/lesson-access";
+import { enrolmentLabel } from "@/lib/student-codes";
 import { rememberLesson } from "@/lib/resume-lesson";
 import { compareLessons } from "@/lib/worksheet-taxonomy";
 import { objectivesSummary } from "@/lib/worksheet-objectives";
@@ -20,7 +23,9 @@ const worksheetQuery = (id: string) =>
   queryOptions({
     queryKey: ["worksheet", id],
     queryFn: async () => {
-      const worksheet = await getPublishedWorksheet({ data: { id } });
+      // The code lives on the student's device, so the server render of a paid lesson is locked until the browser asks again.
+      const code = readStudentAccount()?.code;
+      const worksheet = await getPublishedWorksheet({ data: { id, ...(code ? { code } : {}) } });
       if (!worksheet) throw notFound();
       return worksheet;
     },
@@ -81,14 +86,25 @@ function WorksheetPage() {
     };
   }, []);
 
+  const queryClient = useQueryClient();
+  const locked = worksheet.locked === true;
   useEffect(() => {
+    if (!locked) return;
+    const retry = () => { if (readStudentAccount()) void queryClient.invalidateQueries({ queryKey: ["worksheet", worksheet.id] }); };
+    retry();
+    window.addEventListener(STUDENT_ACCOUNT_EVENT, retry);
+    return () => window.removeEventListener(STUDENT_ACCOUNT_EVENT, retry);
+  }, [locked, worksheet.id, queryClient]);
+
+  useEffect(() => {
+    if (locked) return;
     rememberLesson(worksheet.id);
     if (readWorksheetProgress()[worksheet.id] !== "completed") {
       writeWorksheetState(worksheet.id, "viewed");
       saveLessonForStudent(worksheet.id, "viewed");
     }
     setCompleted(readWorksheetProgress()[worksheet.id] === "completed");
-  }, [worksheet.id]);
+  }, [worksheet.id, locked]);
 
   // Self-paced students get no countdowns at all; extra time scales every activity.
   const tasks = useMemo(
@@ -139,7 +155,19 @@ function WorksheetPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-4xl px-6">
+      {locked && (
+        <div className="mx-auto max-w-4xl px-6">
+          <div className="mt-8 rounded-2xl card-surface p-6">
+            <h2 className="flex items-center gap-2 font-display font-bold"><Lock className="size-6 shrink-0 text-secondary" /> This lesson opens with your access code</h2>
+            <p className="mt-3">It is part of {enrolmentLabel(lessonEnrolment(worksheet) ?? "")}. Lesson 1.1, the revision cards and the interactive labs are free for everyone to try.</p>
+            <p className="mt-3 text-muted-foreground">If you have already saved a code and still see this, your code does not include this module yet. Message Nadia and she can add it.</p>
+            <div className="mt-5"><StudentCodeBox /></div>
+            <Button asChild variant="outline" className="mt-5"><Link to="/student-hub"><ArrowLeft /> Back to the Student Hub</Link></Button>
+          </div>
+        </div>
+      )}
+
+      {!locked && <div className="mx-auto max-w-4xl px-6">
         {tasks.length > 0 && (
           <p className="pt-4 text-sm sm:hidden">
             {worksheet.blocks.some(isReadingBlock) && "Start with the reading and diagrams below, at your own pace. "}
@@ -210,7 +238,7 @@ function WorksheetPage() {
             </Button>
           )}
         </nav>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
 import { ENROLMENT_OPTIONS, enrolmentLabel } from "@/lib/student-codes";
+import { guidedTimeLabel } from "@/lib/lesson-access";
 import { adminDeleteStudent, adminListStudents, adminSaveStudent, type Student } from "@/lib/students.functions";
 import { adminListWorksheets } from "@/lib/worksheets.functions";
 
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/admin/students")({
 });
 
 type Draft = Pick<Student, "name" | "parent_name" | "email" | "modules" | "notes" | "active"> & { id?: string };
-type Lesson = { id: string; title: string; chapter_title: string; lesson_number: string };
+type Lesson = { id: string; title: string; chapter_title: string; lesson_number: string; estimated_minutes: number };
 const blank: Draft = { name: "", parent_name: "", email: "", modules: [], notes: "", active: true };
 const day = (value: string | null) => value ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
 const completedCount = (student: Student) => student.progress.filter((row) => row.state === "completed").length;
@@ -50,7 +51,7 @@ function AdminStudents() {
   useEffect(() => {
     void load();
     void listLessons({ data: { passcode: getStoredAdminPasscode() } })
-      .then((rows) => setLessons(rows.map(({ id, title, chapter_title, lesson_number }) => ({ id, title, chapter_title, lesson_number }))))
+      .then((rows) => setLessons(rows.map(({ id, title, chapter_title, lesson_number, estimated_minutes }) => ({ id, title, chapter_title, lesson_number, estimated_minutes }))))
       .catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -68,6 +69,8 @@ function AdminStudents() {
     for (const rows of chapters.values()) rows.sort((a, b) => a.lesson.lesson_number.localeCompare(b.lesson.lesson_number, undefined, { numeric: true }));
     return [...chapters.entries()];
   }, [current, lessons]);
+
+  const guidedTime = guidedTimeLabel(report.reduce((sum, [, rows]) => sum + rows.reduce((total, row) => total + row.lesson.estimated_minutes, 0), 0));
 
   const submit = async (newCode = false) => {
     if (!draft) return;
@@ -153,6 +156,7 @@ function AdminStudents() {
         <h3 className="font-display text-xl font-bold">Progress, {completedCount(current)} lessons completed</h3>
         <Button variant="outline" size="sm" onClick={() => window.print()}><Printer /> Print or save as PDF</Button>
       </div>
+      <p className="mt-2 text-muted-foreground">Guided learning time: {guidedTime}</p>
       <ProgressList report={report} />
     </div>}
 
@@ -163,8 +167,9 @@ function AdminStudents() {
       <p><strong>Date of report:</strong> {day(new Date().toISOString())}</p>
       <p><strong>Enrolled on:</strong> {current.modules.length ? current.modules.map(enrolmentLabel).join("; ") : "No courses recorded"}</p>
       <p><strong>Lessons completed:</strong> {completedCount(current)}</p>
+      <p><strong>Guided learning time:</strong> {guidedTime}</p>
       <ProgressList report={report} />
-      <p className="mt-8 text-sm">Each lesson listed was completed online by the student, including its reading, activities and exam-style questions. Issued by Clumber Academy on request.</p>
+      <p className="mt-8 text-sm">Each lesson listed was completed online by the student, including its reading, activities and exam-style questions. Guided learning time is the planned study time of the lessons completed, not time spent logged in. Issued by Clumber Academy on request.</p>
     </div>}
   </div>;
 }

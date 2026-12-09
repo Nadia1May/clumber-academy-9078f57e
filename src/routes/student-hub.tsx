@@ -3,7 +3,9 @@ import { learningObjectives } from "@/lib/worksheet-objectives";
 import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Clock3, Eye, ListChecks, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Clock3, Eye, ListChecks, Lock, Trash2 } from "lucide-react";
+import { lessonUnlocked } from "@/lib/lesson-access";
+import { readStudentAccount, STUDENT_ACCOUNT_EVENT } from "@/lib/student-account";
 import { Button } from "@/components/ui/button";
 import { RAG_SAVED_EVENT, readSavedRag, removeSavedRag, type SavedRag } from "@/lib/rag-saved";
 import {
@@ -95,6 +97,14 @@ function StudentHub() {
     apply();
     window.addEventListener(PROFILE_EVENT, apply);
     return () => window.removeEventListener(PROFILE_EVENT, apply);
+  }, []);
+
+  const [enrolled, setEnrolled] = useState<string[]>([]);
+  useEffect(() => {
+    const sync = () => setEnrolled(readStudentAccount()?.modules ?? []);
+    sync();
+    window.addEventListener(STUDENT_ACCOUNT_EVENT, sync);
+    return () => window.removeEventListener(STUDENT_ACCOUNT_EVENT, sync);
   }, []);
 
   useEffect(() => {
@@ -262,7 +272,7 @@ function StudentHub() {
               const objectives = learningObjectives(sheet.description);
             return <Link key={sheet.id} to="/worksheets/$id" params={{ id: sheet.id }} className="group grid gap-3 rounded-2xl border-2 border-primary/15 bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-secondary/50 hover:shadow-md sm:grid-cols-[1fr_auto] sm:items-center sm:p-5">
               <div className="min-w-0"><div className="flex items-start gap-3"><span className="shrink-0 font-display text-lg font-bold text-secondary">{lessonNumber}</span><div><h3 className="font-display font-bold group-hover:text-secondary">{sheet.title}</h3>{objectives.length > 0 && <ul className="mt-2 grid list-disc gap-1 pl-5 text-base text-muted-foreground">{objectives.map((objective, index) => <li key={`${sheet.id}-${index}`} className="break-words">{objective}</li>)}</ul>}</div></div><div className="mt-3 flex flex-wrap items-center gap-2 pl-0 text-xs text-muted-foreground sm:pl-11"><span className="inline-flex items-center gap-1 rounded-full border border-primary/15 px-2 py-1"><Clock3 className="size-3.5" /> {sheet.estimated_minutes} mins</span>{isHigherOnly(sheet.tiers) && <span className="rounded-full bg-secondary px-2 py-1 font-semibold text-secondary-foreground">Higher Tier</span>}{isTripleOnly(sheet.science_types) && <span className="rounded-full bg-leaf-plum px-2 py-1 font-semibold text-primary-foreground">Triple Science</span>}{(sheet.exam_boards.length ? sheet.exam_boards : ["All Boards"]).map((tag) => <span key={tag} className="rounded-full border border-primary/15 px-2 py-1">{tag}</span>)}</div></div>
-              <span className={`inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-5 text-sm font-semibold shadow-md transition-colors ${state ? "bg-primary text-primary-foreground group-hover:bg-primary/90" : "bg-secondary text-secondary-foreground group-hover:bg-secondary/90"}`}>{state === "completed" ? <><CheckCircle2 className="size-4" /> Completed</> : state === "viewed" ? <><Eye className="size-4" /> Viewed</> : "Open lesson"}</span>
+              <span className={`inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-5 text-sm font-semibold shadow-md transition-colors ${state ? "bg-primary text-primary-foreground group-hover:bg-primary/90" : "bg-secondary text-secondary-foreground group-hover:bg-secondary/90"}`}>{state === "completed" ? <><CheckCircle2 className="size-4" /> Completed</> : state === "viewed" ? <><Eye className="size-4" /> Viewed</> : lessonUnlocked(sheet, enrolled) ? "Open lesson" : <><Lock className="size-4" /> Needs your code</>}</span>
             </Link>;
           })}
         </div>)}

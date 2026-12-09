@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { lessonEnrolment } from "@/lib/lesson-access";
+import { normaliseStudentCode } from "@/lib/student-codes";
 import { z } from "zod";
 import { DEFAULT_ADMIN_PASSCODE } from "@/lib/admin-config";
 import { slugify } from "@/lib/worksheet-taxonomy";
@@ -84,8 +86,8 @@ export const listPublishedWorksheets = createServerFn({ method: "GET" }).handler
 });
 
 export const getPublishedWorksheet = createServerFn({ method: "GET" })
-  .inputValidator((data: unknown) => z.object({ id: z.string() }).parse(data))
-  .handler(async ({ data }): Promise<Worksheet | null> => {
+  .inputValidator((data: unknown) => z.object({ id: z.string(), code: z.string().max(60).optional() }).parse(data))
+  .handler(async ({ data }): Promise<(Worksheet & { locked?: true }) | null> => {
     const supabase = await publicClient();
     const { data: row } = await supabase
       .from("worksheets")
@@ -93,7 +95,18 @@ export const getPublishedWorksheet = createServerFn({ method: "GET" })
       .eq("id", data.id)
       .eq("published", true)
       .maybeSingle();
-    return row ? toWorksheet(row as unknown as Row) : null;
+    if (!row) return null;
+    const worksheet = toWorksheet(row as unknown as Row);
+    const needed = lessonEnrolment(worksheet);
+    if (!needed) return worksheet;
+    // Paid lessons: the content only leaves the server for a switched-on code enrolled on the lesson's module.
+    if (data.code) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: student } = await supabaseAdmin
+        .from("students").select("modules").eq("code", normaliseStudentCode(data.code)).eq("active", true).maybeSingle();
+      if (student?.modules.includes(needed)) return worksheet;
+    }
+    return { ...worksheet, blocks: [], locked: true };
   });
 
 export const adminListWorksheets = createServerFn({ method: "POST" })
