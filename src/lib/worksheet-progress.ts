@@ -20,3 +20,9 @@ export const writeWorksheetState = (id: string, state: LessonState | null) => {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   window.dispatchEvent(new CustomEvent("clumber-worksheet-progress"));
 };
+
+export const writeWorksheetProgress = (progress: Record<string, LessonState>) => {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  window.dispatchEvent(new CustomEvent("clumber-worksheet-progress"));
+};

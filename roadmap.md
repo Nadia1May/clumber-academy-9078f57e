@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Student accounts: Students admin tab with codes, enrolments, progress and printable report; code box on the Student Hub saving lesson ticks.
+- [ ] Lock paid lessons behind enrolment, keeping Lesson 1.1 as the free taster (waits on Nadia confirming which lessons are free).
+- [ ] Create codes automatically after payment (waits on payments being set up).
+
 - [x] Draft all seven Biological molecules lessons as unpublished lessons, with practical methods, varied activities, five scavenger questions and four linked revision cards each; keep checks minimal as requested.
 
 - [x] Add drag or tap interactions to matching, sequence ordering, category sorting and diagram labelling, with clipping connector lines for matching pairs.

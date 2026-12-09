@@ -31,3 +31,4 @@
 - Lesson confidence ratings use the lesson's own objectives keyed "<code>#<index>" (starter code or "KS3-<slug>"), so any course's lessons feed the focus cards without a per-course tracker.
 - Diagram labeller mode (explore, label, both) marks via src/lib/diagram-labelling, so one set of pins serves both tasks.
 - Scavenger questions have optional teacher-written model answers and session-local notes with explicit self-check confirmation; legacy questions fall back to reading comparison rather than invented answers, and worksheet-focus keeps reading and earlier scavenger references visible.
+- Student accounts are rows in students reached only through passcode-checked admin functions and code-checked student functions in src/lib/students.functions.ts (tables have no policies); devices keep the code in localStorage via src/lib/student-account and mirror lesson ticks with mergeProgress, so the browser-local progress model keeps working without sign-in.

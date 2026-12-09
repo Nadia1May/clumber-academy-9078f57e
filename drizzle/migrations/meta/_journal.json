@@ -50,6 +50,13 @@
       "when": 1795687871086,
       "tag": "0006_lock_consultation_enquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796830558664,
+      "tag": "0007_create_students",
+      "breakpoints": true
     }
   ]
 }

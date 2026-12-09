@@ -9,6 +9,7 @@ import { LessonConfidencePrompt } from "@/components/spec-confidence";
 import { TaskTimerBar } from "@/components/task-timer-bar";
 import { getPublishedWorksheet, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-progress";
+import { saveLessonForStudent } from "@/lib/student-account";
 import { rememberLesson } from "@/lib/resume-lesson";
 import { compareLessons } from "@/lib/worksheet-taxonomy";
 import { objectivesSummary } from "@/lib/worksheet-objectives";
@@ -84,6 +85,7 @@ function WorksheetPage() {
     rememberLesson(worksheet.id);
     if (readWorksheetProgress()[worksheet.id] !== "completed") {
       writeWorksheetState(worksheet.id, "viewed");
+      saveLessonForStudent(worksheet.id, "viewed");
     }
     setCompleted(readWorksheetProgress()[worksheet.id] === "completed");
   }, [worksheet.id]);
@@ -117,6 +119,7 @@ function WorksheetPage() {
 
   const markCompleted = (checked: boolean) => {
     writeWorksheetState(worksheet.id, checked ? "completed" : "viewed");
+    saveLessonForStudent(worksheet.id, checked ? "completed" : "viewed");
     setCompleted(checked);
   };
 

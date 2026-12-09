@@ -29,6 +29,7 @@ const tabs = [
   { to: "/admin/cards", label: "Revision Cards", exact: false },
   { to: "/admin/blog", label: "Blog Articles", exact: false },
   { to: "/admin/labs", label: "Interactive Labs", exact: false },
+  { to: "/admin/students", label: "Students", exact: false },
 ] as const;
 
 function AdminLayout() {

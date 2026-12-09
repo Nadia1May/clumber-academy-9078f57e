@@ -341,3 +341,10 @@ img.pic-right { margin-left: auto; margin-right: 0; }
 .microscope-focus-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 4px solid var(--secondary); cursor: pointer; }
 .microscope-focus-slider::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 4px solid var(--secondary); cursor: pointer; }
 .microscope-focus-slider:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+
+/* Printing from the admin student page shows only the progress report. */
+@media print {
+  body:has(.print-report) * { visibility: hidden; }
+  body:has(.print-report) .print-report, body:has(.print-report) .print-report * { visibility: visible; }
+  .print-report { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 0; color: #123524; }
+}

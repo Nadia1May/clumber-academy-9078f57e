@@ -18,7 +18,7 @@ export type Database = {
         Row: {
           author: string
           category: string
-          content: Json
+          content: NonNullable<Json>
           cover_alt: string
           cover_image: string
           created_at: string
@@ -36,10 +36,11 @@ export type Database = {
           updated_at: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           author?: string
           category?: string
-          content?: Json
+          content?: NonNullable<Json>
           cover_alt?: string
           cover_image?: string
           created_at?: string
@@ -60,7 +61,7 @@ export type Database = {
         Update: {
           author?: string
           category?: string
-          content?: Json
+          content?: NonNullable<Json>
           cover_alt?: string
           cover_image?: string
           created_at?: string
@@ -93,6 +94,7 @@ export type Database = {
           preferred_times: string | null
           subject_focus: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -132,6 +134,7 @@ export type Database = {
           updated_at: string
           year_group: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exam_board?: string
@@ -172,6 +175,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -217,6 +221,7 @@ export type Database = {
           updated_at: string
           year_group: string
         }
+        ComputedFields: never
         Insert: {
           back?: string
           created_at?: string
@@ -251,9 +256,88 @@ export type Database = {
         }
         Relationships: []
       }
+      student_lesson_progress: {
+        Row: {
+          completed_at: string | null
+          id: string
+          state: string
+          student_id: string
+          updated_at: string
+          worksheet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          id?: string
+          state?: string
+          student_id: string
+          updated_at?: string
+          worksheet_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          id?: string
+          state?: string
+          student_id?: string
+          updated_at?: string
+          worksheet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_lesson_progress_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      students: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          email: string
+          id: string
+          last_seen_at: string | null
+          modules: string[]
+          name: string
+          notes: string
+          parent_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          email?: string
+          id?: string
+          last_seen_at?: string | null
+          modules?: string[]
+          name: string
+          notes?: string
+          parent_name?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          email?: string
+          id?: string
+          last_seen_at?: string | null
+          modules?: string[]
+          name?: string
+          notes?: string
+          parent_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       worksheets: {
         Row: {
-          blocks: Json
+          blocks: NonNullable<Json>
           chapter_title: string
           created_at: string
           description: string
@@ -273,8 +357,9 @@ export type Database = {
           updated_at: string
           year_group: string
         }
+        ComputedFields: never
         Insert: {
-          blocks?: Json
+          blocks?: NonNullable<Json>
           chapter_title?: string
           created_at?: string
           description?: string
@@ -295,7 +380,7 @@ export type Database = {
           year_group?: string
         }
         Update: {
-          blocks?: Json
+          blocks?: NonNullable<Json>
           chapter_title?: string
           created_at?: string
           description?: string

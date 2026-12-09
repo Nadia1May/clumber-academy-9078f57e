@@ -22,6 +22,7 @@ import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { RevisionCardsPanel } from "@/components/revision-cards-panel";
 import { ConfidenceTracker, FocusCards } from "@/components/spec-confidence";
 import { StudentProfileCard } from "@/components/student-profile-card";
+import { StudentCodeBox } from "@/components/student-code-box";
 import { InteractiveLabsPanel } from "@/components/interactive-labs-panel";
 import { listPublishedInteractiveLabs } from "@/lib/interactive-labs.functions";
 import { COURSES, chapterInSection, courseById, profileForCourse, type CourseSection } from "@/lib/courses";
@@ -36,9 +37,10 @@ export const Route = createFileRoute("/student-hub")({
     { property: "og:description", content: "A calm curriculum roadmap with interactive science lessons at your pace." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: "/student-hub" }] }),
-  validateSearch: (search: Record<string, unknown>): { tab?: "confidence" | "labs" } => {
+  validateSearch: (search: Record<string, unknown>): { tab?: "confidence" | "labs"; code?: string } => {
     const tab = search["tab"];
-    return tab === "confidence" || tab === "labs" ? { tab } : {};
+    const code = search["code"];
+    return { ...(tab === "confidence" || tab === "labs" ? { tab } : {}), ...(typeof code === "string" && code ? { code: code.slice(0, 60) } : {}) };
   },
   loader: async () => {
     const [worksheets, cards, topics, labs] = await Promise.all([
@@ -60,6 +62,8 @@ function StudentHub() {
   const topics = Route.useLoaderData({ select: (data) => data?.topics ?? [] });
   const labs = Route.useLoaderData({ select: (data) => data?.labs ?? [] });
   const searchTab = Route.useSearch().tab;
+  const linkCode = Route.useSearch().code;
+  const navigate = Route.useNavigate();
   const [hubTab, setHubTab] = useState<"roadmap" | "revision" | "labs">(searchTab === "confidence" ? "revision" : searchTab ?? "roadmap");
   const [level, setLevel] = useState<HubLevel>("GCSE Science");
   const [science, setScience] = useState<string>("All sciences");
@@ -171,6 +175,7 @@ function StudentHub() {
       </button>)}</div>
     </section>}
     {ready && !showPicker && <>
+    {!focus && <section aria-label="Your access code" className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><StudentCodeBox {...(linkCode ? { linkCode } : {})} onLinked={() => { if (linkCode) void navigate({ to: ".", search: ({ code: _code, ...rest }) => rest, replace: true }); }} /></section>}
     {!focus && resume && <section aria-labelledby="resume-lesson" className="mx-auto max-w-7xl px-5 pt-8 sm:px-6">
       <div className="rounded-3xl border-l-4 border-l-secondary-bright card-surface p-5 sm:p-7">
         <h2 id="resume-lesson" className="text-sm font-semibold text-secondary">Resume where you left off</h2>
