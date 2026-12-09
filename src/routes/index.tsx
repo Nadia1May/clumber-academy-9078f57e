@@ -31,14 +31,31 @@ function Index() {
   return (
     <div>
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-6 md:py-16">
-        <div className="animate-rise rounded-3xl bg-primary p-7 text-primary-foreground md:p-14">
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="animate-rise flex flex-col justify-center rounded-lg bg-primary p-7 text-primary-foreground md:p-10">
           <p className="flex items-center gap-2 text-sm font-semibold text-secondary-tint"><Sparkles className="size-5" aria-hidden="true" />Science that works with your brain</p>
           <h1 className="mt-6 max-w-3xl font-extrabold leading-[1.08]">Calm, bite-sized science courses.</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Structured science for neurodivergent learners, home-educated families and adults returning to education. Learn on your own path, at your own pace.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: "230e554b-522e-4ae2-88e2-3bc48e932d21" }}>Try a free lesson, no sign-up <ArrowRight /></Link></Button>
-            <Button asChild variant="inverse" size="lg"><Link to="/courses">Explore courses and prices</Link></Button>
+            <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: "230e554b-522e-4ae2-88e2-3bc48e932d21" }}>Try a free lesson <ArrowRight /></Link></Button>
+
           </div>
+          <p className="mt-4 text-primary-foreground/80">No sign-up or card details needed.</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+          <article className="card-surface flex flex-col rounded-lg border-t-4 border-t-secondary-bright p-6">
+            <p className="flex items-center gap-2 font-semibold text-secondary"><GraduationCap className="size-5" aria-hidden="true" />Courses &amp; prices</p>
+            <h2 className="mt-3 font-bold">Find your science course</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground">Explore iGCSE Human Biology and KS3 Science. Human Biology self-paced modules start from £45, with optional personal or small-group support.</p>
+            <Button asChild variant="brand" className="mt-5 w-full whitespace-normal"><Link to="/courses">Explore courses &amp; prices <ArrowRight /></Link></Button>
+          </article>
+          <article className="card-surface flex flex-col rounded-lg border-t-4 border-t-primary p-6">
+            <p className="flex items-center gap-2 font-semibold text-secondary"><FlaskConical className="size-5" aria-hidden="true" />Free to explore</p>
+            <h2 className="mt-3 font-bold">Student Hub &amp; Labs</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground">Try a free lesson, explore interactive science labs and revisit ideas with free revision cards. No student code needed to try them.</p>
+            <Button asChild variant="brand" className="mt-5 w-full whitespace-normal"><Link to="/student-hub">Try the Student Hub free <ArrowRight /></Link></Button>
+          </article>
+        </div>
         </div>
       </section>
 
@@ -57,19 +74,8 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20">
-        <article className="card-surface flex flex-col gap-6 rounded-3xl border-t-4 border-t-secondary-bright p-7 md:flex-row md:items-center md:justify-between md:p-10">
-          <div>
-            <p className="flex items-center gap-2 text-sm font-semibold text-secondary"><FlaskConical className="size-5" aria-hidden="true" />Enrolling now</p>
-            <h2 className="mt-3 font-extrabold">Pearson Edexcel iGCSE Human Biology</h2>
-            <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">The complete 4HB1 course in six manageable modules, with written exams only and no live lessons required. Self-paced study from £45 a module, with personal or small group support if you want it.</p>
-          </div>
-          <Button asChild variant="brand" size="lg" className="w-fit shrink-0"><Link to="/courses">See what is covered and prices <ArrowRight /></Link></Button>
-        </article>
-      </section>
-
-      <section id="about" className="mx-auto max-w-7xl scroll-mt-28 px-5 pb-16 sm:px-6 sm:pb-20">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <section id="about" aria-label="Meet Nadia" className="scroll-mt-28 border-y border-primary/15 bg-card py-12 sm:py-16">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <figure className="mx-auto max-w-xs lg:mx-0">
             <img src={nadiaPortrait.url} alt="Nadia May, founder of Clumber Academy" width={512} height={512} className="w-48 rounded-2xl border border-primary/15 object-cover shadow-card sm:w-56 lg:w-full" />
             <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">Nadia May, MRes in Cancer Biology<span className="mt-1 block">Science specialist and enhanced DBS checked</span></figcaption>
@@ -84,9 +90,9 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-6 sm:pb-20">
+      <section aria-label="Testimonials" className="mx-auto max-w-7xl px-5 py-12 sm:px-6 sm:py-16">
         <SectionHeading label="What parents and students say" title="Thoughtful support that makes a difference" />
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+        <div className="mt-10 grid gap-4 xl:grid-cols-3">
           {[
             ["My daughter said she learnt more in a 50-minute session with Nadia than she did during the entire time she worked with a previous face-to-face tutor. The level Nadia teaches at is perfect for her.", "Parent of KS3 student"],
             ["Nadia's work with my daughter has been superb. Within a matter of weeks she assessed her confidence levels, identified areas where she needed support and encouragement, and made an incredible difference.", "Parent of GCSE student"],
@@ -95,12 +101,6 @@ function Index() {
         </div>
       </section>
 
-      <section className="bg-primary py-14 text-primary-foreground">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <div><h2 className="font-extrabold">Not sure yet? Try a lesson first.</h2><p className="mt-3 max-w-2xl leading-relaxed text-primary-foreground/80">Try a free lesson with no sign-up and no card details. See how it feels before you decide.</p></div>
-          <Button asChild variant="brand" size="lg" className="w-fit shrink-0"><Link to="/worksheets/$id" params={{ id: "230e554b-522e-4ae2-88e2-3bc48e932d21" }}>Try a free lesson <ArrowRight /></Link></Button>
-        </div>
-      </section>
     </div>
   );
 }
