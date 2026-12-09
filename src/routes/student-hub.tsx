@@ -79,8 +79,10 @@ function StudentHub() {
   const [showFilters, setShowFilters] = useState(false);
   const [ready, setReady] = useState(false);
   const [picking, setPicking] = useState(false);
-  const course = courseById(profile?.course);
-  const showPicker = ready && (!course || picking);
+  // Visitors without a code get a plain free study space: no course choice and no learning profile.
+  const [hasCode, setHasCode] = useState(false);
+  const course = hasCode ? courseById(profile?.course) : undefined;
+  const showPicker = ready && hasCode && (!course || picking);
 
   useEffect(() => {
     const apply = () => {
@@ -107,6 +109,7 @@ function StudentHub() {
     const sync = () => {
       const account = readStudentAccount();
       const modules = account?.modules ?? [];
+      setHasCode(Boolean(account));
       setEnrolled(modules);
       setFirstName(account?.firstName ?? "");
       setGreeting(greetingForHour(new Date().getHours()));
@@ -189,7 +192,7 @@ function StudentHub() {
     {!focus && <section className="px-3 pt-4 sm:px-6"><div className="mx-auto max-w-7xl rounded-3xl bg-primary px-6 py-12 text-primary-foreground shadow-lg sm:px-10"><p className="text-sm text-secondary-tint">Student Hub</p>
       {showPicker ? <><h1 className="mt-4 max-w-4xl font-extrabold">Which course are you studying?</h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Pick one and this page will remember it on this device. No account needed, and you can switch whenever you like.</p></>
       : course ? <><h1 className="mt-4 max-w-4xl font-extrabold">{firstName && greeting ? `${greeting} ${firstName}, welcome to ` : "Welcome to "}<span className="text-secondary-tint">{course.title}</span></h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">{course.subtitle}</p>{ownCourses.length !== 1 && <Button variant="brand" className="mt-6" onClick={() => setPicking(true)}>Switch course</Button>}</>
-      : <><h1 className="mt-4 max-w-4xl font-extrabold">Your science curriculum, <span className="text-secondary-tint">one calm step at a time.</span></h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Choose your level, then open any lesson that feels useful today. Viewed and completed markers stay private on this device.</p></>}
+      : <><h1 className="mt-4 max-w-4xl font-extrabold">Free revision, labs and lessons, <span className="text-secondary-tint">one calm step at a time.</span></h1><p className="mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Flip revision cards, explore the interactive labs and try a sample lesson. No sign-up needed, and your progress stays private on this device.</p></>}
     </div></section>}
     {ready && !focus && <section aria-label="Your access code" className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><StudentCodeBox {...(linkCode ? { linkCode } : {})} onLinked={() => { if (linkCode) void navigate({ to: ".", search: ({ code: _code, ...rest }) => rest, replace: true }); }} /></section>}
     {showPicker && <section aria-label="Choose your course" className="mx-auto max-w-7xl px-5 py-10 sm:px-6">
@@ -212,7 +215,7 @@ function StudentHub() {
         </div>}
       </div>
     </section>}
-    {!focus && <><div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><StudentProfileCard key={profile ? JSON.stringify(profile) : "new"} profile={profile} /></div>
+    {!focus && <>{hasCode && <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><StudentProfileCard key={profile ? JSON.stringify(profile) : "new"} profile={profile} /></div>}
     <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-6"><div role="tablist" aria-label="Student Hub sections" className="flex flex-wrap gap-3">
       <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "roadmap"} variant={hubTab === "roadmap" ? "default" : "ghost"} onClick={() => setHubTab("roadmap")}>Lessons &amp; curriculum</Button>
       <Button role="tab" size="lg" className="hub-tab" aria-selected={hubTab === "revision"} variant={hubTab === "revision" ? "default" : "ghost"} onClick={() => setHubTab("revision")}>Revision</Button>

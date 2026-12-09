@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { FREE_SAMPLE_LESSON_ID } from "@/lib/lesson-access";
 import { ArrowRight, BookOpen, Coffee, FlaskConical, GraduationCap, MousePointer2, Sparkles, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/course-pricing";
@@ -37,7 +38,7 @@ function Index() {
           <h1 className="mt-6 max-w-3xl font-extrabold leading-[1.08]">Calm, bite-sized science courses.</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Structured science for neurodivergent learners, home-educated families and adults returning to education. Learn on your own path, at your own pace.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: "230e554b-522e-4ae2-88e2-3bc48e932d21" }}>Try a free lesson <ArrowRight /></Link></Button>
+            <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: FREE_SAMPLE_LESSON_ID }}>Try a free lesson <ArrowRight /></Link></Button>
 
           </div>
           <p className="mt-4 text-primary-foreground/80">No sign-up or card details needed.</p>

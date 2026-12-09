@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { enrolledCourseIds, greetingForHour, guidedTimeLabel, lessonEnrolment, lessonUnlocked } from "./lesson-access";
+import { FREE_SAMPLE_LESSON_ID, enrolledCourseIds, greetingForHour, guidedTimeLabel, lessonEnrolment, lessonUnlocked } from "./lesson-access";
 
 const igcse = (chapter_title, lesson_number) => ({ subject: "iGCSE Human Biology", subjects: ["iGCSE Human Biology"], chapter_title, lesson_number });
 
@@ -16,6 +16,11 @@ describe("lesson access", () => {
     expect(lessonUnlocked(igcse("Cells and tissues", "1.2"), [])).toBe(false);
     expect(lessonUnlocked(igcse("Cells and tissues", "1.2"), ["igcse-human-biology:2"])).toBe(false);
     expect(lessonUnlocked(igcse("Cells and tissues", "1.2"), ["igcse-human-biology:1"])).toBe(true);
+  });
+  it("keeps the sample lesson free even though it is not lesson 1.1", () => {
+    const animalCells = { subject: "KS3 Science", subjects: ["KS3 Science"], chapter_title: "Cells & Organisation", lesson_number: "2.1" };
+    expect(lessonUnlocked(animalCells, [])).toBe(false);
+    expect(lessonUnlocked({ ...animalCells, id: FREE_SAMPLE_LESSON_ID }, [])).toBe(true);
   });
   it("locks every course except its first lesson", () => {
     const ks3 = (chapter_title, lesson_number) => ({ subject: "KS3 Science", subjects: ["KS3 Science"], chapter_title, lesson_number });

@@ -1,13 +1,17 @@
 import { COURSES, type Course } from "./courses";
 import { LEVEL_SUBJECTS } from "./worksheet-taxonomy";
 
-type LessonRef = { subject: string; subjects: string[]; chapter_title: string; lesson_number: string };
+/** The sample lesson anyone can open, wherever it sits in its course. */
+export const FREE_SAMPLE_LESSON_ID = "5d8e01e9-5a1a-4149-a0c9-70f28ce3e56f";
+
+type LessonRef = { id?: string; subject: string; subjects: string[]; chapter_title: string; lesson_number: string };
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 const firstTopic = (course: Course) => course.modules?.[0]?.topics[0] ?? course.years?.[0]?.sciences[0]?.topics[0] ?? "";
 
 /** The enrolment a lesson needs, or null when it is open to everyone. Every course locks, and only its very first lesson stays a free taster. */
 export const lessonEnrolment = (lesson: LessonRef): string | null => {
+  if (lesson.id === FREE_SAMPLE_LESSON_ID) return null;
   const subjects: string[] = lesson.subjects.length ? lesson.subjects : [lesson.subject];
   const number = lesson.lesson_number.trim();
   for (const course of COURSES) {

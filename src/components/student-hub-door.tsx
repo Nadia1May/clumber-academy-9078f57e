@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FREE_SAMPLE_LESSON_ID } from "@/lib/lesson-access";
 import { linkStudentAccount, readStudentAccount } from "@/lib/student-account";
 import { normaliseStudentCode } from "@/lib/student-codes";
 
@@ -70,8 +71,9 @@ export function StudentHubDoor({ children, onNavigate }: { children: (open: () =
           <div className={card}>
             <BookOpen className="size-8 text-secondary" aria-hidden />
             <h3 className="font-display text-xl font-bold">I'm just exploring</h3>
-            <p className="text-muted-foreground">Revision cards, interactive labs and the first lesson of every course are free. No sign-up, no card details.</p>
-            <Button asChild size="lg" className="mt-auto"><Link to="/student-hub" search={{ tab: "confidence" }} onClick={() => { close(); onNavigate?.(); }}>Free revision and taster lessons</Link></Button>
+            <p className="text-muted-foreground">Try a whole lesson to see how it feels. Revision cards and interactive labs are free too. No sign-up, no card details.</p>
+            <Button asChild size="lg" className="mt-auto whitespace-normal"><Link to="/worksheets/$id" params={{ id: FREE_SAMPLE_LESSON_ID }} onClick={() => { close(); onNavigate?.(); }}>Try sample lesson (Animal Cells)</Link></Button>
+            <Link to="/student-hub" search={{ tab: "confidence" }} onClick={() => { close(); onNavigate?.(); }} className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-secondary underline underline-offset-4">Or explore free revision cards &amp; labs</Link>
           </div>
         </div>
       </div>
