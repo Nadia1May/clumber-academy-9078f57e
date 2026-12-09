@@ -54,7 +54,7 @@ function Index() {
             <p className="flex items-center gap-2 font-semibold text-secondary"><FlaskConical className="size-5" aria-hidden="true" />Free to explore</p>
             <h2 className="mt-3 font-bold">Student Hub &amp; Labs</h2>
             <p className="mt-3 leading-relaxed text-muted-foreground">Try a free lesson, explore interactive science labs and revisit ideas with free revision cards. No student code needed to try them.</p>
-            <Button asChild variant="brand" className="mt-5 w-full whitespace-normal"><Link to="/student-hub">Try the Student Hub free <ArrowRight /></Link></Button>
+            <Button asChild variant="brand" className="mt-5 w-full whitespace-normal"><Link to="/revision">Try free revision and labs <ArrowRight /></Link></Button>
           </article>
         </div>
         </div>

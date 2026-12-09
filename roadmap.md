@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Split free revision onto /revision, keep Where to focus next paid only, and add the RAG-based revision menu with printable planner and RAG sheet on both.
+
 - [x] Separate the free study space, remember first-visit filters, scope focus cards and keep Courses focused on iGCSE.
 
 - [x] Use a slim top menu, rename Student Hub, dock lesson controls and add a reading-to-scavenger jump.

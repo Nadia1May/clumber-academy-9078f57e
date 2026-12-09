@@ -1,4 +1,4 @@
-import { FreeStudySpace } from "@/components/free-study-space";
+import { RevisionMenu } from "@/components/revision-menu";
 import { matchesLab, matchesStudy } from "@/lib/free-study";
 import { CurriculumTree } from "@/components/curriculum-tree";
 import { learningObjectives } from "@/lib/worksheet-objectives";
@@ -190,7 +190,18 @@ function StudentHub() {
     sectionHeading.current?.focus({ preventScroll: true });
   }, [focus]);
 
-  if (ready && (searchTab || !hasCode) && !linkCode) return <FreeStudySpace worksheets={worksheets} cards={cards} labs={labs} initialTab={searchTab === "labs" ? "labs" : "revision"} />;
+  // The hub is for enrolled learners only; visitors use the free study page at /revision.
+  const visitor = ready && !hasCode && !linkCode;
+  useEffect(() => {
+    if (visitor && searchTab) void navigate({ to: "/revision", search: { tab: searchTab === "labs" ? "labs" : "rag" }, replace: true });
+  }, [visitor, searchTab, navigate]);
+  if (visitor) return <div className="mx-auto max-w-3xl px-5 py-12 sm:px-6">
+    <p className="font-semibold text-secondary">Student Hub</p>
+    <h1 className="mt-3 font-extrabold">Your course lives here.</h1>
+    <p className="mt-4 text-muted-foreground">Enter the access code from your welcome email to open your lessons, revision and progress. Just here to revise? The free revision page needs no code.</p>
+    <div className="mt-6"><StudentCodeBox /></div>
+    <div className="mt-6 flex flex-wrap gap-3"><Button asChild variant="brand"><Link to="/revision">Free revision &amp; labs</Link></Button><Button asChild variant="outline"><Link to="/courses">Explore courses</Link></Button></div>
+  </div>;
 
   const courseFilters = { level, board, year };
   const courseCards = cards.filter(card => matchesStudy(card, courseFilters));
@@ -234,6 +245,7 @@ function StudentHub() {
       <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">One small step at a time. Everything here stays private on this device.</p>
       <h3 className="mb-4 font-display font-bold">Where to focus next</h3>
       <FocusCards lessons={visible} />
+      <div className="mt-10"><RevisionMenu lessons={visible} board={level === "GCSE Science" ? board : "none"} courseLabel={course?.title ?? level} lessonLinks /></div>
       <h3 className="mt-12 font-display font-bold">Revision cards</h3>
       <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">Flip a card, then rate how you feel about it. Come back to your red and amber cards whenever you like.</p>
       <RevisionCardsPanel cards={courseCards} lessons={visible} progress={progress} studyProfile={profile ?? { level, board, year, extraTime: "none" }} />

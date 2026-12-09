@@ -348,3 +348,14 @@ img.pic-right { margin-left: auto; margin-right: 0; }
   body:has(.print-report) .print-report, body:has(.print-report) .print-report * { visibility: visible; }
   .print-report { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 0; color: #123524; }
 }
+
+/* Printable planner and RAG sheets: only the sheet prints, so no blank pages follow it. */
+.print-sheet { display: none; }
+@media print {
+  body:has(> .print-sheet) > *:not(.print-sheet) { display: none !important; }
+  .print-sheet { display: block; color: #123524; font-size: 15px; line-height: 1.45; }
+  .print-sheet .print-heading { font-size: 18px; font-weight: 700; margin: 16px 0 6px; }
+  .print-sheet .print-table { width: 100%; border-collapse: collapse; }
+  .print-sheet .print-table th, .print-sheet .print-table td { border: 1px solid #123524; padding: 8px; text-align: left; vertical-align: top; font-size: 14px; }
+  .print-sheet .print-table tr { break-inside: avoid; }
+}

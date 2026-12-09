@@ -216,10 +216,9 @@ const ratedAgo = (time: number | undefined) => {
 };
 
 /** One calm next step per rating: the objective rated longest ago comes back first. */
-export function FocusCards({ lessons, board, title }: { lessons: Lesson[]; board?: string; title?: string }) {
-  const ratings = useSpecRatings();
-  const times = useMemo(() => readSpecRatingTimes(), [ratings]);
-  const known = useMemo(() => {
+/** Every objective or spec point a learner can rate for these lessons and board, keyed by its rating code. */
+export function useKnownObjectives(lessons: Lesson[], board?: string) {
+  return useMemo(() => {
     const starter = KS3_SPEC.flatMap((y) => y.topics.flatMap((t) => t.points));
     const publishedIds = lessons.map((l) => l.id);
     const map = new Map<string, { text: string; label: string; lessonId?: string }>();
@@ -237,6 +236,12 @@ export function FocusCards({ lessons, board, title }: { lessons: Lesson[]; board
     }
     return map;
   }, [lessons, board]);
+}
+
+export function FocusCards({ lessons, board, title }: { lessons: Lesson[]; board?: string; title?: string }) {
+  const ratings = useSpecRatings();
+  const times = useMemo(() => readSpecRatingTimes(), [ratings]);
+  const known = useKnownObjectives(lessons, board);
   const groups = oldestFirst(ratings, times, [...known.keys()]);
   const total = groups.notyet.length + groups.almost.length + groups.gotit.length;
   if (total === 0 && title) return null;
