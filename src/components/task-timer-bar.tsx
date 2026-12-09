@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, Check, Pause, Play, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { jumpToLesson } from "@/components/worksheet-blocks";
 
 export type TimerTask = { id: string; title: string; minutes: number };
 
@@ -84,6 +85,11 @@ export function TaskTimerBar({
 
   if (tasks.length === 0) return null;
 
+  const startAndJump = (id: string) => {
+    onStartTask(id);
+    jumpToLesson(`[data-lesson-block="${CSS.escape(id)}"]`);
+  };
+
   const total = tasks.reduce((sum, task) => sum + task.minutes, 0);
   const nextTask = activeIndex >= 0 ? tasks[activeIndex + 1] : undefined;
   const background = activeTask ? TASK_BACKGROUNDS[activeIndex % TASK_BACKGROUNDS.length] : undefined;
@@ -102,8 +108,8 @@ export function TaskTimerBar({
             This lesson has {tasks.length} gentle {tasks.length === 1 ? "task" : "tasks"}, about {Math.round(total)} minutes in total.
           </p>
           <div className="flex w-full gap-2 sm:w-auto sm:flex-wrap">
-            {hasReading && <Button variant="outline" className="flex-1 px-3 sm:flex-none sm:px-4" onClick={() => document.querySelector("[data-lesson-reading]")?.scrollIntoView({ block: "start", behavior: "instant" })}><BookOpen /> Read first<span className="hidden sm:inline">, no timer</span></Button>}
-            <Button variant="brand" className="flex-1 px-3 sm:flex-none sm:px-4" onClick={() => { const first = tasks[0]; if (first) onStartTask(first.id); }}>
+            {hasReading && <Button variant="outline" className="flex-1 px-3 sm:flex-none sm:px-4" onClick={() => jumpToLesson("[data-lesson-reading]")}><BookOpen /> Read first<span className="hidden sm:inline">, no timer</span></Button>}
+            <Button variant="brand" className="flex-1 px-3 sm:flex-none sm:px-4" onClick={() => { const first = tasks[0]; if (first) startAndJump(first.id); }}>
               <Play /> {hasReading && <span className="hidden sm:inline">I've read, start first task</span>}<span className={hasReading ? "sm:hidden" : undefined}>{hasReading ? "Start first task" : "Start the first task"}</span>
             </Button>
           </div>
@@ -141,7 +147,7 @@ export function TaskTimerBar({
             </span>
           </p>
           {nextTask && (
-            <Button variant="brand" onClick={() => onStartTask(nextTask.id)}>
+            <Button variant="brand" onClick={() => startAndJump(nextTask.id)}>
               Start next task <ArrowRight />
             </Button>
           )}

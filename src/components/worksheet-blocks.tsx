@@ -3,6 +3,7 @@ import { RichText } from "@/components/rich-text";
 import { hasReadingHtml, lessonReadingHtml, lessonTableHtml, splitConceptReading, tablePictureIndices } from "@/lib/lesson-table";
 import { pictureLayoutClass, type PictureAlign as PictureAlignOf, type PictureSize as PictureSizeOf } from "@/lib/picture-layout";
 import {
+  ArrowUp,
   ChevronDown,
   ChevronUp,
   Download,
@@ -209,6 +210,12 @@ function FlashcardBlock({ block }: { block: Extract<WorksheetBlock, { kind: "fla
   );
 }
 
+/** Glides to a part of the lesson, or jumps straight there when motion is reduced. */
+export function jumpToLesson(selector: string) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelector(selector)?.scrollIntoView({ block: "start", behavior: reduce ? "instant" : "smooth" });
+}
+
 function ScavengerBlock({ block }: { block: Extract<WorksheetBlock, { kind: "scavenger" }> }) {
   const [found, setFound] = useState<number[]>([]);
   const [hints, setHints] = useState<number[]>([]);
@@ -221,9 +228,17 @@ function ScavengerBlock({ block }: { block: Extract<WorksheetBlock, { kind: "sca
   return (
     <>
       {block.title && <h2 className="font-display font-bold">{block.title}</h2>}
-      <p className="mt-3 max-w-2xl leading-relaxed text-foreground">
-        Look back at the reading and diagrams above to find each answer. Write a short note or a few keywords, then check your answer. This is not a memory test, you can look back as often as you like.
-      </p>
+      <div className="mt-3 max-w-2xl rounded-lg border border-primary/15 bg-background p-4">
+        <p className="font-semibold">How to hunt, pick what works for your brain</p>
+        <ul className="mt-2 grid list-disc gap-1 pl-5 leading-relaxed">
+          <li><strong>Read first, hunt after:</strong> read the guide above for the big picture, then come back and find the answers.</li>
+          <li><strong>Hunt as you read:</strong> look at the clues first, then note down each answer as you spot it in the reading.</li>
+        </ul>
+        <p className="mt-2 leading-relaxed">The reading and the hunt go together. This is an open-book hunt, not a memory test, so hop back to the reading as often as you like. A short note or a few keywords is enough.</p>
+        <Button variant="outline" size="sm" className="mt-3" onClick={() => jumpToLesson("[data-lesson-reading]")}>
+          <ArrowUp /> Hop up to the reading
+        </Button>
+      </div>
       {block.intro && <RichText className="mt-3 max-w-2xl leading-relaxed text-foreground/85" text={block.intro} />}
       {block.sources.length > 0 && (
         <div className="mt-5 rounded-lg border border-primary/10 bg-background p-4">
@@ -1853,7 +1868,7 @@ export function WorksheetBlocks({
         const taskDimmed = activeTaskId != null && isTask && !taskActive;
         const reference = keepReferenceVisible(blocks, index, selectedIndex);
         return (
-          <div key={block.id} data-lesson-reading={isReadingBlock(block) ? true : undefined} className="scroll-mt-64" onMouseEnter={() => focusMode && setActive(index)} onFocusCapture={() => focusMode && setActive(index)}>
+          <div key={block.id} data-lesson-reading={isReadingBlock(block) ? true : undefined} data-lesson-block={block.id} className="scroll-mt-40 sm:scroll-mt-64" onMouseEnter={() => focusMode && setActive(index)} onFocusCapture={() => focusMode && setActive(index)}>
             <BlockRenderer
               block={block}
               dim={!reference && ((focusMode && index !== active) || taskDimmed)}
