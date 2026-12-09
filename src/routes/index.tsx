@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import nadiaPortrait from "@/assets/nadia-portrait.jpg.asset.json";
 import { coverFor } from "@/lib/blog-fallbacks";
 import { listPublishedPosts } from "@/lib/blog.functions";
-import { billingOptions, POD_PRICE, type BillingKey } from "@/lib/course-pricing";
+import { billingOptions, type BillingKey } from "@/lib/course-pricing";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,14 +37,13 @@ const features = [
   { label: "Direct email support from Nadia", values: ["Included", "Included", "Included"] },
   { label: "Monthly learner and parent live Q&A", values: ["Included", "Included", "Included"] },
   { label: "Personal 20-minute one-to-one check-in", values: [null, "1 per module", "Included before starting"] },
-  { label: "Weekly one-hour live exam and study skills clinic", values: [null, null, "6 weekly clinics"] },
+  { label: "Weekly one-hour live exam and study skills clinic", values: [null, null, "Weekly throughout your study"] },
 ] as const;
 
 function Index() {
   const posts = Route.useLoaderData({ select: (data) => data?.posts ?? [] });
   const [billing, setBilling] = useState<BillingKey>("module");
   const selected = billingOptions[billing];
-  const podPlan = `Weekly Small Pod · ${POD_PRICE} for a 6-week module block`;
 
   return (
     <div>
@@ -131,10 +130,10 @@ function Index() {
           <PricingCard
             title="Weekly Small Pod"
             description="A calm live group with a maximum of four learners."
-            price={POD_PRICE}
-            priceNote={billing === "module" ? "One 6-week module block · £25 per week" : "Pods are booked one 6-week module block at a time"}
-            buttonLabel={`Join a 6-week pod · ${POD_PRICE}`}
-            plan={podPlan}
+            price={selected.pod.price}
+            priceNote={selected.pod.saving}
+            buttonLabel={selected.pod.action}
+            plan={`${selected.label}: Weekly Small Pod · ${selected.pod.price}`}
             planIndex={2}
             footer="Next cohorts: January 2027, with separate under-18 and adult nursing or Access to HE groups."
           />

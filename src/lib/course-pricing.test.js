@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { billingOptions, POD_PRICE } from "./course-pricing";
+import { billingOptions } from "./course-pricing";
 
 test("Pure Self-Paced costs £45 for one module", () => {
   expect(billingOptions.module.pure.price).toBe("£45");
@@ -25,6 +25,14 @@ test("the Supported full six-module course costs £350", () => {
   expect(billingOptions.year.supported.price).toBe("£350");
 });
 
-test("a six-week small pod block costs £150", () => {
-  expect(POD_PRICE).toBe("£150");
+test("Weekly Small Pod costs £150 for one module", () => {
+  expect(billingOptions.module.pod.price).toBe("£150");
+});
+
+test("the Weekly Small Pod two-module term pass costs £290", () => {
+  expect(billingOptions.term.pod.price).toBe("£290");
+});
+
+test("the Weekly Small Pod full six-module course costs £850", () => {
+  expect(billingOptions.year.pod.price).toBe("£850");
 });
