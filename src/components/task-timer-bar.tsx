@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowRight, BookOpen, Check, Pause, Play } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { jumpToLesson } from "@/components/worksheet-blocks";
 
@@ -51,13 +51,11 @@ export function TaskTimerBar({
   activeId,
   onStartTask,
   hasReading = false,
-  hasScavenger = false,
 }: {
   tasks: TimerTask[];
   activeId: string | null;
   onStartTask: (id: string) => void;
   hasReading?: boolean;
-  hasScavenger?: boolean;
 }) {
   const activeIndex = tasks.findIndex((task) => task.id === activeId);
   const activeTask = activeIndex >= 0 ? tasks[activeIndex] : undefined;
@@ -85,7 +83,7 @@ export function TaskTimerBar({
     return () => window.clearTimeout(timer);
   }, [running, secondsLeft]);
 
-  if (tasks.length === 0 && !hasReading && !hasScavenger) return null;
+  if (tasks.length === 0 && !hasReading) return null;
 
   const startAndJump = (id: string) => {
     onStartTask(id);
@@ -101,11 +99,11 @@ export function TaskTimerBar({
       className="overflow-hidden rounded-b-lg border border-primary/15 shadow-sm transition-colors duration-700"
       style={activeTask && !finished ? { backgroundColor: background, color: "var(--primary-foreground)" } : undefined}
     >
-      {(hasReading || hasScavenger || !activeTask) && (
+      {(hasReading || !activeTask) && (
         <div className="flex flex-wrap items-center gap-2 bg-card px-2 py-2 sm:px-4">
           {hasReading && <Button variant="outline" className="flex-1 px-3 sm:flex-none" onClick={() => jumpToLesson("[data-lesson-reading]")}><BookOpen /> Reading</Button>}
-          {hasScavenger && <Button variant="brand" className="h-auto min-h-10 min-w-0 flex-1 whitespace-normal px-3 sm:flex-none" onClick={() => jumpToLesson('[data-lesson-kind="scavenger"]')}><ArrowDown /> Hop to scavenger hunt</Button>}
-          {!activeTask && !hasScavenger && tasks.length > 0 && <Button variant="brand" className="flex-1 px-3 sm:flex-none" onClick={() => { const first = tasks[0]; if (first) startAndJump(first.id); }}><Play /> Start first task</Button>}
+          {!activeTask && tasks.length > 0 && <Button variant="brand" className="flex-1 px-3 sm:flex-none" onClick={() => { const first = tasks[0]; if (first) startAndJump(first.id); }}><Play /> Start first task</Button>}
+          {activeTask && !finished && nextTask && <Button variant="brand" className="flex-1 px-3 sm:flex-none" onClick={() => startAndJump(nextTask.id)}>Next task <ArrowRight /></Button>}
         </div>
       )}
 

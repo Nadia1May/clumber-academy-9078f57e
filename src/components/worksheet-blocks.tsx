@@ -15,6 +15,7 @@ import {
   Search,
   Sparkles,
   Wind,
+  ArrowDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -1878,6 +1879,11 @@ export function WorksheetBlocks({
               worksheet={worksheet}
               extraTime={extraTime}
             />
+            {isReadingBlock(block) && blocks.slice(index + 1).some((later) => later.kind === "scavenger") && (
+              <div className="mt-3 flex justify-end">
+                <Button variant="outline" onClick={() => jumpToLesson('[data-lesson-kind="scavenger"]')}><ArrowDown /> Hop to the scavenger hunt</Button>
+              </div>
+            )}
           </div>
         );
       })}

@@ -178,7 +178,7 @@ function WorksheetPage() {
         )}
         {(tasks.length > 0 || worksheet.blocks.some(isReadingBlock) || worksheet.blocks.some((block) => block.kind === "scavenger")) && (
           <div data-lesson-toolbar className="sticky top-16 z-40 bg-background">
-            <TaskTimerBar tasks={tasks} activeId={activeTaskId} onStartTask={setActiveTaskId} hasReading={worksheet.blocks.some(isReadingBlock)} hasScavenger={worksheet.blocks.some((block) => block.kind === "scavenger")} />
+            <TaskTimerBar tasks={tasks} activeId={activeTaskId} onStartTask={setActiveTaskId} hasReading={worksheet.blocks.some(isReadingBlock)} />
           </div>
         )}
 
