@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { DEFAULT_ADMIN_PASSCODE } from "@/lib/admin-config";
-import { buildStudentCode, mergeProgress, normaliseStudentCode } from "@/lib/student-codes";
+import { buildStudentCode, enrolmentLabel, mergeProgress, normaliseStudentCode } from "@/lib/student-codes";
 import type { LessonState } from "@/lib/worksheet-progress";
 
 export type StudentProgressRow = { worksheet_id: string; state: string; completed_at: string | null };
@@ -40,6 +40,30 @@ const studentSchema = z.object({
   active: z.boolean().default(true),
 });
 
+const originSchema = z.string().url().max(200);
+
+/** Emails the student their code and personal link. Returns false when there is no usable address or the send fails. */
+const sendWelcome = async (student: { name: string; email: string; code: string; modules: string[] }, origin: string, key: string) => {
+  if (!z.string().email().safeParse(student.email).success) return false;
+  try {
+    const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+    const result = await sendTemplateEmail("student-welcome", student.email, {
+      templateData: {
+        firstName: student.name.split(" ")[0] ?? student.name,
+        courses: student.modules.map(enrolmentLabel),
+        code: student.code,
+        link: `${new URL(origin).origin}/student-hub?code=${student.code}`,
+      },
+      idempotencyKey: key,
+      replyTo: "clumberacademy@gmail.com",
+    });
+    return result.sent;
+  } catch (error) {
+    console.error("Student welcome email failed", error);
+    return false;
+  }
+};
+
 const stateSchema = z.enum(["viewed", "completed"]);
 const codeSchema = z.string().min(1).max(60);
 
@@ -62,8 +86,8 @@ export const adminListStudents = createServerFn({ method: "POST" })
   });
 
 export const adminSaveStudent = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => z.object({ passcode: z.string(), student: studentSchema, newCode: z.boolean().default(false) }).parse(data))
-  .handler(async ({ data }): Promise<{ id: string; code: string }> => {
+  .inputValidator((data: unknown) => z.object({ passcode: z.string(), student: studentSchema, newCode: z.boolean().default(false), origin: originSchema.optional() }).parse(data))
+  .handler(async ({ data }): Promise<{ id: string; code: string; emailed: boolean }> => {
     checkPasscode(data.passcode);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { id, ...fields } = data.student;
@@ -71,12 +95,27 @@ export const adminSaveStudent = createServerFn({ method: "POST" })
       const query = id
         ? supabaseAdmin.from("students").update(data.newCode ? { ...fields, code: newCode() } : fields).eq("id", id)
         : supabaseAdmin.from("students").insert({ ...fields, code: newCode() });
-      const { data: row, error } = await query.select("id, code").single();
-      if (row) return row;
+      const { data: row, error } = await query.select("id, code, name, email, modules").single();
+      if (row) {
+        // A brand-new student gets their welcome email straight away; later edits never resend it by themselves.
+        const emailed = !id && data.origin ? await sendWelcome(row, data.origin, `student-welcome-${row.id}-${row.code}`) : false;
+        return { id: row.id, code: row.code, emailed };
+      }
       // 23505: the random code is already taken, so try another one.
       if (error?.code !== "23505") break;
     }
     throw new Error("Could not save this student");
+  });
+
+/** Sends the welcome email again, for example after replacing a code or adding a module. */
+export const adminSendStudentWelcome = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => z.object({ passcode: z.string(), id: z.string().uuid(), origin: originSchema }).parse(data))
+  .handler(async ({ data }) => {
+    checkPasscode(data.passcode);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: student } = await supabaseAdmin.from("students").select("id, code, name, email, modules").eq("id", data.id).maybeSingle();
+    if (!student) throw new Error("Student not found");
+    return { sent: await sendWelcome(student, data.origin, `student-welcome-${student.id}-${student.code}-${Math.floor(Date.now() / 60000)}`) };
   });
 
 export const adminDeleteStudent = createServerFn({ method: "POST" })

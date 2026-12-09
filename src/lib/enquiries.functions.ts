@@ -63,3 +63,48 @@ export const submitConsultationEnquiry = createServerFn({ method: 'POST' })
 
     return { ok: true as const }
   })
+
+const enrolmentRequestSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(200),
+  studentName: z.string().trim().max(120).default(''),
+  enrolment: z.string().trim().min(1).max(80),
+  message: z.string().trim().max(2000).default(''),
+})
+
+/** A family asking to join a course or module. It only tells Nadia: nothing unlocks until she adds the student. */
+export const submitEnrolmentRequest = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) => enrolmentRequestSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { ENROLMENT_OPTIONS } = await import('@/lib/student-codes')
+    const course = ENROLMENT_OPTIONS.find((option) => option.id === data.enrolment)?.label
+    if (!course) throw new Error('Unknown course')
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+
+    const { data: row, error } = await supabaseAdmin
+      .from('consultation_enquiries')
+      .insert({
+        name: data.name,
+        email: data.email,
+        learner_stage: data.studentName ? `Student: ${data.studentName}` : null,
+        subject_focus: `Enrolment request: ${course}`,
+        message: data.message || `Would like to enrol on ${course}.`,
+      })
+      .select('id')
+      .single()
+    if (error) throw new Error('Could not save request')
+
+    try {
+      const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')
+      const result = await sendTemplateEmail('enrolment-request', 'clumberacademy@gmail.com', {
+        templateData: { name: data.name, email: data.email, studentName: data.studentName, course, message: data.message },
+        idempotencyKey: `enrolment-request-${row.id}`,
+        replyTo: data.email,
+      })
+      if (result.sent) await supabaseAdmin.from('consultation_enquiries').update({ emailed: true }).eq('id', row.id)
+    } catch (err) {
+      console.error('Enrolment request notification failed', err)
+    }
+
+    return { ok: true as const }
+  })

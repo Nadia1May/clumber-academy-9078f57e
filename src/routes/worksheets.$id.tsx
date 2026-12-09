@@ -10,6 +10,7 @@ import { TaskTimerBar } from "@/components/task-timer-bar";
 import { getPublishedWorksheet, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { readWorksheetProgress, writeWorksheetState } from "@/lib/worksheet-progress";
 import { readStudentAccount, saveLessonForStudent, STUDENT_ACCOUNT_EVENT } from "@/lib/student-account";
+import { EnrolRequestBox } from "@/components/enrol-request-box";
 import { StudentCodeBox } from "@/components/student-code-box";
 import { lessonEnrolment } from "@/lib/lesson-access";
 import { enrolmentLabel } from "@/lib/student-codes";
@@ -158,10 +159,11 @@ function WorksheetPage() {
       {locked && (
         <div className="mx-auto max-w-4xl px-6">
           <div className="mt-8 rounded-2xl card-surface p-6">
-            <h2 className="flex items-center gap-2 font-display font-bold"><Lock className="size-6 shrink-0 text-secondary" /> This lesson opens with your access code</h2>
+            <h2 className="flex items-center gap-2 font-display font-bold"><Lock className="size-6 shrink-0 text-secondary" /> This lesson is part of a paid course</h2>
             <p className="mt-3">It is part of {enrolmentLabel(lessonEnrolment(worksheet) ?? "")}. The first lesson of every course, the revision cards and the interactive labs are free for everyone to try.</p>
-            <p className="mt-3 text-muted-foreground">If you have already saved a code and still see this, your code does not include this course or module yet. Message Nadia and she can add it.</p>
-            <div className="mt-5"><StudentCodeBox /></div>
+            <p className="mt-3 text-muted-foreground">To carry on, ask to enrol and Nadia will email you. If you already have a code and still see this, it does not include this course or module yet, so message Nadia and she can add it.</p>
+            {lessonEnrolment(worksheet) && <div className="mt-5"><EnrolRequestBox enrolment={lessonEnrolment(worksheet) ?? ""} courseLabel={enrolmentLabel(lessonEnrolment(worksheet) ?? "")} /></div>}
+            <div className="mt-4"><StudentCodeBox /></div>
             <Button asChild variant="outline" className="mt-5"><Link to="/student-hub"><ArrowLeft /> Back to the Student Hub</Link></Button>
           </div>
         </div>

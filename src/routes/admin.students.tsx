@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Copy, Link2, Loader2, Plus, Printer, RefreshCw, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Copy, Link2, Loader2, Mail, Plus, Printer, RefreshCw, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getStoredAdminPasscode } from "@/lib/admin-config";
 import { ENROLMENT_OPTIONS, enrolmentLabel } from "@/lib/student-codes";
 import { guidedTimeLabel } from "@/lib/lesson-access";
-import { adminDeleteStudent, adminListStudents, adminSaveStudent, type Student } from "@/lib/students.functions";
+import { adminDeleteStudent, adminListStudents, adminSaveStudent, adminSendStudentWelcome, type Student } from "@/lib/students.functions";
 import { adminListWorksheets } from "@/lib/worksheets.functions";
 
 export const Route = createFileRoute("/admin/students")({
@@ -36,6 +36,7 @@ function AdminStudents() {
   const list = useServerFn(adminListStudents);
   const save = useServerFn(adminSaveStudent);
   const remove = useServerFn(adminDeleteStudent);
+  const sendWelcome = useServerFn(adminSendStudentWelcome);
   const listLessons = useServerFn(adminListWorksheets);
   const [students, setStudents] = useState<Student[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -77,10 +78,10 @@ function AdminStudents() {
     if (!draft.name.trim()) { toast.error("Add the student's name first"); return; }
     setBusy(true);
     try {
-      const saved = await save({ data: { passcode: getStoredAdminPasscode(), student: draft, newCode } });
+      const saved = await save({ data: { passcode: getStoredAdminPasscode(), student: draft, newCode, origin: window.location.origin } });
       setDraft({ ...draft, id: saved.id });
       await load();
-      toast.success(newCode ? `New code: ${saved.code}` : draft.id ? "Student saved" : `Student added. Their code is ${saved.code}`);
+      toast.success(newCode ? `New code: ${saved.code}` : draft.id ? "Student saved" : `Student added. Their code is ${saved.code}. ${saved.emailed ? `Welcome email sent to ${draft.email}` : draft.email ? "The welcome email did not send, try the button on their page" : "No email saved, so no welcome email was sent"}`);
     } catch { toast.error("Could not save this student"); }
     finally { setBusy(false); }
   };
@@ -122,13 +123,22 @@ function AdminStudents() {
         <Button variant="outline" size="sm" onClick={() => void copy(current.code, "Code")}><Copy /> Copy code</Button>
         <Button variant="outline" size="sm" onClick={() => void copy(hubLink, "Link")}><Link2 /> Copy personal link</Button>
         <Button variant="outline" size="sm" disabled={busy} onClick={() => { if (window.confirm("Replace this code? The old code stops working straight away.")) void submit(true); }}><RefreshCw /> Replace code</Button>
+        {current.email && <Button variant="outline" size="sm" disabled={busy} onClick={async () => {
+          if (!window.confirm(`Send the welcome email with this code and link to ${current.email}?`)) return;
+          setBusy(true);
+          try {
+            const { sent } = await sendWelcome({ data: { passcode: getStoredAdminPasscode(), id: current.id, origin: window.location.origin } });
+            if (sent) toast.success(`Welcome email sent to ${current.email}`); else toast.error("The email did not send. Check the address and try again");
+          } catch { toast.error("The email did not send"); }
+          finally { setBusy(false); }
+        }}><Mail /> Send welcome email</Button>}
       </div>
     </div>}
 
     <div className="mt-5 grid gap-4 rounded-2xl card-surface p-5 sm:grid-cols-2">
       <div className="grid gap-2"><Label htmlFor="student-name">Student name</Label><Input id="student-name" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></div>
       <div className="grid gap-2"><Label htmlFor="student-parent">Parent or carer name</Label><Input id="student-parent" value={draft.parent_name} onChange={(event) => setDraft({ ...draft, parent_name: event.target.value })} /></div>
-      <div className="grid gap-2 sm:col-span-2"><Label htmlFor="student-email">Email</Label><Input id="student-email" type="email" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} /></div>
+      <div className="grid gap-2 sm:col-span-2"><Label htmlFor="student-email">Email</Label><Input id="student-email" type="email" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} /><p className="text-sm text-muted-foreground">{draft.id ? "Saving changes does not email them again. Use Send welcome email above if they need their code and link again." : "A welcome email with their code and personal link goes to this address when you add the student."}</p></div>
       <fieldset className="grid gap-2 sm:col-span-2">
         <legend className="text-sm font-medium">Unlocked courses and modules</legend>
         {ENROLMENT_OPTIONS.map((option) => <label key={option.id} className="flex min-h-11 items-center gap-3">
