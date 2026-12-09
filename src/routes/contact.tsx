@@ -9,6 +9,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { submitConsultationEnquiry } from "@/lib/enquiries.functions";
 
 export const Route = createFileRoute("/contact")({
+  validateSearch: (search: Record<string, unknown>): { plan?: string } => ({
+    ...(typeof search["plan"] === "string" && search["plan"].length < 160 ? { plan: search["plan"] } : {}),
+  }),
   head: () => ({ meta: [
     { title: "Book a Free Consultation | Clumber Academy" },
     { name: "description", content: "Contact Nadia at Clumber Academy to discuss online KS3, GCSE Science, A-Level Biology or study skills support." },
@@ -27,6 +30,7 @@ const steps = [
 
 function ContactPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const { plan } = Route.useSearch();
   const sendEnquiry = useServerFn(submitConsultationEnquiry);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -60,33 +64,35 @@ function ContactPage() {
       <div className="grid gap-5 md:grid-cols-12">
         <div className="flex flex-col justify-between rounded-lg bg-primary p-8 text-primary-foreground md:col-span-7 md:p-12">
           <div>
-            <p className="text-xs text-secondary-tint">Book your Free Consultation</p>
-            <h1 className="mt-4 font-extrabold">Let’s find the right kind of support.</h1>
+            <p className="text-sm text-secondary-tint">{plan ? "Course enrolment" : "Book your free consultation"}</p>
+            <h1 className="mt-4 font-extrabold">{plan ? "Let's get your course place sorted." : "Let's find the right kind of support."}</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-primary-foreground/75">
-              Share the learner’s age, subject and what currently feels difficult. There is no pressure to decide anything before we talk.
+              {plan ? "Send your request to Nadia. She will reply with the payment details, then create your personal student link and access code after payment." : "Share the learner's age, subject and what currently feels difficult. There is no pressure to decide anything before we talk."}
             </p>
           </div>
 
           {status === "sent" ? (
             <div className="mt-10 rounded-md bg-primary-foreground/10 p-6">
               <CheckCircle2 className="size-7 text-secondary-tint" />
-              <p className="mt-3 font-display text-xl font-bold">Thank you, your enquiry is with Nadia.</p>
+              <p className="mt-3 font-display text-xl font-bold">Thank you, your {plan ? "enrolment request" : "enquiry"} is with Nadia.</p>
               <p className="mt-2 text-primary-foreground/75">You will usually hear back within a couple of days. If it is easier, you can also email clumberacademy@gmail.com directly.</p>
               <Button variant="brand" className="mt-6" onClick={() => setStatus("idle")}>Send another enquiry</Button>
             </div>
           ) : (
             <form onSubmit={onSubmit} className="mt-10 grid gap-5" noValidate={false}>
+              {plan && <p className="rounded-xl border border-primary-foreground/20 bg-primary-foreground/10 p-4 text-primary-foreground/85">Your enquiry is for <strong className="text-primary-foreground">{plan}</strong>. Nadia will reply with the next steps, and nothing is unlocked before payment.</p>}
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field id="name" label="Your name" required />
                 <Field id="email" label="Email address" type="email" required />
                 <Field id="phone" label="Phone (optional)" type="tel" />
                 <Field id="learner_stage" label="Year group or level" placeholder="e.g. Year 9, GCSE, A-Level" />
               </div>
-              <Field id="subject_focus" label="Subject or area of focus" placeholder="e.g. GCSE Biology, study skills" />
+              <Field id="subject_focus" label="Course or area of focus" placeholder="e.g. GCSE Biology, study skills" defaultValue={plan ?? ""} />
               <Field id="preferred_times" label="Days or times that usually work" placeholder="e.g. weekday evenings" />
               <div className="grid gap-2">
                 <Label htmlFor="message" className="text-primary-foreground/85">What would you like help with?</Label>
                 <Textarea id="message" name="message" required rows={5}
+                  defaultValue={plan ? `I'd like to ask about ${plan}. Please send me the enrolment details.` : ""}
                   placeholder="Tell me a little about the learner and what currently feels difficult."
                   className="border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/45" />
               </div>
@@ -94,7 +100,7 @@ function ContactPage() {
                 <p className="text-secondary-tint">Sorry, that did not send. Please try again, or email clumberacademy@gmail.com.</p>
               )}
               <Button type="submit" variant="brand" size="lg" className="w-fit" disabled={status === "sending"}>
-                {status === "sending" ? "Sending…" : "Send my enquiry"}
+                {status === "sending" ? "Sending…" : plan ? "Send my enrolment request" : "Send my enquiry"}
               </Button>
               <p className="text-sm text-primary-foreground/60">Your details are only used to reply to your enquiry.</p>
             </form>
@@ -121,11 +127,11 @@ function ContactPage() {
   );
 }
 
-function Field({ id, label, type = "text", required, placeholder }: { id: string; label: string; type?: string; required?: boolean; placeholder?: string }) {
+function Field({ id, label, type = "text", required, placeholder, defaultValue = "" }: { id: string; label: string; type?: string; required?: boolean; placeholder?: string; defaultValue?: string }) {
   return (
     <div className="grid gap-2">
       <Label htmlFor={id} className="text-primary-foreground/85">{label}</Label>
-      <Input id={id} name={id} type={type} required={required} placeholder={placeholder}
+      <Input id={id} name={id} type={type} required={required} placeholder={placeholder} defaultValue={defaultValue}
         className="border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/45" />
     </div>
   );

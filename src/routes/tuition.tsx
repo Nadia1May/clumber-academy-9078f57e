@@ -7,14 +7,14 @@ export const Route = createFileRoute("/tuition")({
     { title: "Online Science Tuition & Pricing | Clumber Academy" },
     { name: "description", content: "KS3 and GCSE Science tuition, and A-Level Biology tuition with Nadia, tailored for neurodivergent and home-educated learners." },
     { property: "og:title", content: "Tuition & Pricing | Clumber Academy" },
-    { property: "og:description", content: "Personalised online science tuition from £40 per hour." },
+    { property: "og:description", content: "Strictly limited one-to-one science tuition from £45 per hour." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "canonical", href: "/tuition" }] }),
   component: TuitionPage,
 });
 
 const services = [
-  { icon: FlaskConical, badge: "Combined & Triple Science", title: "KS3 and GCSE Science", price: "£40/hour", text: "Specialist 1-on-1 tuition covering Biology, Chemistry, and Physics. Designed for neurodivergent and home-educated learners who thrive with visual explanations, calm pacing, and zero pressure. Includes practical executive function support: revision schedules, note organisation, and gentle study routines tailored to how your brain works." },
+  { icon: FlaskConical, badge: "Strictly limited availability", title: "KS3 and GCSE Science", price: "£45/hour", text: "Specialist 1-on-1 tuition covering Biology, Chemistry, and Physics. Designed for neurodivergent and home-educated learners who thrive with visual explanations, calm pacing, and zero pressure. Includes practical executive function support: revision schedules, note organisation, and gentle study routines tailored to how your brain works." },
   { icon: BookOpen, badge: "Postgraduate Specialist", title: "A-Level Biology Tuition", price: "£55/hour", text: "Targeted support with complex biochemical pathways, required practicals, and mark-scheme essay technique, led by Nadia May (MRes in Cancer Biology). Includes advanced study mentoring: active recall systems, time management, and anxiety-free exam preparation." },
 ];
 
