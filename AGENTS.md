@@ -37,4 +37,4 @@
 - Render prices only through CoursePricing on /courses to keep one pricing source.
 - Free study keeps separate saved filters and all cards; enrolled study scopes resources to its course, preserving the paid profile.
 - SiteShell has one top bar, docked lesson controls and StudentHubDoor; saved codes skip the doors.
-- RAG sheets render through ConfidenceTracker; iGCSE and KS3 build theirs from published lesson objectives, so no separate spec file is kept and ratings share the "<code>#<index>" keys.
+- RAG sheets render through ConfidenceTracker; iGCSE and KS3 build theirs from lesson objectives.
