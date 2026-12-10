@@ -3,16 +3,13 @@ import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { StudentHubDoor } from "@/components/student-hub-door";
-import { FREE_SAMPLE_LESSON_ID } from "@/lib/lesson-access";
 import leafLogo from "@/assets/leaf-logo.png.asset.json";
 
 const links = [
   { to: "/", label: "Home" },
-  { to: "/courses", label: "Courses" },
-  { to: "/worksheets/$id", id: FREE_SAMPLE_LESSON_ID, label: "Free lesson" },
+  { to: "/courses", label: "Courses & pricing" },
   { to: "/revision", label: "Revision & Labs" },
   { to: "/tuition", label: "1:1 tuition" },
-  { to: "/", hash: "about", label: "About" },
   { to: "/blog", label: "Blog" },
 ] as const;
 
@@ -67,7 +64,5 @@ type NavigationItem = (typeof links)[number];
 
 function MobileNavigationLink({ link, close }: { link: NavigationItem; close: () => void }) {
   const className = "flex min-h-12 items-center rounded-xl border-2 border-primary/20 px-4 font-semibold transition hover:border-primary/60";
-  if (link.to === "/worksheets/$id") return <Link to={link.to} params={{ id: link.id }} onClick={close} className={className}>{link.label}</Link>;
-  if ("hash" in link) return <Link to={link.to} hash={link.hash} onClick={close} className={className}>{link.label}</Link>;
   return <Link to={link.to} onClick={close} className={className} activeProps={{ className: "border-secondary bg-secondary text-secondary-foreground" }}>{link.label}</Link>;
 }
