@@ -10,7 +10,21 @@ describe("lesson access", () => {
   it("locks lesson 1.2 onwards behind the module", () => {
     expect(lessonEnrolment(igcse("Cells and tissues", "1.2"))).toBe("igcse-human-biology:1");
     expect(lessonEnrolment(igcse("Biological molecules", "1.1"))).toBe("igcse-human-biology:1");
-    expect(lessonEnrolment(igcse("Respiration", "1.1"))).toBe("igcse-human-biology:2");
+    expect(lessonEnrolment(igcse("Respiration", "1.1"))).toBe("igcse-human-biology:3");
+  });
+  it("maps lessons to all six paid modules", () => {
+    const topics = ["Cells and tissues", "Nutrition and digestion", "Respiration", "Homeostasis and the kidneys", "Reproduction and genetics", "Microorganisms and disease"];
+    topics.forEach((topic, index) => {
+      const module = `igcse-human-biology:${index + 1}`;
+      expect(lessonEnrolment(igcse(topic, "1.2"))).toBe(module);
+      expect(lessonUnlocked(igcse(topic, "1.2"), [module])).toBe(true);
+      expect(lessonUnlocked(igcse(topic, "1.2"), [])).toBe(false);
+    });
+  });
+  it("preserves every topic opened by the existing Module 1 enrolment", () => {
+    for (const topic of ["Cells and tissues", "Biological molecules", "Movement across membranes", "Bones and muscles"]) {
+      expect(lessonUnlocked(igcse(topic, "1.2"), ["igcse-human-biology:1"])).toBe(true);
+    }
   });
   it("opens a locked lesson only for a student enrolled on its module", () => {
     expect(lessonUnlocked(igcse("Cells and tissues", "1.2"), [])).toBe(false);

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Fix Student Hub Close contrast, confirm the access-code label and align Human Biology with six modules while preserving existing Module 1 access.
+
 - [x] Include a free 20-minute consultation for every option, retain per-module check-ins for Supported and Pod only, and use personal check-ins without an email promise.
 
 - [x] Add optional target exam month and year to both enquiry forms and emails; clarify Pod weekly sessions and per-module individual check-ins.

@@ -54,15 +54,18 @@ export const COURSES: Course[] = [
   {
     id: "igcse-human-biology",
     title: "Pearson Edexcel iGCSE Human Biology",
-    blurb: "Specification 4HB1, in three modules. A good fit for home education and adults returning to study.",
+    blurb: "Specification 4HB1, in six modules. A good fit for home education and adults returning to study.",
     subtitle: "Specification 4HB1. 100% written assessment, with no practical lab endorsement required. You sit the written papers as a private candidate at an exam centre.",
     level: "iGCSE Human Biology",
     board: "Edexcel",
     triple: false,
     modules: [
       { title: "The Machinery of Life", topics: ["Cells and tissues", "Biological molecules", "Movement across membranes", "Bones and muscles"] },
-      { title: "Systems, Fuel & Coordination", topics: ["Nervous and hormonal coordination", "Nutrition and digestion", "Respiration", "Gas exchange", "Internal transport"] },
-      { title: "Balance, Continuity & Defence", topics: ["Homeostasis and the kidneys", "Reproduction and genetics", "Microorganisms and disease"] },
+      { title: "Nutrition and Digestion", topics: ["Nutrition and digestion"] },
+      { title: "Respiration, Gas Exchange & Transport", topics: ["Respiration", "Gas exchange", "Internal transport"] },
+      { title: "Coordination & Homeostasis", topics: ["Nervous and hormonal coordination", "Homeostasis and the kidneys"] },
+      { title: "Reproduction & Genetics", topics: ["Reproduction and genetics"] },
+      { title: "Microorganisms & Disease", topics: ["Microorganisms and disease"] },
     ],
   },
 ];

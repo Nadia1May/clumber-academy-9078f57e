@@ -54,7 +54,7 @@ export function StudentHubDoor({ children, onNavigate }: { children: (open: () =
             <h2 id="hub-door-title" className="font-display text-2xl font-extrabold sm:text-3xl">Welcome to the Student Hub</h2>
             <p className="mt-1 text-primary-foreground/80">Pick the door that fits you today.</p>
           </div>
-          <Button variant="outline" onClick={close}><X /> Close</Button>
+          <Button variant="outline" className="text-primary" onClick={close}><X /> Close</Button>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className={card}>

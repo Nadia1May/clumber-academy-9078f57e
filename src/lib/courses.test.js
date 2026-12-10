@@ -15,8 +15,16 @@ describe("courses", () => {
   });
   it("offers the three launch courses", () =>
     expect(COURSES.map((c) => c.title)).toEqual(["KS3 Science", "AQA Triple Science", "Pearson Edexcel iGCSE Human Biology"]));
-  it("splits iGCSE Human Biology into three modules", () =>
-    expect(courseById("igcse-human-biology").modules).toHaveLength(3));
+  it("splits iGCSE Human Biology into six modules without losing or duplicating topics", () => {
+    const modules = courseById("igcse-human-biology").modules;
+    expect(modules).toHaveLength(6);
+    expect(modules.every((module) => module.topics.length > 0)).toBe(true);
+    expect(modules.flatMap((module) => module.topics).sort()).toEqual([
+      "Cells and tissues", "Biological molecules", "Movement across membranes", "Bones and muscles",
+      "Nervous and hormonal coordination", "Nutrition and digestion", "Respiration", "Gas exchange",
+      "Internal transport", "Homeostasis and the kidneys", "Reproduction and genetics", "Microorganisms and disease",
+    ].sort());
+  });
   it("remembers the course, board and time preference when a course is chosen", () =>
     expect(profileForCourse(courseById("aqa-triple-science"), { level: "KS3 Science", year: "Year 7", board: "All Boards", extraTime: "25" }))
       .toEqual({ level: "GCSE Science", board: "AQA", course: "aqa-triple-science", year: "", extraTime: "25" }));
