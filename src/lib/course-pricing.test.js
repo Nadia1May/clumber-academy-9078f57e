@@ -1,6 +1,18 @@
 import { expect, test } from "bun:test";
 import { billingOptions, supportAllowances } from "./course-pricing";
 
+test("every option includes a free 20-minute consultation before starting", () => {
+  expect(supportAllowances.pure.consultationMinutes).toBe(20);
+  expect(supportAllowances.supported.consultationMinutes).toBe(20);
+  expect(supportAllowances.pod.consultationMinutes).toBe(20);
+});
+
+test("only Supported and Pod have a 20-minute one-to-one check-in per module", () => {
+  expect(supportAllowances.pure.checkInMinutesPerModule).toBe(0);
+  expect(supportAllowances.supported.checkInMinutesPerModule).toBe(20);
+  expect(supportAllowances.pod.checkInMinutesPerModule).toBe(20);
+});
+
 test("Pod includes one bookable 20-minute individual check-in per module", () => {
   expect(supportAllowances.pod.checkInMinutesPerModule).toBe(20);
 });
