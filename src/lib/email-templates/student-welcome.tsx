@@ -58,7 +58,7 @@ export const template = {
   subject: 'Welcome to Clumber Academy, here is your access code',
   previewData: {
     firstName: 'Sam',
-    courses: ['Pearson Edexcel iGCSE Human Biology, Module 1: The Machinery of Life'],
+    courses: ['Pearson Edexcel iGCSE Human Biology, Module 1: Cells & Biological Molecules'],
     code: 'FOX-MAPLE-4821',
     link: 'https://clumberacademy.co.uk/student-hub?code=FOX-MAPLE-4821',
   },

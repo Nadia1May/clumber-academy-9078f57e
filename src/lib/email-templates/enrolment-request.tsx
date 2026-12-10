@@ -58,7 +58,7 @@ export const template = {
     name: 'Alex Patel',
     email: 'alex@example.com',
     studentName: 'Sam',
-    course: 'Pearson Edexcel iGCSE Human Biology, Module 1: The Machinery of Life',
+    course: 'Pearson Edexcel iGCSE Human Biology, Module 1: Cells & Biological Molecules',
     message: 'Sam loved the first lesson and would like to carry on.',
   },
 } satisfies TemplateEntry

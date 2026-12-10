@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { StudentHubDoor } from "@/components/student-hub-door";
+import { IGCSE_FIRST_LESSON_ID } from "@/lib/course-pricing";
 import leafLogo from "@/assets/leaf-logo.png.asset.json";
 
 const links = [
@@ -27,6 +28,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
+            <Button asChild variant="calm" className="hidden md:inline-flex"><Link to="/worksheets/$id" params={{ id: IGCSE_FIRST_LESSON_ID }}>Try free lesson</Link></Button>
             <StudentHubDoor>{(start) => <Button variant="brand" className="hidden sm:inline-flex" onClick={start}>Student Hub</Button>}</StudentHubDoor>
             <Button variant="outline" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>
               {open ? <X /> : <Menu />}<span>Menu</span>

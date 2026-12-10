@@ -60,12 +60,12 @@ export const COURSES: Course[] = [
     board: "Edexcel",
     triple: false,
     modules: [
-      { title: "The Machinery of Life", topics: ["Cells and tissues", "Biological molecules", "Movement across membranes", "Bones and muscles"] },
-      { title: "Nutrition and Digestion", topics: ["Nutrition and digestion"] },
-      { title: "Respiration, Gas Exchange & Transport", topics: ["Respiration", "Gas exchange", "Internal transport"] },
+      { title: "Cells & Biological Molecules", topics: ["Cells and tissues", "Biological molecules"] },
+      { title: "Membranes & Movement", topics: ["Movement across membranes", "Bones and muscles"] },
+      { title: "Nutrition & Respiration", topics: ["Nutrition and digestion", "Respiration"] },
+      { title: "Gas Exchange & Transport", topics: ["Gas exchange", "Internal transport"] },
       { title: "Coordination & Homeostasis", topics: ["Nervous and hormonal coordination", "Homeostasis and the kidneys"] },
-      { title: "Reproduction & Genetics", topics: ["Reproduction and genetics"] },
-      { title: "Microorganisms & Disease", topics: ["Microorganisms and disease"] },
+      { title: "Reproduction & Disease", topics: ["Reproduction and genetics", "Microorganisms and disease"] },
     ],
   },
 ];

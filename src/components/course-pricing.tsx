@@ -5,14 +5,20 @@ import { Button } from "@/components/ui/button";
 import { billingOptions, supportAllowances, type BillingKey } from "@/lib/course-pricing";
 
 const features = [
-  { label: "Interactive lessons, labs, revision cards and student portal", values: ["Included", "Included", "Included"] },
-  { label: "Direct email support from Nadia", values: ["Included", "Included", "Included"] },
-  { label: "Monthly learner and parent live Q&A", values: ["Included", "Included", "Included"] },
-  { label: "Free 20-minute consultation before starting", values: [supportAllowances.pure.consultationMinutes ? "Included" : null, supportAllowances.supported.consultationMinutes ? "Included" : null, supportAllowances.pod.consultationMinutes ? "Included" : null] },
-  { label: "Bookable 20-minute one-to-one check-in per module", values: [supportAllowances.pure.checkInMinutesPerModule ? "Included" : null, supportAllowances.supported.checkInMinutesPerModule ? "Included" : null, supportAllowances.pod.checkInMinutesPerModule ? "Included" : null] },
+  { label: "All lessons, labs and revision cards", values: ["Included", "Included", "Included"] },
+  { label: "Email support from Nadia", values: ["Included", "Included", "Included"] },
+  { label: "Monthly live Q&A", values: ["Included", "Included", "Included"] },
+  { label: "Free 20-minute consultation", values: [supportAllowances.pure.consultationMinutes ? "Included" : null, supportAllowances.supported.consultationMinutes ? "Included" : null, supportAllowances.pod.consultationMinutes ? "Included" : null] },
+  { label: "20-minute one-to-one per module", values: [supportAllowances.pure.checkInMinutesPerModule ? "Included" : null, supportAllowances.supported.checkInMinutesPerModule ? "Included" : null, supportAllowances.pod.checkInMinutesPerModule ? "Included" : null] },
   { label: "Personal check-ins", values: [null, "Included", "Included"] },
-  { label: "Personal roadmap towards your target finish or exam date", values: [null, "Included", "Included"] },
-  { label: "Weekly 1-hour live exam & study skills clinic", values: [null, null, supportAllowances.pod.weeklyGroupMinutes ? "Weekly throughout your study" : null] },
+  { label: "Personal roadmap to your exam date", values: [null, "Included", "Included"] },
+  { label: "Weekly 1-hour live group clinic", values: [null, null, supportAllowances.pod.weeklyGroupMinutes ? "Included" : null] },
+] as const;
+
+const enrolSteps = [
+  ["Send an enrolment enquiry", "Pick your option and tell Nadia a little about you."],
+  ["Get the details by email", "Nadia replies with everything you need, including bank transfer details."],
+  ["Start learning", "Once payment arrives, your personal code unlocks your course."],
 ] as const;
 
 /** The ways-to-learn price comparison, with its own module, term and full course switch. */
@@ -22,9 +28,14 @@ export function CoursePricing() {
   return (
     <section id="prices" className="mx-auto max-w-7xl scroll-mt-28 px-5 py-16 sm:px-6 sm:py-20">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div><SectionHeading label="Ways to learn" title="Choose the support that fits your life" /><p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">Every option includes the same complete course content. Add personal or live group support only when it is useful to you.</p></div>
-          <p className="max-w-sm rounded-2xl border border-primary/15 bg-card px-5 py-4 text-sm leading-relaxed text-muted-foreground">Enrolment starts with a request to Nadia. Your course opens after payment, with a personal link and access code.</p>
+          <div><SectionHeading label="Ways to learn" title="Choose the support that fits your life" /><p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">Every option includes the same complete course content.</p></div>
         </div>
+
+        <ol aria-label="How enrolment works" className="mt-8 grid gap-3 sm:grid-cols-3">
+          {enrolSteps.map(([title, text], index) => (
+            <li key={title} className="flex items-start gap-3 rounded-2xl border border-primary/15 bg-card p-4"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary font-display font-bold text-secondary-foreground" aria-hidden="true">{index + 1}</span><div><p className="font-semibold">{title}</p><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p></div></li>
+          ))}
+        </ol>
 
         <div className="mt-9 rounded-2xl border border-primary/15 bg-card p-2 shadow-card" role="group" aria-label="Choose course length">
           <div className="grid gap-2 sm:grid-cols-3">
@@ -38,7 +49,7 @@ export function CoursePricing() {
         <div className="mt-5 grid items-stretch gap-5 lg:grid-cols-3">
           <PricingCard
             title="Pure Self-Paced"
-            description="Complete course access and email help, with a free 20-minute consultation before you start."
+            description="The complete course with email help."
             price={selected.pure.price}
             priceNote={selected.pure.saving}
             buttonLabel={selected.pure.action}
@@ -47,7 +58,7 @@ export function CoursePricing() {
           />
           <PricingCard
             title="Supported Self-Paced"
-            description="Everything in Pure, plus a 20-minute one-to-one check-in per module, personal check-ins and a plan towards your target date."
+            description="Everything in Pure, plus one-to-one check-ins and a personal plan."
             price={selected.supported.price}
             priceNote={selected.supported.saving}
             buttonLabel={selected.supported.action}
@@ -57,7 +68,7 @@ export function CoursePricing() {
           />
           <PricingCard
             title="Weekly Small Pod"
-            description="A calm live group with a maximum of four learners, one weekly hour together and a bookable 20-minute one-to-one check-in per module."
+            description="A calm live group of up to four, meeting weekly."
             price={selected.pod.price}
             priceNote={selected.pod.saving}
             buttonLabel={selected.pod.action}
@@ -82,7 +93,7 @@ function PricingCard({ title, description, price, priceNote, buttonLabel, plan, 
       <ul className="mt-6 flex-1 border-t border-primary/15">
         {features.map((feature) => {
           const value = feature.values[planIndex];
-          return <li key={feature.label} className="grid grid-cols-[1fr_auto] items-start gap-4 border-b border-primary/10 py-4"><span className="leading-relaxed">{feature.label}</span>{value ? <span className="flex items-center gap-1 text-right text-sm font-semibold text-primary"><Check className="size-5 shrink-0 text-secondary" aria-label="Included" /><span>{value === "Included" ? "" : value}</span></span> : <Minus className="size-5 text-muted-foreground/60" aria-label="Not included" />}</li>;
+          return <li key={feature.label} className="grid grid-cols-[1fr_auto] items-start gap-4 border-b border-primary/10 py-3"><span className="leading-relaxed">{feature.label}</span>{value ? <span className="flex items-center gap-1 text-right text-sm font-semibold text-primary"><Check className="size-5 shrink-0 text-secondary" aria-label="Included" /><span>{value === "Included" ? "" : value}</span></span> : <Minus className="size-5 text-muted-foreground/60" aria-label="Not included" />}</li>;
         })}
       </ul>
       {footer && <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{footer}</p>}
