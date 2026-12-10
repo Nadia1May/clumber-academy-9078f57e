@@ -34,7 +34,7 @@
 - Student accounts are rows in students reached only through passcode-checked admin functions and code-checked student functions in src/lib/students.functions.ts (tables have no policies); devices keep the code in localStorage via src/lib/student-account and mirror lesson ticks with mergeProgress, so the browser-local progress model keeps working without sign-in.
 - Paid lesson access is decided by lessonEnrolment in src/lib/lesson-access and enforced in getPublishedWorksheet, which returns a locked lesson with no blocks unless the device code is enrolled on that course or module (every course in COURSES locks except its first lesson and FREE_SAMPLE_LESSON_ID), so the lock rule lives in one tested place.
 - Enrolment requests are saved in consultation_enquiries and emailed to the owner by submitEnrolmentRequest, and student welcome emails are sent only from the passcode-checked functions in src/lib/students.functions.ts, so no request from a visitor can unlock a course or choose an email recipient.
-- Render prices only through CoursePricing on /courses to keep one pricing source.
+- Prices render only via CoursePricing; /courses lists course-catalogue.
 - /revision is free study and /student-hub needs a code (visitors go to /revision); RevisionMenu serves both, FocusCards is paid only.
 - SiteShell has one top bar, docked lesson controls and StudentHubDoor; saved codes skip the doors.
 - RAG sheets render through ConfidenceTracker; iGCSE and KS3 build theirs from lesson objectives.

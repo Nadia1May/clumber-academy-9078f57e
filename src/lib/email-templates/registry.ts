@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { template as consultationEnquiryTemplate } from './consultation-enquiry'
 import { template as enrolmentRequestTemplate } from './enrolment-request'
+import { template as listSignupTemplate } from './list-signup'
 import { template as studentWelcomeTemplate } from './student-welcome'
 
 export interface TemplateEntry {
@@ -23,5 +24,6 @@ export interface TemplateEntry {
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'consultation-enquiry': consultationEnquiryTemplate,
   'enrolment-request': enrolmentRequestTemplate,
+  'list-signup': listSignupTemplate,
   'student-welcome': studentWelcomeTemplate,
 }

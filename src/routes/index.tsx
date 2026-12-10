@@ -48,7 +48,7 @@ function Index() {
             <p className="flex items-center gap-2 font-semibold text-secondary"><GraduationCap className="size-5" aria-hidden="true" />Home educating or returning to study?</p>
             <h2 className="mt-3 font-bold">Pearson Edexcel iGCSE Human Biology</h2>
             <p className="mt-3 leading-relaxed text-muted-foreground">A complete course in manageable modules, with written exams and no practical lab endorsement. Choose self-paced study or extra support from Nadia.</p>
-            <Button asChild variant="brand" className="mt-5 h-auto min-h-12 w-full whitespace-normal py-3"><Link to="/courses">Explore iGCSE course &amp; prices <ArrowRight /></Link></Button>
+            <Button asChild variant="brand" className="mt-5 h-auto min-h-12 w-full whitespace-normal py-3"><Link to="/courses/igcse-human-biology">Explore iGCSE course &amp; prices <ArrowRight /></Link></Button>
           </article>
           <article className="card-surface flex flex-col rounded-lg border-t-4 border-t-primary p-6">
             <p className="flex items-center gap-2 font-semibold text-secondary"><FlaskConical className="size-5" aria-hidden="true" />At school and need revision help?</p>

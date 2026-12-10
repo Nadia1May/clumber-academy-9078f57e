@@ -25,6 +25,8 @@ import { Route as AdminStudentsRouteImport } from './routes/admin.students'
 import { Route as AdminWorksheetsRouteImport } from './routes/admin.worksheets'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as CoursesIndexRouteImport } from './routes/courses.index'
+import { Route as CoursesIgcseHumanBiologyRouteImport } from './routes/courses.igcse-human-biology'
 import { Route as LabsSlugRouteImport } from './routes/labs.$slug'
 import { Route as WorksheetsIdRouteImport } from './routes/worksheets.$id'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -109,6 +111,17 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => BlogRoute,
 } as any)
+const CoursesIndexRoute = CoursesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CoursesRoute,
+} as any)
+const CoursesIgcseHumanBiologyRoute =
+  CoursesIgcseHumanBiologyRouteImport.update({
+    id: '/igcse-human-biology',
+    path: '/igcse-human-biology',
+    getParentRoute: () => CoursesRoute,
+  } as any)
 const LabsSlugRoute = LabsSlugRouteImport.update({
   id: '/labs/$slug',
   path: '/labs/$slug',
@@ -131,7 +144,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/blog': typeof BlogRouteWithChildren
   '/contact': typeof ContactRoute
-  '/courses': typeof CoursesRoute
+  '/courses': typeof CoursesRouteWithChildren
   '/revision': typeof RevisionRoute
   '/student-hub': typeof StudentHubRoute
   '/tuition': typeof TuitionRoute
@@ -141,16 +154,17 @@ export interface FileRoutesByFullPath {
   '/admin/students': typeof AdminStudentsRoute
   '/admin/worksheets': typeof AdminWorksheetsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/courses/igcse-human-biology': typeof CoursesIgcseHumanBiologyRoute
   '/labs/$slug': typeof LabsSlugRoute
   '/worksheets/$id': typeof WorksheetsIdRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/courses/': typeof CoursesIndexRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
-  '/courses': typeof CoursesRoute
   '/revision': typeof RevisionRoute
   '/student-hub': typeof StudentHubRoute
   '/tuition': typeof TuitionRoute
@@ -160,10 +174,12 @@ export interface FileRoutesByTo {
   '/admin/students': typeof AdminStudentsRoute
   '/admin/worksheets': typeof AdminWorksheetsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/courses/igcse-human-biology': typeof CoursesIgcseHumanBiologyRoute
   '/labs/$slug': typeof LabsSlugRoute
   '/worksheets/$id': typeof WorksheetsIdRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
+  '/courses': typeof CoursesIndexRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
@@ -172,7 +188,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/blog': typeof BlogRouteWithChildren
   '/contact': typeof ContactRoute
-  '/courses': typeof CoursesRoute
+  '/courses': typeof CoursesRouteWithChildren
   '/revision': typeof RevisionRoute
   '/student-hub': typeof StudentHubRoute
   '/tuition': typeof TuitionRoute
@@ -182,10 +198,12 @@ export interface FileRoutesById {
   '/admin/students': typeof AdminStudentsRoute
   '/admin/worksheets': typeof AdminWorksheetsRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/courses/igcse-human-biology': typeof CoursesIgcseHumanBiologyRoute
   '/labs/$slug': typeof LabsSlugRoute
   '/worksheets/$id': typeof WorksheetsIdRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/courses/': typeof CoursesIndexRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
@@ -205,16 +223,17 @@ export interface FileRouteTypes {
     | '/admin/students'
     | '/admin/worksheets'
     | '/blog/$slug'
+    | '/courses/igcse-human-biology'
     | '/labs/$slug'
     | '/worksheets/$id'
     | '/admin/'
     | '/blog/'
+    | '/courses/'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/contact'
-    | '/courses'
     | '/revision'
     | '/student-hub'
     | '/tuition'
@@ -224,10 +243,12 @@ export interface FileRouteTypes {
     | '/admin/students'
     | '/admin/worksheets'
     | '/blog/$slug'
+    | '/courses/igcse-human-biology'
     | '/labs/$slug'
     | '/worksheets/$id'
     | '/admin'
     | '/blog'
+    | '/courses'
     | '/lovable/email/transactional/preview'
   id:
     | '__root__'
@@ -245,10 +266,12 @@ export interface FileRouteTypes {
     | '/admin/students'
     | '/admin/worksheets'
     | '/blog/$slug'
+    | '/courses/igcse-human-biology'
     | '/labs/$slug'
     | '/worksheets/$id'
     | '/admin/'
     | '/blog/'
+    | '/courses/'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
@@ -257,7 +280,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BlogRoute: typeof BlogRouteWithChildren
   ContactRoute: typeof ContactRoute
-  CoursesRoute: typeof CoursesRoute
+  CoursesRoute: typeof CoursesRouteWithChildren
   RevisionRoute: typeof RevisionRoute
   StudentHubRoute: typeof StudentHubRoute
   TuitionRoute: typeof TuitionRoute
@@ -380,6 +403,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof BlogRoute
     }
+    '/courses/': {
+      id: '/courses/'
+      path: '/'
+      fullPath: '/courses/'
+      preLoaderRoute: typeof CoursesIndexRouteImport
+      parentRoute: typeof CoursesRoute
+    }
+    '/courses/igcse-human-biology': {
+      id: '/courses/igcse-human-biology'
+      path: '/igcse-human-biology'
+      fullPath: '/courses/igcse-human-biology'
+      preLoaderRoute: typeof CoursesIgcseHumanBiologyRouteImport
+      parentRoute: typeof CoursesRoute
+    }
     '/labs/$slug': {
       id: '/labs/$slug'
       path: '/labs/$slug'
@@ -436,12 +473,25 @@ const BlogRouteChildren: BlogRouteChildren = {
 
 const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
 
+interface CoursesRouteChildren {
+  CoursesIgcseHumanBiologyRoute: typeof CoursesIgcseHumanBiologyRoute
+  CoursesIndexRoute: typeof CoursesIndexRoute
+}
+
+const CoursesRouteChildren: CoursesRouteChildren = {
+  CoursesIgcseHumanBiologyRoute: CoursesIgcseHumanBiologyRoute,
+  CoursesIndexRoute: CoursesIndexRoute,
+}
+
+const CoursesRouteWithChildren =
+  CoursesRoute._addFileChildren(CoursesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   BlogRoute: BlogRouteWithChildren,
   ContactRoute: ContactRoute,
-  CoursesRoute: CoursesRoute,
+  CoursesRoute: CoursesRouteWithChildren,
   RevisionRoute: RevisionRoute,
   StudentHubRoute: StudentHubRoute,
   TuitionRoute: TuitionRoute,

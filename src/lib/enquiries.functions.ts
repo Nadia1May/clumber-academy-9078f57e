@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { listLabel } from './course-catalogue'
 import { enquiryMessageWithTarget, formatTargetExamMonth, targetExamMonthSchema } from './enquiry-target'
 
 const optionalText = z.string().trim().max(500).optional()
@@ -108,6 +109,48 @@ export const submitEnrolmentRequest = createServerFn({ method: 'POST' })
       if (result.sent) await supabaseAdmin.from('consultation_enquiries').update({ emailed: true }).eq('id', row.id)
     } catch (err) {
       console.error('Enrolment request notification failed', err)
+    }
+
+    return { ok: true as const }
+  })
+
+const listSignupSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(200),
+  list: z.string().trim().min(1).max(60),
+})
+
+/** Someone leaving their email for a coming-soon course or the mailing list. Saved once per email and list, then Nadia is told. */
+export const joinList = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) => listSignupSchema.parse(data))
+  .handler(async ({ data }) => {
+    const label = listLabel(data.list)
+    if (!label) throw new Error('Unknown list')
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+
+    const { data: existing } = await supabaseAdmin
+      .from('consultation_enquiries')
+      .select('id')
+      .eq('email', data.email)
+      .eq('subject_focus', label)
+      .limit(1)
+    if (existing && existing.length > 0) return { ok: true as const }
+
+    const { data: row, error } = await supabaseAdmin
+      .from('consultation_enquiries')
+      .insert({ name: 'List sign-up', email: data.email, subject_focus: label, message: `Asked to join: ${label}.` })
+      .select('id')
+      .single()
+    if (error) throw new Error('Could not save sign-up')
+
+    try {
+      const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')
+      const result = await sendTemplateEmail('list-signup', 'clumberacademy@gmail.com', {
+        templateData: { email: data.email, list: label },
+        idempotencyKey: `list-signup-${row.id}`,
+      })
+      if (result.sent) await supabaseAdmin.from('consultation_enquiries').update({ emailed: true }).eq('id', row.id)
+    } catch (err) {
+      console.error('List sign-up notification failed', err)
     }
 
     return { ok: true as const }

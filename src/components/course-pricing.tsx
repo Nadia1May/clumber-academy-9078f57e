@@ -10,7 +10,6 @@ const features = [
   { label: "Monthly learner and parent live Q&A", values: ["Included", "Included", "Included"] },
   { label: "Free 20-minute consultation before starting", values: [supportAllowances.pure.consultationMinutes ? "Included" : null, supportAllowances.supported.consultationMinutes ? "Included" : null, supportAllowances.pod.consultationMinutes ? "Included" : null] },
   { label: "Bookable 20-minute one-to-one check-in per module", values: [supportAllowances.pure.checkInMinutesPerModule ? "Included" : null, supportAllowances.supported.checkInMinutesPerModule ? "Included" : null, supportAllowances.pod.checkInMinutesPerModule ? "Included" : null] },
-  { label: "Weekly 1-hour drop-in when needed, book in advance; the hour ends on time", values: [null, supportAllowances.supported.weeklyDropInMinutes ? "Included" : null, supportAllowances.pod.weeklyDropInMinutes ? "Included" : null] },
   { label: "Personal check-ins", values: [null, "Included", "Included"] },
   { label: "Personal roadmap towards your target finish or exam date", values: [null, "Included", "Included"] },
   { label: "Weekly 1-hour live exam & study skills clinic", values: [null, null, supportAllowances.pod.weeklyGroupMinutes ? "Weekly throughout your study" : null] },
@@ -48,9 +47,9 @@ export function CoursePricing() {
           />
           <PricingCard
             title="Supported Self-Paced"
-            description="Everything in Pure, plus an optional weekly drop-in, a 20-minute one-to-one check-in per module, personal check-ins and a plan towards your target date."
+            description="Everything in Pure, plus a 20-minute one-to-one check-in per module, personal check-ins and a plan towards your target date."
             price={selected.supported.price}
-            priceNote={`${selected.supported.saving} · ${selected.supported.calls}`}
+            priceNote={selected.supported.saving}
             buttonLabel={selected.supported.action}
             plan={`${selected.label}: Supported Self-Paced · ${selected.supported.price}`}
             planIndex={1}
