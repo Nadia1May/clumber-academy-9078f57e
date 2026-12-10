@@ -11,7 +11,7 @@ import { submitEnrolmentRequest } from "@/lib/enquiries.functions";
 export function EnrolRequestBox({ enrolment, courseLabel }: { enrolment: string; courseLabel: string }) {
   const send = useServerFn(submitEnrolmentRequest);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", studentName: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", studentName: "", targetExamMonth: "", message: "" });
   const [status, setStatus] = useState<"idle" | "busy" | "sent" | "error">("idle");
 
   if (status === "sent") {
@@ -32,6 +32,7 @@ export function EnrolRequestBox({ enrolment, courseLabel }: { enrolment: string;
       <div className="grid gap-2"><Label htmlFor="enrol-email">Your email</Label><Input id="enrol-email" type="email" required maxLength={200} autoComplete="email" {...field("email")} /></div>
     </div>
     <div className="grid gap-2"><Label htmlFor="enrol-student">Student's name, if it is not you</Label><Input id="enrol-student" maxLength={120} {...field("studentName")} /></div>
+    <div className="grid gap-2"><Label htmlFor="enrol-exam-month">Target exam month and year (optional)</Label><Input id="enrol-exam-month" type="month" {...field("targetExamMonth")} /></div>
     <div className="grid gap-2"><Label htmlFor="enrol-message">Anything you would like Nadia to know (optional)</Label><Textarea id="enrol-message" rows={3} maxLength={2000} {...field("message")} /></div>
     <div className="flex flex-wrap gap-3">
       <Button type="submit" disabled={status === "busy"}>{status === "busy" ? <Loader2 className="animate-spin" /> : <Send />} Send my request</Button>

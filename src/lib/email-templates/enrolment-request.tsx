@@ -7,6 +7,7 @@ export interface EnrolmentRequestProps {
   email?: string
   studentName?: string
   course?: string
+  targetExamMonth?: string
   message?: string
 }
 
@@ -23,7 +24,7 @@ function Row({ title, text }: { title: string; text?: string | undefined }) {
   )
 }
 
-export function EnrolmentRequestEmail({ name = 'A visitor', email = '', studentName, course = '', message }: EnrolmentRequestProps) {
+export function EnrolmentRequestEmail({ name = 'A visitor', email = '', studentName, course = '', message, targetExamMonth }: EnrolmentRequestProps) {
   return (
     <Html lang="en" dir="ltr">
       <Head />
@@ -36,6 +37,7 @@ export function EnrolmentRequestEmail({ name = 'A visitor', email = '', studentN
           <Row title="Name" text={name} />
           <Row title="Email" text={email} />
           <Row title="Student's name" text={studentName} />
+          <Row title="Target exam month and year" text={targetExamMonth} />
           <Row title="Message" text={message} />
           <Hr style={{ borderColor: '#EFE3C2', margin: '8px 0 20px' }} />
           <Text style={{ fontSize: '14px', color: '#BF5600', margin: 0 }}>

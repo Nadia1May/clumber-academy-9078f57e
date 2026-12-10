@@ -1,6 +1,12 @@
 /** The iGCSE course sample, separate from the universal Animal Cells sample. */
 export const IGCSE_FIRST_LESSON_ID = "230e554b-522e-4ae2-88e2-3bc48e932d21";
 
+export const supportAllowances = {
+  pure: { checkInMinutesPerModule: 0, weeklyDropInMinutes: 0, weeklyGroupMinutes: 0 },
+  supported: { checkInMinutesPerModule: 20, weeklyDropInMinutes: 60, weeklyGroupMinutes: 0 },
+  pod: { checkInMinutesPerModule: 20, weeklyDropInMinutes: 0, weeklyGroupMinutes: 60 },
+} as const;
+
 export const billingOptions = {
   module: {
     label: "Single module",

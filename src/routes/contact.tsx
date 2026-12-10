@@ -48,6 +48,7 @@ function ContactPage() {
           learnerStage: text("learner_stage") || undefined,
           subjectFocus: text("subject_focus") || undefined,
           preferredTimes: text("preferred_times") || undefined,
+          targetExamMonth: text("target_exam_month"),
           message: text("message"),
         },
       });
@@ -89,6 +90,7 @@ function ContactPage() {
               </div>
               <Field id="subject_focus" label="Course or area of focus" placeholder="e.g. GCSE Biology, study skills" defaultValue={plan ?? ""} />
               <Field id="preferred_times" label="Days or times that usually work" placeholder="e.g. weekday evenings" />
+              <Field id="target_exam_month" label="Target exam month and year (optional)" type="month" />
               <div className="grid gap-2">
                 <Label htmlFor="message" className="text-primary-foreground/85">What would you like help with?</Label>
                 <Textarea id="message" name="message" required rows={5}

@@ -19,6 +19,7 @@ export interface ConsultationEnquiryProps {
   learnerStage?: string
   subjectFocus?: string
   preferredTimes?: string
+  targetExamMonth?: string
   message?: string
 }
 
@@ -51,6 +52,7 @@ export function ConsultationEnquiryEmail({
   learnerStage,
   subjectFocus,
   preferredTimes,
+  targetExamMonth,
   message = '',
 }: ConsultationEnquiryProps) {
   return (
@@ -72,6 +74,7 @@ export function ConsultationEnquiryEmail({
           <Row title="Year group or level" text={learnerStage} />
           <Row title="Subject or area of focus" text={subjectFocus} />
           <Row title="Days or times that usually work" text={preferredTimes} />
+          <Row title="Target exam month and year" text={targetExamMonth} />
           <Row title="What they would like help with" text={message} />
           <Hr style={{ borderColor: '#EFE3C2', margin: '8px 0 24px' }} />
           <Text style={{ fontSize: '14px', color: '#BF5600', margin: 0 }}>

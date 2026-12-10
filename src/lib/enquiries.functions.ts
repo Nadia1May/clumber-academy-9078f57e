@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { enquiryMessageWithTarget, formatTargetExamMonth, targetExamMonthSchema } from './enquiry-target'
 
 const optionalText = z.string().trim().max(500).optional()
 
@@ -10,6 +11,7 @@ const enquirySchema = z.object({
   learnerStage: optionalText,
   subjectFocus: optionalText,
   preferredTimes: optionalText,
+  targetExamMonth: targetExamMonthSchema,
   message: z.string().trim().min(1).max(4000),
 })
 
@@ -29,7 +31,7 @@ export const submitConsultationEnquiry = createServerFn({ method: 'POST' })
         learner_stage: data.learnerStage || null,
         subject_focus: data.subjectFocus || null,
         preferred_times: data.preferredTimes || null,
-        message: data.message,
+        message: enquiryMessageWithTarget(data.message, data.targetExamMonth),
       })
       .select('id')
       .single()
@@ -46,6 +48,7 @@ export const submitConsultationEnquiry = createServerFn({ method: 'POST' })
           learnerStage: data.learnerStage,
           subjectFocus: data.subjectFocus,
           preferredTimes: data.preferredTimes,
+          targetExamMonth: formatTargetExamMonth(data.targetExamMonth),
           message: data.message,
         },
         idempotencyKey: `consultation-enquiry-${row.id}`,
@@ -69,6 +72,7 @@ const enrolmentRequestSchema = z.object({
   email: z.string().trim().email().max(200),
   studentName: z.string().trim().max(120).default(''),
   enrolment: z.string().trim().min(1).max(80),
+  targetExamMonth: targetExamMonthSchema,
   message: z.string().trim().max(2000).default(''),
 })
 
@@ -88,7 +92,7 @@ export const submitEnrolmentRequest = createServerFn({ method: 'POST' })
         email: data.email,
         learner_stage: data.studentName ? `Student: ${data.studentName}` : null,
         subject_focus: `Enrolment request: ${course}`,
-        message: data.message || `Would like to enrol on ${course}.`,
+        message: enquiryMessageWithTarget(data.message || `Would like to enrol on ${course}.`, data.targetExamMonth),
       })
       .select('id')
       .single()
@@ -97,7 +101,7 @@ export const submitEnrolmentRequest = createServerFn({ method: 'POST' })
     try {
       const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')
       const result = await sendTemplateEmail('enrolment-request', 'clumberacademy@gmail.com', {
-        templateData: { name: data.name, email: data.email, studentName: data.studentName, course, message: data.message },
+        templateData: { name: data.name, email: data.email, studentName: data.studentName, course, message: data.message, targetExamMonth: formatTargetExamMonth(data.targetExamMonth) },
         idempotencyKey: `enrolment-request-${row.id}`,
         replyTo: data.email,
       })

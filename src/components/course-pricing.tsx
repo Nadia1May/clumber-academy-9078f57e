@@ -2,17 +2,17 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowRight, Check, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { billingOptions, type BillingKey } from "@/lib/course-pricing";
+import { billingOptions, supportAllowances, type BillingKey } from "@/lib/course-pricing";
 
 const features = [
   { label: "Interactive lessons, labs, revision cards and student portal", values: ["Included", "Included", "Included"] },
   { label: "Direct email support from Nadia", values: ["Included", "Included", "Included"] },
   { label: "Monthly learner and parent live Q&A", values: ["Included", "Included", "Included"] },
-  { label: "Personal check-in before starting", values: [null, null, "Included"] },
-  { label: "Weekly 1-hour drop-in when needed, book in advance; the hour ends on time", values: [null, "Included", "Included"] },
+  { label: "Bookable 20-minute one-to-one check-in per module", values: [supportAllowances.pure.checkInMinutesPerModule ? "Included" : null, supportAllowances.supported.checkInMinutesPerModule ? "Included" : null, supportAllowances.pod.checkInMinutesPerModule ? "Included" : null] },
+  { label: "Weekly 1-hour drop-in when needed, book in advance; the hour ends on time", values: [null, supportAllowances.supported.weeklyDropInMinutes ? "Included" : null, supportAllowances.pod.weeklyDropInMinutes ? "Included" : null] },
   { label: "Weekly personal email check-in on progress and questions", values: [null, "Included", "Included"] },
   { label: "Personal roadmap towards your target finish or exam date", values: [null, "Included", "Included"] },
-  { label: "Weekly 1-hour live exam & study skills clinic", values: [null, null, "Weekly throughout your study"] },
+  { label: "Weekly 1-hour live exam & study skills clinic", values: [null, null, supportAllowances.pod.weeklyGroupMinutes ? "Weekly throughout your study" : null] },
 ] as const;
 
 /** The ways-to-learn price comparison, with its own module, term and full course switch. */
@@ -47,7 +47,7 @@ export function CoursePricing() {
           />
           <PricingCard
             title="Supported Self-Paced"
-            description="Everything in Pure, plus an optional weekly drop-in, personal email check-ins and a plan towards your target date."
+            description="Everything in Pure, plus an optional weekly drop-in, a 20-minute one-to-one check-in per module, personal email check-ins and a plan towards your target date."
             price={selected.supported.price}
             priceNote={`${selected.supported.saving} · ${selected.supported.calls}`}
             buttonLabel={selected.supported.action}
@@ -57,7 +57,7 @@ export function CoursePricing() {
           />
           <PricingCard
             title="Weekly Small Pod"
-            description="A calm live group with a maximum of four learners."
+            description="A calm live group with a maximum of four learners, one weekly hour together and a bookable 20-minute one-to-one check-in per module."
             price={selected.pod.price}
             priceNote={selected.pod.saving}
             buttonLabel={selected.pod.action}
