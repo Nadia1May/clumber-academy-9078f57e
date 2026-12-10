@@ -8,8 +8,11 @@ const features = [
   { label: "Interactive lessons, labs, revision cards and student portal", values: ["Included", "Included", "Included"] },
   { label: "Direct email support from Nadia", values: ["Included", "Included", "Included"] },
   { label: "Monthly learner and parent live Q&A", values: ["Included", "Included", "Included"] },
-  { label: "Personal 20-minute one-to-one check-in", values: [null, "1 per module", "Included before starting"] },
-  { label: "Weekly one-hour live exam and study skills clinic", values: [null, null, "Weekly throughout your study"] },
+  { label: "Personal check-in before starting", values: [null, null, "Included"] },
+  { label: "Weekly 1-hour drop-in when needed, book in advance; the hour ends on time", values: [null, "Included", "Included"] },
+  { label: "Weekly personal email check-in on progress and questions", values: [null, "Included", "Included"] },
+  { label: "Personal roadmap towards your target finish or exam date", values: [null, "Included", "Included"] },
+  { label: "Weekly 1-hour live exam & study skills clinic", values: [null, null, "Weekly throughout your study"] },
 ] as const;
 
 /** The ways-to-learn price comparison, with its own module, term and full course switch. */
@@ -44,7 +47,7 @@ export function CoursePricing() {
           />
           <PricingCard
             title="Supported Self-Paced"
-            description="Everything in Pure, plus personal time with Nadia in your corner."
+            description="Everything in Pure, plus an optional weekly drop-in, personal email check-ins and a plan towards your target date."
             price={selected.supported.price}
             priceNote={`${selected.supported.saving} · ${selected.supported.calls}`}
             buttonLabel={selected.supported.action}

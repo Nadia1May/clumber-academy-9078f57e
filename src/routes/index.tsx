@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FREE_SAMPLE_LESSON_ID } from "@/lib/lesson-access";
+import { IGCSE_FIRST_LESSON_ID } from "@/lib/course-pricing";
 import { ArrowRight, BookOpen, Coffee, FlaskConical, GraduationCap, MousePointer2, Sparkles, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/course-pricing";
@@ -35,26 +35,26 @@ function Index() {
         <div className="grid gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="animate-rise flex flex-col justify-center rounded-lg bg-primary p-7 text-primary-foreground md:p-10">
           <p className="flex items-center gap-2 text-sm font-semibold text-secondary-tint"><Sparkles className="size-5" aria-hidden="true" />Science that works with your brain</p>
-          <h1 className="mt-6 max-w-3xl font-extrabold leading-[1.08]">Calm, bite-sized science courses.</h1>
+          <h1 className="mt-6 max-w-3xl font-extrabold leading-[1.08]">Clumber Academy</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Structured science for neurodivergent learners, home-educated families and adults returning to education. Learn on your own path, at your own pace.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: FREE_SAMPLE_LESSON_ID }}>Try a free lesson <ArrowRight /></Link></Button>
+            <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: IGCSE_FIRST_LESSON_ID }}>Try iGCSE Lesson 1.1 free <ArrowRight /></Link></Button>
 
           </div>
           <p className="mt-4 text-primary-foreground/80">No sign-up or card details needed.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
           <article className="card-surface flex flex-col rounded-lg border-t-4 border-t-secondary-bright p-6">
-            <p className="flex items-center gap-2 font-semibold text-secondary"><GraduationCap className="size-5" aria-hidden="true" />Courses &amp; prices</p>
-            <h2 className="mt-3 font-bold">Find your science course</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">Explore iGCSE Human Biology and KS3 Science. Human Biology self-paced modules start from £45, with optional personal or small-group support.</p>
-            <Button asChild variant="brand" className="mt-5 w-full whitespace-normal"><Link to="/courses">Explore courses &amp; prices <ArrowRight /></Link></Button>
+            <p className="flex items-center gap-2 font-semibold text-secondary"><GraduationCap className="size-5" aria-hidden="true" />Home educating or returning to study?</p>
+            <h2 className="mt-3 font-bold">Pearson Edexcel iGCSE Human Biology</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground">A complete course in manageable modules, with written exams and no practical lab endorsement. Choose self-paced study or extra support from Nadia.</p>
+            <Button asChild variant="brand" className="mt-5 h-auto min-h-12 w-full whitespace-normal py-3"><Link to="/courses">Explore iGCSE course &amp; prices <ArrowRight /></Link></Button>
           </article>
           <article className="card-surface flex flex-col rounded-lg border-t-4 border-t-primary p-6">
-            <p className="flex items-center gap-2 font-semibold text-secondary"><FlaskConical className="size-5" aria-hidden="true" />Free to explore</p>
-            <h2 className="mt-3 font-bold">Student Hub &amp; Labs</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">Try a free lesson, explore interactive science labs and revisit ideas with free revision cards. No student code needed to try them.</p>
-            <Button asChild variant="brand" className="mt-5 w-full whitespace-normal"><Link to="/revision">Try free revision and labs <ArrowRight /></Link></Button>
+            <p className="flex items-center gap-2 font-semibold text-secondary"><FlaskConical className="size-5" aria-hidden="true" />At school and need revision help?</p>
+            <h2 className="mt-3 font-bold">Free GCSE &amp; KS3 revision &amp; labs</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground">Revisit science with revision cards, interactive labs and your own RAG checklist. Choose your exam board or school year, with no student code needed.</p>
+            <Button asChild variant="brand" className="mt-5 h-auto min-h-12 w-full whitespace-normal py-3"><Link to="/revision">Open free revision &amp; labs <ArrowRight /></Link></Button>
           </article>
         </div>
         </div>

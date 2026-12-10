@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { CoursePricing, SectionHeading } from "@/components/course-pricing";
 import { courseById } from "@/lib/courses";
 
-import { FREE_SAMPLE_LESSON_ID } from "@/lib/lesson-access";
+import { IGCSE_FIRST_LESSON_ID } from "@/lib/course-pricing";
 
 export const Route = createFileRoute("/courses")({
   head: () => ({
@@ -34,7 +34,7 @@ function CoursesPage() {
     <div>
       <section className="mx-auto max-w-7xl px-5 pt-10 sm:px-6 md:pt-16">
         <SectionHeading label="Courses" title="Choose your course, then the support that fits" />
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">Try our free Animal Cells sample lesson, with no sign-up. Prices are further down this page.</p>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">Try iGCSE Lesson 1.1, Nucleus, Chromosomes &amp; Cell Membrane, free with no sign-up. Prices are further down this page.</p>
 
         <article className="card-surface mt-9 rounded-3xl border-t-4 border-t-secondary-bright p-7 md:p-10">
           <div className="flex items-center justify-between gap-4">
@@ -57,7 +57,7 @@ function CoursesPage() {
             </div>
           </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: FREE_SAMPLE_LESSON_ID }}>Try sample lesson (Animal Cells) <ArrowRight /></Link></Button>
+            <Button asChild variant="brand" size="lg" className="h-auto min-h-12 whitespace-normal py-3"><Link to="/worksheets/$id" params={{ id: IGCSE_FIRST_LESSON_ID }}>Try iGCSE Lesson 1.1 free <ArrowRight /></Link></Button>
             <Button asChild variant="calm" size="lg"><Link to="/courses" hash="prices">See prices</Link></Button>
           </div>
         </article>
@@ -65,6 +65,12 @@ function CoursesPage() {
       </section>
 
       <CoursePricing />
+
+      <section className="mx-auto max-w-7xl px-5 pb-12 sm:px-6">
+        <SectionHeading label="Your way to learn" title="Need an option that isn't here? Speak to Nadia" />
+        <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">Perhaps you would prefer weekly one-to-one tuition instead of a group, an adult fast-track course, a different module combination or another kind of support. Tell Nadia what would work for you and she will discuss availability and an individual quote by email.</p>
+        <Button asChild variant="brand" size="lg" className="mt-6"><Link to="/contact">Speak to Nadia <ArrowRight /></Link></Button>
+      </section>
 
       <section className="border-y border-primary/10 bg-card py-16 sm:py-20">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">

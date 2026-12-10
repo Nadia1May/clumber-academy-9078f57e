@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add clear homepage paths for Pearson courses and free school revision, point iGCSE samples to Lesson 1.1, update Supported Self-Paced and welcome all bespoke enquiries. Keep dashboard pings and Nadia Q&A parked.
+
 - [x] Split free revision onto /revision, keep Where to focus next paid only, and add the RAG-based revision menu with printable planner and RAG sheet on both.
 
 - [x] Separate the free study space, remember first-visit filters, scope focus cards and keep Courses focused on iGCSE.
