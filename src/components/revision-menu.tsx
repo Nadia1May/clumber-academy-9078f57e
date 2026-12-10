@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useKnownObjectives, useSpecRatings } from "@/components/spec-confidence";
 import { oldestFirst, ratingLabel, readSpecRatingTimes, SPEC_RATINGS } from "@/lib/spec-confidence";
-import { focusCodes, MENU_COURSES } from "@/lib/revision-menu";
+import { focusCodes, MENU_COURSES, orderRagRows } from "@/lib/revision-menu";
 
 type Lesson = { id: string; slug: string; description?: string; title?: string; lesson_number?: string };
 
 /** A personal revision menu built from the learner's own RAG ratings, with printable planner and RAG sheets. */
-export function RevisionMenu({ lessons, board, courseLabel, lessonLinks = false }: { lessons: Lesson[]; board: string; courseLabel: string; lessonLinks?: boolean }) {
+export function RevisionMenu({ lessons, board, courseLabel }: { lessons: Lesson[]; board: string; courseLabel: string; lessonLinks?: boolean }) {
   const ratings = useSpecRatings();
   const known = useKnownObjectives(lessons, board);
   const times = useMemo(() => readSpecRatingTimes(), [ratings]);
@@ -23,19 +22,14 @@ export function RevisionMenu({ lessons, board, courseLabel, lessonLinks = false 
     window.print();
     return () => window.removeEventListener("afterprint", done);
   }, [sheet]);
-  const feastLesson = lessonLinks ? focus.find((item) => item.lessonId)?.lessonId : undefined;
-  const rows = [...known.entries()];
+  const rows = orderRagRows([...known.entries()], lessons);
 
   return <section aria-labelledby="revision-menu-title" className="rounded-3xl card-surface p-5 sm:p-7">
     <h3 id="revision-menu-title" className="font-display font-bold">My revision menu</h3>
-    <p className="mt-2 max-w-2xl text-muted-foreground">Built from your own RAG sheet. Pick whichever size suits today, every one of them counts.</p>
+    <p className="mt-2 max-w-2xl text-muted-foreground">Your next focus points, built from your own RAG sheet.</p>
     <h4 className="mt-6 font-semibold">This week's focus</h4>
     {focus.length === 0 ? <p className="mt-2 text-muted-foreground">Rate a few points on your RAG sheet as Not quite yet or Almost there, and your personal focus will appear here.</p>
       : <ul className="mt-3 grid gap-2">{focus.map((item) => <li key={item.code} className="rounded-xl bg-background p-4"><p className="text-sm text-muted-foreground">{[item.label, ratingLabel(ratings[item.code])].filter(Boolean).join(", ")}</p><p className="mt-1">{item.text}</p></li>)}</ul>}
-    <div className="mt-6 grid gap-4 md:grid-cols-3">{MENU_COURSES.map((course) => <div key={course.id} className="flex flex-col rounded-2xl border border-primary/15 bg-background p-4">
-      <p className="font-display text-xl font-bold">{course.name}</p><p className="text-sm font-semibold text-secondary">{course.time}</p><p className="mt-2 text-muted-foreground">{course.idea}</p>
-      {course.id === "feast" && feastLesson && <Button asChild variant="brand" size="sm" className="mt-4 self-start"><Link to="/worksheets/$id" params={{ id: feastLesson }}>Open lesson</Link></Button>}
-    </div>)}</div>
     <div className="mt-6 flex flex-wrap gap-3">
       <Button variant="brand" className="whitespace-normal" onClick={() => setSheet("planner")}><Printer /> Print my weekly planner</Button>
       <Button variant="outline" className="whitespace-normal" onClick={() => setSheet("rag")}><Printer /> Print my RAG sheet</Button>

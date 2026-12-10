@@ -92,3 +92,4 @@
 
 - [x] Restore homepage bento cards, side navigation, free lesson wording and separate testimonials.
 - [x] Courses page as course cards: iGCSE Human Biology course page with prices and enrolment, three coming-soon waiting lists, mailing list sign-up, weekly drop-in removed from every tier.
+- [x] Restore the orange-accented bite-sized homepage headline, order printable RAG sheets from 1.1 upwards, and keep Starter, Main and Feast only in the printable weekly planner.
