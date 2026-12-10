@@ -8,10 +8,18 @@ export const COURSE_CATALOGUE = [
 
 /** The general news list: new courses, blog posts and changes only. */
 export const UPDATES_LIST = "updates";
+export const REVISION_LIST = "revision-labs";
 
 /** The name Nadia sees for a list someone joined, or undefined when the list does not exist. */
 export function listLabel(list: string): string | undefined {
   if (list === UPDATES_LIST) return "Mailing list: new courses, blog posts and changes";
+  if (list === REVISION_LIST) return "Waiting list: Free Revision & Labs";
   const course = COURSE_CATALOGUE.find((entry) => entry.id === list && entry.status === "waiting");
   return course ? `Waiting list: Pearson Edexcel ${course.title} (${course.code})` : undefined;
+}
+
+/** A waitlist submission can optionally join the general updates list too, never twice. */
+export function signupLists(list: string, alsoUpdates = false): string[] {
+  if (!listLabel(list)) return [];
+  return alsoUpdates && list !== UPDATES_LIST ? [list, UPDATES_LIST] : [list];
 }

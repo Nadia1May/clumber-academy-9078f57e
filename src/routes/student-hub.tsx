@@ -198,9 +198,9 @@ function StudentHub() {
   if (visitor) return <div className="mx-auto max-w-3xl px-5 py-12 sm:px-6">
     <p className="font-semibold text-secondary">Student Hub</p>
     <h1 className="mt-3 font-extrabold">Your course lives here.</h1>
-    <p className="mt-4 text-muted-foreground">Enter the access code from your welcome email to open your lessons, revision and progress. Just here to revise? The free revision page needs no code.</p>
+    <p className="mt-4 text-muted-foreground">Enter the access code from your welcome email to open your lessons, revision and progress. Free Revision &amp; Labs are still in the workshop, but you can join the waitlist.</p>
     <div className="mt-6"><StudentCodeBox /></div>
-    <div className="mt-6 flex flex-wrap gap-3"><Button asChild variant="brand"><Link to="/revision">Free revision &amp; labs</Link></Button><Button asChild variant="outline"><Link to="/courses">Explore courses</Link></Button></div>
+    <div className="mt-6 flex flex-wrap gap-3"><Button asChild variant="brand"><Link to="/revision">Revision &amp; Labs waitlist</Link></Button><Button asChild variant="outline"><Link to="/courses">Explore courses</Link></Button></div>
   </div>;
 
   const courseFilters = { level, board, year };

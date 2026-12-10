@@ -9,8 +9,8 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Calm iGCSE Science Courses | Clumber Academy" },
-      { name: "description", content: "Calm, bite-sized iGCSE Human Biology courses for neurodivergent learners, home-educated students and adults returning to science." },
-      { property: "og:title", content: "Calm, bite-sized science courses | Clumber Academy" },
+      { name: "description", content: "Calm iGCSE Human Biology courses, one concept at a time, for neurodivergent learners, home-educated students and adults returning to science." },
+      { property: "og:title", content: "Calm science learning, one concept at a time | Clumber Academy" },
       { property: "og:description", content: "Learn at your own pace, with interactive lessons, revision tools and optional live support from Nadia." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/" },
@@ -35,7 +35,7 @@ function Index() {
         <div className="grid gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="animate-rise flex flex-col justify-center rounded-lg bg-primary p-7 text-primary-foreground md:p-10">
           <p className="flex items-center gap-2 text-sm font-semibold text-secondary-tint"><Sparkles className="size-5" aria-hidden="true" />Science that works with your brain</p>
-          <h1 className="mt-6 max-w-3xl font-extrabold leading-[1.08]">Calm, <span className="text-secondary-tint">bite-sized science</span> learning.</h1>
+          <h1 className="mt-6 max-w-3xl font-extrabold leading-[1.08]">Calm science learning, <span className="text-secondary-tint">one concept at a time</span>.</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">Structured science for neurodivergent learners, home-educated families and adults returning to education. Learn on your own path, at your own pace.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button asChild variant="brand" size="lg"><Link to="/worksheets/$id" params={{ id: IGCSE_FIRST_LESSON_ID }}>Try iGCSE Lesson 1.1 free <ArrowRight /></Link></Button>
@@ -53,8 +53,8 @@ function Index() {
           <article className="card-surface flex flex-col rounded-lg border-t-4 border-t-primary p-6">
             <p className="flex items-center gap-2 font-semibold text-secondary"><FlaskConical className="size-5" aria-hidden="true" />At school and need revision help?</p>
             <h2 className="mt-3 font-bold">Free GCSE &amp; KS3 revision &amp; labs</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">Revisit science with revision cards, interactive labs and your own RAG checklist. Choose your exam board or school year, with no student code needed.</p>
-            <Button asChild variant="brand" className="mt-5 h-auto min-h-12 w-full whitespace-normal py-3"><Link to="/revision">Open free revision &amp; labs <ArrowRight /></Link></Button>
+            <p className="mt-3 leading-relaxed text-muted-foreground">Revision cards, interactive labs and your own RAG checklist are still in the workshop. Join the waitlist for the opening email.</p>
+            <Button asChild variant="brand" className="mt-5 h-auto min-h-12 w-full whitespace-normal py-3"><Link to="/revision">Join the Revision &amp; Labs waitlist <ArrowRight /></Link></Button>
           </article>
         </div>
         </div>

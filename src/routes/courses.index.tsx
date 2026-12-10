@@ -52,7 +52,7 @@ function CoursesPage() {
         <div className="mt-5 max-w-xl"><ListSignup list={UPDATES_LIST} buttonLabel="Join the mailing list" thanks="Thank you, you are on the mailing list." /></div>
       </section>
 
-      <p className="mt-8 leading-relaxed text-muted-foreground">At school and need revision help? <Link to="/revision" className="font-semibold text-primary underline underline-offset-4">Open free revision &amp; labs</Link>. Looking for one-to-one? <Link to="/tuition" className="font-semibold text-primary underline underline-offset-4">See tuition</Link>.</p>
+      <p className="mt-8 leading-relaxed text-muted-foreground">At school and need revision help? <Link to="/revision" className="font-semibold text-primary underline underline-offset-4">Join the Revision &amp; Labs waitlist</Link>. Looking for one-to-one? <Link to="/tuition" className="font-semibold text-primary underline underline-offset-4">See tuition</Link>.</p>
     </div>
   );
 }

@@ -71,9 +71,9 @@ export function StudentHubDoor({ children, onNavigate }: { children: (open: () =
           <div className={card}>
             <BookOpen className="size-8 text-secondary" aria-hidden />
             <h3 className="font-display text-xl font-bold">I'm just exploring</h3>
-            <p className="text-muted-foreground">Try a whole lesson to see how it feels. Revision cards and interactive labs are free too. No sign-up, no card details.</p>
+            <p className="text-muted-foreground">Try a whole lesson to see how it feels. No sign-up or card details needed.</p>
             <Button asChild size="lg" className="mt-auto whitespace-normal"><Link to="/worksheets/$id" params={{ id: FREE_SAMPLE_LESSON_ID }} onClick={() => { close(); onNavigate?.(); }}>Try sample lesson (Animal Cells)</Link></Button>
-            <Link to="/revision" onClick={() => { close(); onNavigate?.(); }} className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-secondary underline underline-offset-4">Or explore free revision cards &amp; labs</Link>
+            <Link to="/revision" onClick={() => { close(); onNavigate?.(); }} className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-secondary underline underline-offset-4">Join the Revision &amp; Labs waitlist</Link>
           </div>
         </div>
       </div>
