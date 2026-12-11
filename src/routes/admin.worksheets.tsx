@@ -1114,6 +1114,8 @@ function AdminWorksheets() {
                   </div>
                 </div>
                 <div className="mt-4 grid gap-3">
+                  <Label htmlFor={`audio-${block.id}`}>Insert audio (optional recording link)</Label>
+                  <Input id={`audio-${block.id}`} type="url" placeholder="https://…" value={block.audio_url ?? ""} onChange={(event) => updateBlock(index, { ...block, audio_url: event.target.value })} />
                   <BlockEditor
                     block={block}
                     onChange={(next) => updateBlock(index, next)}

@@ -1,12 +1,18 @@
 import { z } from "zod";
 import { pictureAligns, pictureSizes } from "@/lib/picture-layout";
 
+const audioUrlField = z.string().refine((value) => {
+  if (!value) return true;
+  try { return new URL(value).protocol === "https:"; } catch { return false; }
+}, "Use a secure HTTPS recording link.").optional();
+
 const minutesField = z.number().min(0).max(120).default(0);
 
 // Reading blocks are timed too, so existing lessons pick up a sensible reading time.
 export const conceptBlock = z.object({
   kind: z.literal("concept"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   minutes: z.number().min(0).max(120).default(3),
   text: z.string().default(""),
@@ -20,6 +26,7 @@ export const conceptBlock = z.object({
 export const revealBlock = z.object({
   kind: z.literal("reveal"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   minutes: z.number().min(0).max(120).default(4),
   steps: z.array(z.object({ label: z.string().default(""), text: z.string().default("") })).default([]),
@@ -28,6 +35,7 @@ export const revealBlock = z.object({
 export const selfCheckBlock = z.object({
   kind: z.literal("selfcheck"),
   id: z.string(),
+  audio_url: audioUrlField,
   question: z.string().default(""),
   options: z
     .array(z.object({ text: z.string().default(""), correct: z.boolean().default(false), feedback: z.string().default("") }))
@@ -38,6 +46,7 @@ export const selfCheckBlock = z.object({
 export const flashcardBlock = z.object({
   kind: z.literal("flashcards"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   minutes: minutesField,
   cards: z
@@ -48,6 +57,7 @@ export const flashcardBlock = z.object({
 export const downloadBlock = z.object({
   kind: z.literal("download"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   description: z.string().default(""),
   url: z.string().default(""),
@@ -57,6 +67,7 @@ export const downloadBlock = z.object({
 export const embedBlock = z.object({
   kind: z.literal("embed"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   description: z.string().default(""),
   code: z.string().default(""),
@@ -66,6 +77,7 @@ export const embedBlock = z.object({
 export const ragBlock = z.object({
   kind: z.literal("rag"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   intro: z.string().default(""),
   statements: z.array(z.object({ text: z.string().default("") })).default([]),
@@ -74,6 +86,7 @@ export const ragBlock = z.object({
 export const scavengerBlock = z.object({
   kind: z.literal("scavenger"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   intro: z.string().default(""),
   minutes: z.number().min(0).max(120).default(8),
@@ -84,6 +97,7 @@ export const scavengerBlock = z.object({
 export const breatherBlock = z.object({
   kind: z.literal("breather"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default("A short breather"),
   minutes: z.number().min(0).max(120).default(0.5),
   text: z.string().default(""),
@@ -92,6 +106,7 @@ export const breatherBlock = z.object({
 export const oddOneOutBlock = z.object({
   kind: z.literal("oddoneout"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   question: z.string().default(""),
   minutes: minutesField,
@@ -104,6 +119,7 @@ export const oddOneOutBlock = z.object({
 export const trueFalseBlock = z.object({
   kind: z.literal("truefalse"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   minutes: minutesField,
   statements: z
@@ -114,6 +130,7 @@ export const trueFalseBlock = z.object({
 export const mcqBlock = z.object({
   kind: z.literal("mcq"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   question: z.string().default(""),
   image: z.string().default(""),
@@ -127,6 +144,7 @@ export const mcqBlock = z.object({
 export const matchingBlock = z.object({
   kind: z.literal("matching"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   intro: z.string().default(""),
   minutes: minutesField,
@@ -138,6 +156,7 @@ export const matchingBlock = z.object({
 export const errorReasoningBlock = z.object({
   kind: z.literal("errormath"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   minutes: minutesField,
   scenario: z.string().default(""),
@@ -149,6 +168,7 @@ export const errorReasoningBlock = z.object({
 export const solutionsBlock = z.object({
   kind: z.literal("solutions"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   intro: z.string().default(""),
   items: z.array(z.object({ label: z.string().default(""), text: z.string().default("") })).default([]),
@@ -157,6 +177,7 @@ export const solutionsBlock = z.object({
 export const annotatorBlock = z.object({
   kind: z.literal("annotator"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   intro: z.string().default(""),
   minutes: minutesField,
@@ -178,6 +199,7 @@ export const annotatorBlock = z.object({
 export const categorySortBlock = z.object({
   kind: z.literal("categorysort"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   intro: z.string().default(""),
   minutes: minutesField,
@@ -190,6 +212,7 @@ export const categorySortBlock = z.object({
 export const sequenceBlock = z.object({
   kind: z.literal("sequence"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   intro: z.string().default(""),
   minutes: minutesField,
@@ -199,6 +222,7 @@ export const sequenceBlock = z.object({
 export const wordTapBlock = z.object({
   kind: z.literal("wordtap"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   intro: z.string().default(""),
   minutes: minutesField,
@@ -212,6 +236,7 @@ export const wordTapBlock = z.object({
 export const examBlock = z.object({
   kind: z.literal("exam"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default("Exam questions"),
   minutes: minutesField,
   questions: z
@@ -230,6 +255,7 @@ export const examBlock = z.object({
 export const linkedCardsBlock = z.object({
   kind: z.literal("linkedcards"),
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default("Revision cards"),
   intro: z.string().default(""),
   minutes: minutesField,
@@ -238,6 +264,7 @@ export const linkedCardsBlock = z.object({
 
 const reasoningFields = {
   id: z.string(),
+  audio_url: audioUrlField,
   title: z.string().default(""),
   minutes: minutesField,
   scenario: z.string().default(""),

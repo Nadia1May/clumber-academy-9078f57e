@@ -91,13 +91,13 @@ function Index() {
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <figure className="mx-auto max-w-xs lg:mx-0">
             <img src={nadiaPortrait.url} alt="Nadia May, founder of Clumber Academy" width={512} height={512} className="w-48 rounded-2xl border border-primary/15 object-cover shadow-card sm:w-56 lg:w-full" />
-            <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">Nadia May, MRes in Cancer Biology<span className="mt-1 block">Science specialist and enhanced DBS checked</span></figcaption>
+            <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">Nadia May, MRes Cancer Biology<span className="mt-1 block">Science specialist and enhanced DBS checked</span></figcaption>
           </figure>
           <div>
             <SectionHeading label="Meet Nadia" title="Research-informed science, designed with neurodivergent learners in mind" />
             <div className="mt-6 max-w-2xl space-y-5 text-lg leading-relaxed text-muted-foreground">
-              <p>I have a Master's degree in Cancer Biology and have supported learners online since 2021. In mainstream schools and Alternative Provision I saw how easily bright learners are shut out by confusing language and high-pressure teaching.</p>
-              <p>Clumber Academy is my calmer way to learn: one idea per lesson, in visual, manageable steps, with no shame in getting things wrong.</p>
+              <p>I have a Master's degree in Cancer Biology and have supported learners online since 2021. My experience across mainstream secondary schools and Alternative Provision showed me how easily bright learners can be shut out by confusing language, crowded classrooms and high-pressure teaching.</p>
+              <p>Clumber Academy turns that experience into a calmer way to learn. Every lesson breaks one idea into visual, manageable steps, with no shame in getting things wrong. The courses are designed for neurodivergent young people, home-educated students and adults building towards nursing, science or Access to HE.</p>
             </div>
           </div>
         </div>

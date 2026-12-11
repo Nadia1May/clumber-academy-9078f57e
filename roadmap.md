@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Restore the original Meet Nadia biography and requested caption; add optional recording links to lesson blocks with small green speaker controls.
+
 - [x] Fix Student Hub Close contrast, confirm the access-code label and align Human Biology with six modules while preserving existing Module 1 access.
 
 - [x] Include a free 20-minute consultation for every option, retain per-module check-ins for Supported and Pod only, and use personal check-ins without an email promise.

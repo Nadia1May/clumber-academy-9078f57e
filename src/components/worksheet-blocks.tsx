@@ -29,6 +29,7 @@ import { useQuery } from "@tanstack/react-query";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { LessonCardDeck } from "@/components/revision-cards-panel";
 import { ReasoningActivity } from "@/components/reasoning-activities";
+import { LessonAudio } from "@/components/lesson-audio";
 
 export type WorksheetRef = { id: string; title: string };
 
@@ -1802,6 +1803,7 @@ export function BlockRenderer({
   const reading = isReadingBlock(block);
   return (
     <Shell dim={dim} active={active} onSelect={onSelect}>
+      {block.audio_url && <LessonAudio src={block.audio_url} />}
       {minutes > 0 && reading && <TaskBadge reading minutes={extraTime === "self" ? null : minutes} />}
       {taskNumber !== undefined && minutes > 0 && !reading && <TaskBadge number={taskNumber} minutes={scaledMinutes(minutes, extraTime)} />}
       {block.kind === "concept" && <ConceptBlock block={block} />}
