@@ -5,6 +5,10 @@ export type StudentProfile = {
   year: string;
   board: string;
   extraTime: ExtraTime;
+  /** Minutes between gentle check-ins (e.g. 20). */
+  checkInMinutes?: number;
+  /** Minutes for a break countdown when taking a break (e.g. 10). */
+  breakMinutes?: number;
   /** Id of the course chosen on the Student Hub, see src/lib/courses. */
   course?: string;
 };
@@ -19,6 +23,12 @@ export const EXTRA_TIME_OPTIONS: { value: ExtraTime; label: string }[] = [
   { value: "self", label: "Self-paced, no countdowns" },
 ];
 
+export const CHECK_IN_INTERVAL_OPTIONS = [15, 20, 30, 45] as const;
+export const BREAK_DURATION_OPTIONS = [5, 10, 15] as const;
+
+export const DEFAULT_CHECK_IN_MINUTES = 20;
+export const DEFAULT_BREAK_MINUTES = 10;
+
 /** Scales an activity's minutes to the student's access arrangement. Self-paced returns null (no countdown). */
 export const scaledMinutes = (minutes: number, extraTime: ExtraTime): number | null => {
   if (extraTime === "self") return null;
@@ -30,7 +40,13 @@ export const readStudentProfile = (): StudentProfile | null => {
   if (typeof window === "undefined") return null;
   try {
     const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null");
-    return value && typeof value === "object" ? (value as StudentProfile) : null;
+    if (!value || typeof value !== "object") return null;
+    const raw = value as StudentProfile;
+    return {
+      ...raw,
+      checkInMinutes: raw.checkInMinutes ?? DEFAULT_CHECK_IN_MINUTES,
+      breakMinutes: raw.breakMinutes ?? DEFAULT_BREAK_MINUTES,
+    };
   } catch {
     return null;
   }
