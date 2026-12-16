@@ -13,16 +13,13 @@ import {
   ChevronDown,
   Clock3,
   Eye,
-  Home,
-  LayoutDashboard,
   ListChecks,
   Lock,
-  Menu,
   Shuffle,
   Sparkles,
   Trash2,
-  X,
 } from "lucide-react";
+import { HUB_ROOM_EVENT, type HubRoom } from "@/components/site-shell";
 import { enrolledCourseIds, greetingForHour, lessonUnlocked } from "@/lib/lesson-access";
 import { readStudentAccount, STUDENT_ACCOUNT_EVENT } from "@/lib/student-account";
 import { Button } from "@/components/ui/button";
@@ -37,8 +34,6 @@ import { StudentCodeBox } from "@/components/student-code-box";
 import { COURSES, chapterInSection, courseById, profileForCourse, type CourseSection } from "@/lib/courses";
 import { readRecentLessons, RESUME_EVENT, resumeTrail } from "@/lib/resume-lesson";
 import { PROFILE_EVENT, readStudentProfile, writeStudentProfile, type StudentProfile } from "@/lib/student-profile";
-
-type HubSection = "dashboard" | "course" | "revision";
 
 export const Route = createFileRoute("/student-hub")({
   head: () => ({
@@ -80,8 +75,7 @@ function StudentHub() {
   const linkCode = Route.useSearch().code;
   const navigate = Route.useNavigate();
 
-  const [hubSection, setHubSection] = useState<HubSection>(searchTab === "confidence" ? "revision" : "dashboard");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [hubSection, setHubSection] = useState<HubRoom>(searchTab === "confidence" ? "revision" : "dashboard");
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
@@ -93,6 +87,22 @@ function StudentHub() {
 
   const course = hasCode ? courseById(profile?.course) : undefined;
   const showPicker = ready && hasCode && (!course || picking);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room: hubSection } }));
+  }, [hubSection]);
+
+  useEffect(() => {
+    const onRoom = (event: Event) => {
+      const custom = event as CustomEvent<{ room?: HubRoom }>;
+      if (custom.detail?.room) {
+        setHubSection(custom.detail.room);
+        if (custom.detail.room !== "course") setPicked(null);
+      }
+    };
+    window.addEventListener(HUB_ROOM_EVENT, onRoom);
+    return () => window.removeEventListener(HUB_ROOM_EVENT, onRoom);
+  }, []);
 
   useEffect(() => {
     const apply = () => {
@@ -245,94 +255,14 @@ function StudentHub() {
   };
   const courseCards = cards.filter((card) => matchesStudy(card, courseFilters));
 
-  const openSection = (next: HubSection) => {
+  const openSection = (next: HubRoom) => {
     setHubSection(next);
-    setMenuOpen(false);
     if (next !== "course") setPicked(null);
   };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <div className="space-y-8">
-        {/* Top Hub Controls: Sandwich Room Menu & Main Website Link */}
-        {ready && !showPicker && (
-          <div className="relative flex flex-wrap items-center justify-end gap-3">
-            <Link
-              to="/"
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-            >
-              <Home className="size-4 shrink-0" />
-              <span>Main website</span>
-            </Link>
-
-            <div className="relative">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                aria-expanded={menuOpen}
-                aria-controls="hub-room-menu"
-                aria-label={menuOpen ? "Close Student Hub menu" : "Open Student Hub menu"}
-                onClick={() => setMenuOpen((open) => !open)}
-                className="min-h-10 rounded-xl border-primary/20 bg-card px-3.5"
-              >
-                {menuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-                <span className="ml-1.5 text-sm font-medium">Rooms</span>
-              </Button>
-
-              {menuOpen && (
-                <nav
-                  id="hub-room-menu"
-                  aria-label="Student Hub rooms"
-                  className="absolute right-0 z-30 mt-2 w-56 rounded-2xl border border-primary/15 bg-card p-2 shadow-lg"
-                >
-                  <button
-                    type="button"
-                    onClick={() => openSection("dashboard")}
-                    aria-current={hubSection === "dashboard" ? "page" : undefined}
-                    className={`flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                      hubSection === "dashboard"
-                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                        : "text-foreground hover:bg-primary/10"
-                    }`}
-                  >
-                    <LayoutDashboard className="size-4 shrink-0" />
-                    <span>Dashboard</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openSection("course")}
-                    aria-current={hubSection === "course" ? "page" : undefined}
-                    className={`mt-1 flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                      hubSection === "course"
-                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                        : "text-foreground hover:bg-primary/10"
-                    }`}
-                  >
-                    <BookOpen className="size-4 shrink-0" />
-                    <span>Course Room</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openSection("revision")}
-                    aria-current={hubSection === "revision" ? "page" : undefined}
-                    className={`mt-1 flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                      hubSection === "revision"
-                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                        : "text-foreground hover:bg-primary/10"
-                    }`}
-                  >
-                    <Sparkles className="size-4 shrink-0" />
-                    <span>Revision Room</span>
-                  </button>
-                </nav>
-              )}
-            </div>
-          </div>
-        )}
-
         {/* Tucked-Away Course Switcher (only shown when enrolled in multiple courses) */}
         {ready && hasMultipleCourses && !showPicker && !focus && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/15 bg-card px-4 py-2.5">
