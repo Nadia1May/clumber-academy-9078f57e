@@ -28,7 +28,6 @@ const tabs = [
   { to: "/admin/worksheets", label: "Worksheets & Lessons", exact: false },
   { to: "/admin/cards", label: "Revision Cards", exact: false },
   { to: "/admin/blog", label: "Blog Articles", exact: false },
-  { to: "/admin/labs", label: "Interactive Labs", exact: false },
   { to: "/admin/students", label: "Students", exact: false },
 ] as const;
 
