@@ -17,11 +17,11 @@ import {
   LayoutDashboard,
   ListChecks,
   Lock,
-  PanelRightClose,
-  PanelRightOpen,
+  Menu,
   Shuffle,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import { enrolledCourseIds, greetingForHour, lessonUnlocked } from "@/lib/lesson-access";
 import { readStudentAccount, STUDENT_ACCOUNT_EVENT } from "@/lib/student-account";
@@ -81,7 +81,7 @@ function StudentHub() {
   const navigate = Route.useNavigate();
 
   const [hubSection, setHubSection] = useState<HubSection>(searchTab === "confidence" ? "revision" : "dashboard");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
@@ -247,600 +247,591 @@ function StudentHub() {
 
   const openSection = (next: HubSection) => {
     setHubSection(next);
+    setMenuOpen(false);
     if (next !== "course") setPicked(null);
   };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <div className="flex flex-col gap-6 md:flex-row md:items-start">
-        {/* Main Content Area (Left on desktop) */}
-        <div className="min-w-0 flex-1 space-y-8">
-          {/* Tucked-Away Course Switcher (only shown when enrolled in multiple courses) */}
-          {ready && hasMultipleCourses && !showPicker && !focus && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/15 bg-card px-4 py-2.5">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Shuffle className="size-4 text-secondary" />
-                <span>
-                  Enrolled in {ownCourses.length} courses
-                  {course ? ` · Active: ${course.title}` : ""}
-                </span>
-              </div>
+      <div className="space-y-8">
+        {/* Top Hub Controls: Sandwich Room Menu & Main Website Link */}
+        {ready && !showPicker && (
+          <div className="relative flex flex-wrap items-center justify-end gap-3">
+            <Link
+              to="/"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+            >
+              <Home className="size-4 shrink-0" />
+              <span>Main website</span>
+            </Link>
+
+            <div className="relative">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                aria-expanded={switcherOpen}
-                onClick={() => setSwitcherOpen((open) => !open)}
+                aria-expanded={menuOpen}
+                aria-controls="hub-room-menu"
+                aria-label={menuOpen ? "Close Student Hub menu" : "Open Student Hub menu"}
+                onClick={() => setMenuOpen((open) => !open)}
+                className="min-h-10 rounded-xl border-primary/20 bg-card px-3.5"
               >
-                <Shuffle className="mr-1.5 size-3.5" />
-                {switcherOpen ? "Hide switcher" : "Switch course"}
+                {menuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+                <span className="ml-1.5 text-sm font-medium">Rooms</span>
               </Button>
-            </div>
-          )}
 
-          {ready && hasMultipleCourses && switcherOpen && !focus && (
-            <div className="rounded-2xl border border-primary/15 bg-card p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Choose a course
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {COURSES.filter((option) => ownCourses.includes(option.id)).map((option) => (
-                  <Button
-                    key={option.id}
-                    type="button"
-                    size="sm"
-                    variant={course?.id === option.id ? "default" : "outline"}
-                    onClick={() => {
-                      writeStudentProfile(profileForCourse(option, profile));
-                      setPicked(null);
-                      setSwitcherOpen(false);
-                    }}
-                  >
-                    {option.title}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {ready && !focus && (
-            <section aria-label="Your access code">
-              <StudentCodeBox
-                {...(linkCode ? { linkCode } : {})}
-                onLinked={() => {
-                  if (linkCode) {
-                    void navigate({ to: ".", search: ({ code: _code, ...rest }) => rest, replace: true });
-                  }
-                }}
-              />
-            </section>
-          )}
-
-          {showPicker && (
-            <section aria-label="Choose your course" className="py-4">
-              <div className="rounded-3xl bg-primary px-6 py-8 text-primary-foreground shadow-md sm:px-8">
-                <p className="text-sm text-secondary-tint">Student Hub</p>
-                <h1 className="mt-2 font-extrabold">Which course are you studying?</h1>
-                <p className="mt-2 max-w-2xl text-primary-foreground/85">
-                  Choose your course to open your lessons and revision space.
-                </p>
-              </div>
-              <div className="mt-6 grid gap-5 md:grid-cols-2">
-                {COURSES.filter((option) => !ownCourses.length || ownCourses.includes(option.id)).map((option) => (
+              {menuOpen && (
+                <nav
+                  id="hub-room-menu"
+                  aria-label="Student Hub rooms"
+                  className="absolute right-0 z-30 mt-2 w-56 rounded-2xl border border-primary/15 bg-card p-2 shadow-lg"
+                >
                   <button
-                    key={option.id}
                     type="button"
-                    aria-pressed={course?.id === option.id}
-                    onClick={() => {
-                      writeStudentProfile(profileForCourse(option, profile));
-                      setPicking(false);
-                      setPicked(null);
-                      setHubSection("dashboard");
-                    }}
-                    className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                    onClick={() => openSection("dashboard")}
+                    aria-current={hubSection === "dashboard" ? "page" : undefined}
+                    className={`flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
+                      hubSection === "dashboard"
+                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                        : "text-foreground hover:bg-primary/10"
+                    }`}
                   >
-                    <h2 className="font-display text-xl font-bold">{option.title}</h2>
-                    <p className="mt-2 flex-1 text-muted-foreground">{option.blurb}</p>
-                    <span className="mt-5 inline-flex min-h-11 items-center self-start rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground shadow-md group-hover:bg-secondary/90">
-                      {course?.id === option.id ? "Keep this course" : "Choose this course"}
+                    <LayoutDashboard className="size-4 shrink-0" />
+                    <span>Dashboard</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openSection("course")}
+                    aria-current={hubSection === "course" ? "page" : undefined}
+                    className={`mt-1 flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
+                      hubSection === "course"
+                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                        : "text-foreground hover:bg-primary/10"
+                    }`}
+                  >
+                    <BookOpen className="size-4 shrink-0" />
+                    <span>Course Room</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openSection("revision")}
+                    aria-current={hubSection === "revision" ? "page" : undefined}
+                    className={`mt-1 flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
+                      hubSection === "revision"
+                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                        : "text-foreground hover:bg-primary/10"
+                    }`}
+                  >
+                    <Sparkles className="size-4 shrink-0" />
+                    <span>Revision Room</span>
+                  </button>
+                </nav>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Tucked-Away Course Switcher (only shown when enrolled in multiple courses) */}
+        {ready && hasMultipleCourses && !showPicker && !focus && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/15 bg-card px-4 py-2.5">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Shuffle className="size-4 text-secondary" />
+              <span>
+                Enrolled in {ownCourses.length} courses
+                {course ? ` · Active: ${course.title}` : ""}
+              </span>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-expanded={switcherOpen}
+              onClick={() => setSwitcherOpen((open) => !open)}
+            >
+              <Shuffle className="mr-1.5 size-3.5" />
+              {switcherOpen ? "Hide switcher" : "Switch course"}
+            </Button>
+          </div>
+        )}
+
+        {ready && hasMultipleCourses && switcherOpen && !focus && (
+          <div className="rounded-2xl border border-primary/15 bg-card p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Choose a course
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {COURSES.filter((option) => ownCourses.includes(option.id)).map((option) => (
+                <Button
+                  key={option.id}
+                  type="button"
+                  size="sm"
+                  variant={course?.id === option.id ? "default" : "outline"}
+                  onClick={() => {
+                    writeStudentProfile(profileForCourse(option, profile));
+                    setPicked(null);
+                    setSwitcherOpen(false);
+                  }}
+                >
+                  {option.title}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {ready && !focus && (
+          <section aria-label="Your access code">
+            <StudentCodeBox
+              {...(linkCode ? { linkCode } : {})}
+              onLinked={() => {
+                if (linkCode) {
+                  void navigate({ to: ".", search: ({ code: _code, ...rest }) => rest, replace: true });
+                }
+              }}
+            />
+          </section>
+        )}
+
+        {showPicker && (
+          <section aria-label="Choose your course" className="py-4">
+            <div className="rounded-3xl bg-primary px-6 py-8 text-primary-foreground shadow-md sm:px-8">
+              <p className="text-sm text-secondary-tint">Student Hub</p>
+              <h1 className="mt-2 font-extrabold">Which course are you studying?</h1>
+              <p className="mt-2 max-w-2xl text-primary-foreground/85">
+                Choose your course to open your lessons and revision space.
+              </p>
+            </div>
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              {COURSES.filter((option) => !ownCourses.length || ownCourses.includes(option.id)).map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={course?.id === option.id}
+                  onClick={() => {
+                    writeStudentProfile(profileForCourse(option, profile));
+                    setPicking(false);
+                    setPicked(null);
+                    setHubSection("dashboard");
+                  }}
+                  className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                >
+                  <h2 className="font-display text-xl font-bold">{option.title}</h2>
+                  <p className="mt-2 flex-1 text-muted-foreground">{option.blurb}</p>
+                  <span className="mt-5 inline-flex min-h-11 items-center self-start rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground shadow-md group-hover:bg-secondary/90">
+                    {course?.id === option.id ? "Keep this course" : "Choose this course"}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {ready && !showPicker && (
+          <>
+            {/* DASHBOARD VIEW */}
+            {hubSection === "dashboard" && (
+              <div className="space-y-8">
+                <section className="rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg sm:px-10">
+                  <p className="text-sm text-secondary-tint">Student Hub</p>
+                  <h1 className="mt-3 max-w-4xl font-extrabold">
+                    {firstName && greeting ? `${greeting}, ${firstName}. ` : "Welcome back. "}
+                    {course ? (
+                      <>
+                        Welcome to <span className="text-secondary-tint">{course.title}</span>.
+                      </>
+                    ) : (
+                      "Ready when you are."
+                    )}
+                  </h1>
+                  {course?.subtitle && (
+                    <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
+                      {course.subtitle}
+                    </p>
+                  )}
+                </section>
+
+                {resume && (
+                  <section aria-labelledby="continue-course-heading">
+                    <div className="rounded-3xl border-l-4 border-l-secondary-bright card-surface p-5 sm:p-7">
+                      <h2 id="continue-course-heading" className="text-sm font-semibold text-secondary">
+                        Continue your course
+                      </h2>
+                      <p className="mt-2 font-display text-xl font-bold">
+                        {resume.current.lesson_number ? `${resume.current.lesson_number} ` : ""}
+                        {resume.current.title}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {[resume.current.chapter_title, `${resume.current.estimated_minutes} mins`].filter(Boolean).join(", ")}
+                      </p>
+                      <div className="mt-4 flex flex-wrap gap-3">
+                        <Button asChild variant="brand">
+                          <Link to="/worksheets/$id" params={{ id: resume.current.id }}>
+                            Continue lesson <ArrowRight />
+                          </Link>
+                        </Button>
+                        <Button type="button" variant="outline" onClick={() => openSection("course")}>
+                          Browse all modules
+                        </Button>
+                      </div>
+                      {(resume.previous || resume.next) && (
+                        <div className="mt-5 grid gap-2 border-t border-primary/15 pt-4 text-sm sm:grid-cols-2">
+                          {resume.previous ? (
+                            <Link
+                              to="/worksheets/$id"
+                              params={{ id: resume.previous.id }}
+                              className="inline-flex min-w-0 items-center gap-2 text-muted-foreground underline-offset-4 hover:text-secondary hover:underline"
+                            >
+                              <ArrowLeft className="size-4 shrink-0" />
+                              <span className="min-w-0">
+                                <span className="sr-only">Lesson before: </span>
+                                {resume.previous.title}
+                              </span>
+                            </Link>
+                          ) : (
+                            <span />
+                          )}
+                          {resume.next && (
+                            <Link
+                              to="/worksheets/$id"
+                              params={{ id: resume.next.id }}
+                              className="inline-flex min-w-0 items-center gap-2 text-muted-foreground underline-offset-4 hover:text-secondary hover:underline sm:justify-self-end sm:text-right"
+                            >
+                              <span className="min-w-0">
+                                <span className="sr-only">Lesson after: </span>
+                                {resume.next.title}
+                              </span>
+                              <ArrowRight className="size-4 shrink-0" />
+                            </Link>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                <section aria-label="Choose a room" className="grid gap-5 md:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => openSection("course")}
+                    className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:p-7"
+                  >
+                    <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <BookOpen className="size-5" />
+                    </span>
+                    <h2 className="mt-4 font-display text-2xl font-bold group-hover:text-secondary">
+                      Course Room
+                    </h2>
+                    <p className="mt-2 flex-1 text-muted-foreground">
+                      Explore modules, sub-topics, learning objectives, and bite-sized lessons at your own pace.
+                    </p>
+                    <span className="mt-6 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground shadow-md group-hover:bg-secondary/90">
+                      Enter Course Room <ArrowRight className="size-4" />
                     </span>
                   </button>
-                ))}
+
+                  <button
+                    type="button"
+                    onClick={() => openSection("revision")}
+                    className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:p-7"
+                  >
+                    <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-secondary/15 text-secondary">
+                      <Sparkles className="size-5" />
+                    </span>
+                    <h2 className="mt-4 font-display text-2xl font-bold group-hover:text-secondary">
+                      Revision Room
+                    </h2>
+                    <p className="mt-2 flex-1 text-muted-foreground">
+                      Revisit topics you flagged, practise with waterfall flashcards, and check your confidence ratings.
+                    </p>
+                    <span className="mt-6 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-md group-hover:bg-primary/90">
+                      Enter Revision Room <ArrowRight className="size-4" />
+                    </span>
+                  </button>
+                </section>
+
+                {hasCode && (
+                  <section aria-label="Learning profile">
+                    <StudentProfileCard key={profile ? JSON.stringify(profile) : "new"} profile={profile} />
+                  </section>
+                )}
               </div>
-            </section>
-          )}
+            )}
 
-          {ready && !showPicker && (
-            <>
-              {/* DASHBOARD VIEW */}
-              {hubSection === "dashboard" && (
-                <div className="space-y-8">
-                  <section className="rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg sm:px-10">
-                    <p className="text-sm text-secondary-tint">Student Hub</p>
-                    <h1 className="mt-3 max-w-4xl font-extrabold">
-                      {firstName && greeting ? `${greeting}, ${firstName}. ` : "Welcome back. "}
-                      {course ? (
-                        <>
-                          Welcome to <span className="text-secondary-tint">{course.title}</span>.
-                        </>
-                      ) : (
-                        "Ready when you are."
-                      )}
-                    </h1>
-                    {course?.subtitle && (
-                      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
-                        {course.subtitle}
-                      </p>
-                    )}
-                  </section>
-
-                  {resume && (
-                    <section aria-labelledby="continue-course-heading">
-                      <div className="rounded-3xl border-l-4 border-l-secondary-bright card-surface p-5 sm:p-7">
-                        <h2 id="continue-course-heading" className="text-sm font-semibold text-secondary">
-                          Continue your course
-                        </h2>
-                        <p className="mt-2 font-display text-xl font-bold">
-                          {resume.current.lesson_number ? `${resume.current.lesson_number} ` : ""}
-                          {resume.current.title}
-                        </p>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          {[resume.current.chapter_title, `${resume.current.estimated_minutes} mins`].filter(Boolean).join(", ")}
-                        </p>
-                        <div className="mt-4 flex flex-wrap gap-3">
-                          <Button asChild variant="brand">
-                            <Link to="/worksheets/$id" params={{ id: resume.current.id }}>
-                              Continue lesson <ArrowRight />
-                            </Link>
-                          </Button>
-                          <Button type="button" variant="outline" onClick={() => openSection("course")}>
-                            Browse all modules
-                          </Button>
-                        </div>
-                        {(resume.previous || resume.next) && (
-                          <div className="mt-5 grid gap-2 border-t border-primary/15 pt-4 text-sm sm:grid-cols-2">
-                            {resume.previous ? (
-                              <Link
-                                to="/worksheets/$id"
-                                params={{ id: resume.previous.id }}
-                                className="inline-flex min-w-0 items-center gap-2 text-muted-foreground underline-offset-4 hover:text-secondary hover:underline"
-                              >
-                                <ArrowLeft className="size-4 shrink-0" />
-                                <span className="min-w-0">
-                                  <span className="sr-only">Lesson before: </span>
-                                  {resume.previous.title}
-                                </span>
-                              </Link>
-                            ) : (
-                              <span />
-                            )}
-                            {resume.next && (
-                              <Link
-                                to="/worksheets/$id"
-                                params={{ id: resume.next.id }}
-                                className="inline-flex min-w-0 items-center gap-2 text-muted-foreground underline-offset-4 hover:text-secondary hover:underline sm:justify-self-end sm:text-right"
-                              >
-                                <span className="min-w-0">
-                                  <span className="sr-only">Lesson after: </span>
-                                  {resume.next.title}
-                                </span>
-                                <ArrowRight className="size-4 shrink-0" />
-                              </Link>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </section>
-                  )}
-
-                  <section aria-label="Choose a room" className="grid gap-5 md:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => openSection("course")}
-                      className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:p-7"
-                    >
-                      <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                        <BookOpen className="size-5" />
-                      </span>
-                      <h2 className="mt-4 font-display text-2xl font-bold group-hover:text-secondary">
-                        Course Room
-                      </h2>
-                      <p className="mt-2 flex-1 text-muted-foreground">
-                        Explore modules, sub-topics, learning objectives, and bite-sized lessons at your own pace.
-                      </p>
-                      <span className="mt-6 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground shadow-md group-hover:bg-secondary/90">
-                        Enter Course Room <ArrowRight className="size-4" />
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => openSection("revision")}
-                      className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:p-7"
-                    >
-                      <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-secondary/15 text-secondary">
-                        <Sparkles className="size-5" />
-                      </span>
-                      <h2 className="mt-4 font-display text-2xl font-bold group-hover:text-secondary">
-                        Revision Room
-                      </h2>
-                      <p className="mt-2 flex-1 text-muted-foreground">
-                        Revisit topics you flagged, practise with waterfall flashcards, and check your confidence ratings.
-                      </p>
-                      <span className="mt-6 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-md group-hover:bg-primary/90">
-                        Enter Revision Room <ArrowRight className="size-4" />
-                      </span>
-                    </button>
-                  </section>
-
-                  {hasCode && (
-                    <section aria-label="Learning profile">
-                      <StudentProfileCard key={profile ? JSON.stringify(profile) : "new"} profile={profile} />
-                    </section>
-                  )}
+            {/* REVISION ROOM VIEW */}
+            {hubSection === "revision" && (
+              <section className="space-y-10 py-2">
+                <div>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => openSection("dashboard")} className="mb-3">
+                    <ArrowLeft className="size-4" /> Back to Dashboard
+                  </Button>
+                  <h1 className="font-display font-extrabold">Revision Room</h1>
+                  <p className="mt-2 max-w-2xl text-muted-foreground">
+                    One calm step at a time. Everything here stays private on this device.
+                  </p>
                 </div>
-              )}
 
-              {/* REVISION ROOM VIEW */}
-              {hubSection === "revision" && (
-                <section className="space-y-10 py-2">
-                  <div>
+                <div>
+                  <h2 className="mb-4 font-display text-xl font-bold">Where to focus next</h2>
+                  <FocusCards lessons={visible} />
+                  <div className="mt-8">
+                    <RevisionMenu
+                      lessons={visible}
+                      board={activeBoard}
+                      courseLabel={course?.title ?? "iGCSE Human Biology"}
+                      lessonLinks
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <h2 className="font-display text-xl font-bold">Revision cards</h2>
+                  <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">
+                    Work through your cards at your own pace and rate how each one feels.
+                  </p>
+                  <RevisionCardsPanel
+                    cards={courseCards}
+                    lessons={visible}
+                    progress={progress}
+                    studyProfile={profile ?? { level: "iGCSE Human Biology", board: activeBoard, year: "", extraTime: "none" }}
+                  />
+                </div>
+
+                <details className="group rounded-2xl card-surface">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-xl font-bold">
+                    <span>My RAG sheet</span>
+                    <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="px-4 pb-5 sm:px-5">
+                    <p className="mb-6 max-w-2xl text-muted-foreground">
+                      Every point in your course. Tap how each one feels today, and update it whenever you like.
+                    </p>
+                    <ConfidenceTracker
+                      level={profile?.level || "iGCSE Human Biology"}
+                      board={activeBoard}
+                      year={profile?.year || ""}
+                      publishedIds={visible.map((w) => w.id)}
+                      lessons={visible}
+                    />
+                  </div>
+                </details>
+
+                {savedChecklists.length > 0 && (
+                  <section aria-labelledby="saved-checklists">
+                    <div className="flex items-center gap-3">
+                      <ListChecks className="size-5 text-secondary" />
+                      <h2 id="saved-checklists" className="font-display text-xl font-bold">
+                        Your saved checklists
+                      </h2>
+                    </div>
+                    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                      Confidence checklists you saved from worksheets, kept privately on this device.
+                    </p>
+                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                      {savedChecklists.map((entry) => (
+                        <div
+                          key={entry.blockId}
+                          className="flex flex-col gap-3 rounded-lg border border-primary/10 bg-card p-5"
+                        >
+                          <div>
+                            <p className="text-xs text-muted-foreground">{entry.worksheetTitle}</p>
+                            <h3 className="mt-1 font-display font-bold">{entry.blockTitle}</h3>
+                            <p className="mt-2 flex flex-wrap gap-2 text-xs">
+                              <span className="rounded-full border border-primary/40 bg-primary/15 px-2 py-1 text-primary">
+                                {entry.counts.green} solid
+                              </span>
+                              <span className="rounded-full border border-secondary-bright/50 bg-secondary-bright/15 px-2 py-1 text-secondary">
+                                {entry.counts.amber} getting closer
+                              </span>
+                              <span className="rounded-full border border-secondary bg-secondary px-2 py-1 text-secondary-foreground">
+                                {entry.counts.red} need to revisit
+                              </span>
+                            </p>
+                          </div>
+                          <div className="mt-auto flex flex-wrap gap-2">
+                            <Button asChild variant="brand" size="sm">
+                              <Link to="/worksheets/$id" params={{ id: entry.worksheetId }}>
+                                Open worksheet
+                              </Link>
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => removeSavedRag(entry.blockId)}>
+                              <Trash2 /> Remove
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </section>
+            )}
+
+            {/* COURSE ROOM VIEW */}
+            {hubSection === "course" && (
+              <section className="py-2">
+                {focus ? (
+                  <>
+                    <Button variant="outline" onClick={closeSection}>
+                      <ArrowLeft />
+                      Back to all modules
+                    </Button>
+                    <p className="mt-6 text-sm font-semibold text-secondary">{course?.title}</p>
+                    <h1 ref={sectionHeading} tabIndex={-1} className="mt-2 font-display font-extrabold outline-none">
+                      {focus.title}
+                    </h1>
+                    <ul className="mt-5 grid list-disc gap-2 pl-5 text-muted-foreground">
+                      {focus.topics.map((topic) => (
+                        <li key={topic}>{topic}</li>
+                      ))}
+                    </ul>
+                    <h2 className="mt-10 font-display font-bold">Lessons</h2>
+                  </>
+                ) : (
+                  <>
                     <Button type="button" variant="ghost" size="sm" onClick={() => openSection("dashboard")} className="mb-3">
                       <ArrowLeft className="size-4" /> Back to Dashboard
                     </Button>
-                    <h1 className="font-display font-extrabold">Revision Room</h1>
-                    <p className="mt-2 max-w-2xl text-muted-foreground">
-                      One calm step at a time. Everything here stays private on this device.
-                    </p>
-                  </div>
-
-                  <div>
-                    <h2 className="mb-4 font-display text-xl font-bold">Where to focus next</h2>
-                    <FocusCards lessons={visible} />
-                    <div className="mt-8">
-                      <RevisionMenu
-                        lessons={visible}
-                        board={activeBoard}
-                        courseLabel={course?.title ?? "iGCSE Human Biology"}
-                        lessonLinks
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <h2 className="font-display text-xl font-bold">Revision cards</h2>
-                    <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">
-                      Work through your cards at your own pace and rate how each one feels.
-                    </p>
-                    <RevisionCardsPanel
-                      cards={courseCards}
-                      lessons={visible}
-                      progress={progress}
-                      studyProfile={profile ?? { level: "iGCSE Human Biology", board: activeBoard, year: "", extraTime: "none" }}
-                    />
-                  </div>
-
-                  <details className="group rounded-2xl card-surface">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-xl font-bold">
-                      <span>My RAG sheet</span>
-                      <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" />
-                    </summary>
-                    <div className="px-4 pb-5 sm:px-5">
-                      <p className="mb-6 max-w-2xl text-muted-foreground">
-                        Every point in your course. Tap how each one feels today, and update it whenever you like.
-                      </p>
-                      <ConfidenceTracker
-                        level={profile?.level || "iGCSE Human Biology"}
-                        board={activeBoard}
-                        year={profile?.year || ""}
-                        publishedIds={visible.map((w) => w.id)}
-                        lessons={visible}
-                      />
-                    </div>
-                  </details>
-
-                  {savedChecklists.length > 0 && (
-                    <section aria-labelledby="saved-checklists">
-                      <div className="flex items-center gap-3">
-                        <ListChecks className="size-5 text-secondary" />
-                        <h2 id="saved-checklists" className="font-display text-xl font-bold">
-                          Your saved checklists
-                        </h2>
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                      <div>
+                        <h1 className="font-display font-extrabold">Course Room</h1>
+                        <p className="mt-2 text-muted-foreground">
+                          {allLessons.length > 0
+                            ? pastHalfway
+                              ? `You have ${remainingCount} ${remainingCount === 1 ? "lesson" : "lessons"} to go.`
+                              : `You have completed ${completedCount} ${completedCount === 1 ? "lesson" : "lessons"}.`
+                            : "Select a module below to explore its topics and lessons."}
+                        </p>
                       </div>
-                      <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                        Confidence checklists you saved from worksheets, kept privately on this device.
-                      </p>
-                      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                        {savedChecklists.map((entry) => (
-                          <div
-                            key={entry.blockId}
-                            className="flex flex-col gap-3 rounded-lg border border-primary/10 bg-card p-5"
+                    </div>
+
+                    {course?.modules && (
+                      <div className="mt-8 grid gap-4 md:grid-cols-3">
+                        {course.modules.map((moduleItem, index) => (
+                          <Button
+                            key={moduleItem.title}
+                            variant="outline"
+                            onClick={() =>
+                              showSection({
+                                year: "",
+                                title: `Module ${index + 1}: ${moduleItem.title}`,
+                                topics: moduleItem.topics,
+                              })
+                            }
+                            className="card-surface h-auto min-w-0 flex-col items-start justify-start whitespace-normal rounded-2xl p-5 text-left"
                           >
-                            <div>
-                              <p className="text-xs text-muted-foreground">{entry.worksheetTitle}</p>
-                              <h3 className="mt-1 font-display font-bold">{entry.blockTitle}</h3>
-                              <p className="mt-2 flex flex-wrap gap-2 text-xs">
-                                <span className="rounded-full border border-primary/40 bg-primary/15 px-2 py-1 text-primary">
-                                  {entry.counts.green} solid
-                                </span>
-                                <span className="rounded-full border border-secondary-bright/50 bg-secondary-bright/15 px-2 py-1 text-secondary">
-                                  {entry.counts.amber} getting closer
-                                </span>
-                                <span className="rounded-full border border-secondary bg-secondary px-2 py-1 text-secondary-foreground">
-                                  {entry.counts.red} need to revisit
-                                </span>
-                              </p>
-                            </div>
-                            <div className="mt-auto flex flex-wrap gap-2">
-                              <Button asChild variant="brand" size="sm">
-                                <Link to="/worksheets/$id" params={{ id: entry.worksheetId }}>
-                                  Open worksheet
-                                </Link>
-                              </Button>
-                              <Button variant="ghost" size="sm" onClick={() => removeSavedRag(entry.blockId)}>
-                                <Trash2 /> Remove
-                              </Button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  )}
-                </section>
-              )}
-
-              {/* COURSE ROOM VIEW */}
-              {hubSection === "course" && (
-                <section className="py-2">
-                  {focus ? (
-                    <>
-                      <Button variant="outline" onClick={closeSection}>
-                        <ArrowLeft />
-                        Back to all modules
-                      </Button>
-                      <p className="mt-6 text-sm font-semibold text-secondary">{course?.title}</p>
-                      <h1 ref={sectionHeading} tabIndex={-1} className="mt-2 font-display font-extrabold outline-none">
-                        {focus.title}
-                      </h1>
-                      <ul className="mt-5 grid list-disc gap-2 pl-5 text-muted-foreground">
-                        {focus.topics.map((topic) => (
-                          <li key={topic}>{topic}</li>
-                        ))}
-                      </ul>
-                      <h2 className="mt-10 font-display font-bold">Lessons</h2>
-                    </>
-                  ) : (
-                    <>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => openSection("dashboard")} className="mb-3">
-                        <ArrowLeft className="size-4" /> Back to Dashboard
-                      </Button>
-                      <div className="flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                          <h1 className="font-display font-extrabold">Course Room</h1>
-                          <p className="mt-2 text-muted-foreground">
-                            {allLessons.length > 0
-                              ? pastHalfway
-                                ? `You have ${remainingCount} ${remainingCount === 1 ? "lesson" : "lessons"} to go.`
-                                : `You have completed ${completedCount} ${completedCount === 1 ? "lesson" : "lessons"}.`
-                              : "Select a module below to explore its topics and lessons."}
-                          </p>
-                        </div>
-                      </div>
-
-                      {course?.modules && (
-                        <div className="mt-8 grid gap-4 md:grid-cols-3">
-                          {course.modules.map((moduleItem, index) => (
-                            <Button
-                              key={moduleItem.title}
-                              variant="outline"
-                              onClick={() =>
-                                showSection({
-                                  year: "",
-                                  title: `Module ${index + 1}: ${moduleItem.title}`,
-                                  topics: moduleItem.topics,
-                                })
-                              }
-                              className="card-surface h-auto min-w-0 flex-col items-start justify-start whitespace-normal rounded-2xl p-5 text-left"
-                            >
-                              <span className="text-sm font-semibold text-secondary">Module {index + 1}</span>
-                              <span className="mt-1 font-display text-xl font-bold">{moduleItem.title}</span>
-                              <span className="mt-3 mb-4 grid gap-1 text-sm font-normal text-muted-foreground">
-                                {moduleItem.topics.map((topic) => (
-                                  <span key={topic}>{topic}</span>
-                                ))}
-                              </span>
-                              <span className="mt-auto rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">
-                                Open module
-                              </span>
-                            </Button>
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  <div id="roadmap-lessons" className="scroll-mt-6">
-                    {shownChapters.length === 0 ? (
-                      <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">
-                        {focus
-                          ? "Lessons for this section are being written. They will appear here soon."
-                          : "Lessons for this course are being written. They will appear here, module by module."}
-                      </p>
-                    ) : (
-                      <div className="mt-8">
-                        <CurriculumTree
-                          key={focus ? focus.title : "all"}
-                          hideGroupHeaders={Boolean(focus)}
-                          chapters={shownChapters}
-                          renderLessons={(chapter, chapterIndex) => (
-                            <div className="grid gap-5">
-                              {lessonSections(chapter.lessons).map((section) => (
-                                <div key={section.title} className="grid gap-2">
-                                  {section.title && (
-                                    <h4 className="border-b border-primary/20 py-3 text-lg font-bold">{section.title}</h4>
-                                  )}
-                                  {section.lessons.map((sheet) => {
-                                    const lessonIndex = chapter.lessons.indexOf(sheet);
-                                    const state = progress[sheet.id];
-                                    const lessonNumber = sheet.lesson_number || `${chapterIndex + 1}.${lessonIndex + 1}`;
-                                    const objectives = learningObjectives(sheet.description).slice(0, 3);
-                                    return (
-                                      <Link
-                                        key={sheet.id}
-                                        to="/worksheets/$id"
-                                        params={{ id: sheet.id }}
-                                        className="group grid gap-3 rounded-2xl border-2 border-primary/15 bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-secondary/50 hover:shadow-md sm:grid-cols-[1fr_auto] sm:items-center sm:p-5"
-                                      >
-                                        <div className="min-w-0">
-                                          <div className="flex items-start gap-3">
-                                            <span className="shrink-0 font-display text-lg font-bold text-secondary">
-                                              {lessonNumber}
-                                            </span>
-                                            <div>
-                                              <h3 className="font-display font-bold group-hover:text-secondary">
-                                                {sheet.title}
-                                              </h3>
-                                              {objectives.length > 0 && (
-                                                <ul className="mt-2 grid list-disc gap-1 pl-5 text-base text-muted-foreground">
-                                                  {objectives.map((objective, index) => (
-                                                    <li key={`${sheet.id}-${index}`} className="break-words">
-                                                      {objective}
-                                                    </li>
-                                                  ))}
-                                                </ul>
-                                              )}
-                                            </div>
-                                          </div>
-                                          <div className="mt-3 flex flex-wrap items-center gap-2 pl-0 text-xs text-muted-foreground sm:pl-11">
-                                            <span className="inline-flex items-center gap-1 rounded-full border border-primary/15 px-2 py-1">
-                                              <Clock3 className="size-3.5" /> {sheet.estimated_minutes} mins
-                                            </span>
-                                          </div>
-                                        </div>
-                                        <span
-                                          className={`inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-5 text-sm font-semibold shadow-md transition-colors ${
-                                            state
-                                              ? "bg-primary text-primary-foreground group-hover:bg-primary/90"
-                                              : "bg-secondary text-secondary-foreground group-hover:bg-secondary/90"
-                                          }`}
-                                        >
-                                          {state === "completed" ? (
-                                            <>
-                                              <CheckCircle2 className="size-4" /> Completed
-                                            </>
-                                          ) : state === "viewed" ? (
-                                            <>
-                                              <Eye className="size-4" /> Viewed
-                                            </>
-                                          ) : lessonUnlocked(sheet, enrolled) ? (
-                                            "Open lesson"
-                                          ) : (
-                                            <>
-                                              <Lock className="size-4" /> Needs your code
-                                            </>
-                                          )}
-                                        </span>
-                                      </Link>
-                                    );
-                                  })}
-                                </div>
+                            <span className="text-sm font-semibold text-secondary">Module {index + 1}</span>
+                            <span className="mt-1 font-display text-xl font-bold">{moduleItem.title}</span>
+                            <span className="mt-3 mb-4 grid gap-1 text-sm font-normal text-muted-foreground">
+                              {moduleItem.topics.map((topic) => (
+                                <span key={topic}>{topic}</span>
                               ))}
-                            </div>
-                          )}
-                        />
+                            </span>
+                            <span className="mt-auto rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">
+                              Open module
+                            </span>
+                          </Button>
+                        ))}
                       </div>
                     )}
-                  </div>
-                </section>
-              )}
-            </>
-          )}
-        </div>
+                  </>
+                )}
 
-        {/* Collapsible Right Sidebar (Right on desktop) */}
-        {ready && !showPicker && (
-          <aside
-            aria-label="Student Hub navigation"
-            className={`shrink-0 rounded-2xl border border-primary/15 bg-card p-3 transition-all ${
-              sidebarOpen ? "w-full md:w-60" : "w-full md:w-auto"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              {sidebarOpen && (
-                <span className="px-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Student Hub
-                </span>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-expanded={sidebarOpen}
-                aria-label={sidebarOpen ? "Hide sidebar menu" : "Show sidebar menu"}
-                onClick={() => setSidebarOpen((open) => !open)}
-                className="ml-auto"
-              >
-                {sidebarOpen ? <PanelRightClose className="size-4" /> : <PanelRightOpen className="size-4" />}
-                {sidebarOpen && <span className="ml-1.5 text-xs">Hide</span>}
-              </Button>
-            </div>
-
-            {sidebarOpen && (
-              <nav className="mt-2 grid gap-1" aria-label="Rooms">
-                <button
-                  type="button"
-                  onClick={() => openSection("dashboard")}
-                  aria-current={hubSection === "dashboard" ? "page" : undefined}
-                  className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                    hubSection === "dashboard"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <LayoutDashboard className="size-4 shrink-0" />
-                  <span>Dashboard</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => openSection("course")}
-                  aria-current={hubSection === "course" ? "page" : undefined}
-                  className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                    hubSection === "course"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <BookOpen className="size-4 shrink-0" />
-                  <span>Course Room</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => openSection("revision")}
-                  aria-current={hubSection === "revision" ? "page" : undefined}
-                  className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                    hubSection === "revision"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <Sparkles className="size-4 shrink-0" />
-                  <span>Revision Room</span>
-                </button>
-
-                <div className="my-2 border-t border-primary/10" />
-
-                <Link
-                  to="/"
-                  className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  <Home className="size-4 shrink-0" />
-                  <span>Main website</span>
-                </Link>
-              </nav>
+                <div id="roadmap-lessons" className="scroll-mt-6">
+                  {shownChapters.length === 0 ? (
+                    <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">
+                      {focus
+                        ? "Lessons for this section are being written. They will appear here soon."
+                        : "Lessons for this course are being written. They will appear here, module by module."}
+                    </p>
+                  ) : (
+                    <div className="mt-8">
+                      <CurriculumTree
+                        key={focus ? focus.title : "all"}
+                        hideGroupHeaders={Boolean(focus)}
+                        chapters={shownChapters}
+                        renderLessons={(chapter, chapterIndex) => (
+                          <div className="grid gap-5">
+                            {lessonSections(chapter.lessons).map((section) => (
+                              <div key={section.title} className="grid gap-2">
+                                {section.title && (
+                                  <h4 className="border-b border-primary/20 py-3 text-lg font-bold">{section.title}</h4>
+                                )}
+                                {section.lessons.map((sheet) => {
+                                  const lessonIndex = chapter.lessons.indexOf(sheet);
+                                  const state = progress[sheet.id];
+                                  const lessonNumber = sheet.lesson_number || `${chapterIndex + 1}.${lessonIndex + 1}`;
+                                  const objectives = learningObjectives(sheet.description).slice(0, 3);
+                                  return (
+                                    <Link
+                                      key={sheet.id}
+                                      to="/worksheets/$id"
+                                      params={{ id: sheet.id }}
+                                      className="group grid gap-3 rounded-2xl border-2 border-primary/15 bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-secondary/50 hover:shadow-md sm:grid-cols-[1fr_auto] sm:items-center sm:p-5"
+                                    >
+                                      <div className="min-w-0">
+                                        <div className="flex items-start gap-3">
+                                          <span className="shrink-0 font-display text-lg font-bold text-secondary">
+                                            {lessonNumber}
+                                          </span>
+                                          <div>
+                                            <h3 className="font-display font-bold group-hover:text-secondary">
+                                              {sheet.title}
+                                            </h3>
+                                            {objectives.length > 0 && (
+                                              <ul className="mt-2 grid list-disc gap-1 pl-5 text-base text-muted-foreground">
+                                                {objectives.map((objective, index) => (
+                                                  <li key={`${sheet.id}-${index}`} className="break-words">
+                                                    {objective}
+                                                  </li>
+                                                ))}
+                                              </ul>
+                                            )}
+                                          </div>
+                                        </div>
+                                        <div className="mt-3 flex flex-wrap items-center gap-2 pl-0 text-xs text-muted-foreground sm:pl-11">
+                                          <span className="inline-flex items-center gap-1 rounded-full border border-primary/15 px-2 py-1">
+                                            <Clock3 className="size-3.5" /> {sheet.estimated_minutes} mins
+                                          </span>
+                                        </div>
+                                      </div>
+                                      <span
+                                        className={`inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-5 text-sm font-semibold shadow-md transition-colors ${
+                                          state
+                                            ? "bg-primary text-primary-foreground group-hover:bg-primary/90"
+                                            : "bg-secondary text-secondary-foreground group-hover:bg-secondary/90"
+                                        }`}
+                                      >
+                                        {state === "completed" ? (
+                                          <>
+                                            <CheckCircle2 className="size-4" /> Completed
+                                          </>
+                                        ) : state === "viewed" ? (
+                                          <>
+                                            <Eye className="size-4" /> Viewed
+                                          </>
+                                        ) : lessonUnlocked(sheet, enrolled) ? (
+                                          "Open lesson"
+                                        ) : (
+                                          <>
+                                            <Lock className="size-4" /> Needs your code
+                                          </>
+                                        )}
+                                      </span>
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      />
+                    </div>
+                  )}
+                </div>
+              </section>
             )}
-          </aside>
+          </>
         )}
       </div>
     </div>
