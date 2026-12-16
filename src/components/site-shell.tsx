@@ -1,10 +1,13 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { BookOpen, Home, LayoutDashboard, Menu, Sparkles, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { StudentHubDoor } from "@/components/student-hub-door";
 import { IGCSE_FIRST_LESSON_ID } from "@/lib/course-pricing";
 import leafLogo from "@/assets/leaf-logo.png.asset.json";
+
+export type HubRoom = "dashboard" | "course" | "revision";
+export const HUB_ROOM_EVENT = "clumber-hub-room";
 
 const links = [
   { to: "/", label: "Home" },
@@ -16,44 +19,149 @@ const links = [
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [hubOpen, setHubOpen] = useState(false);
+  const [activeRoom, setActiveRoom] = useState<HubRoom>("dashboard");
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isStudentHub = pathname.startsWith("/student-hub");
 
   useEffect(() => {
-    if (isStudentHub) setOpen(false);
-  }, [isStudentHub]);
+    setOpen(false);
+    setHubOpen(false);
+  }, [isStudentHub, pathname]);
+
+  useEffect(() => {
+    const onRoom = (event: Event) => {
+      const custom = event as CustomEvent<{ room?: HubRoom }>;
+      if (custom.detail?.room) {
+        setActiveRoom(custom.detail.room);
+      }
+    };
+    window.addEventListener(HUB_ROOM_EVENT, onRoom);
+    return () => window.removeEventListener(HUB_ROOM_EVENT, onRoom);
+  }, []);
+
+  const selectRoom = (room: HubRoom) => {
+    setActiveRoom(room);
+    setHubOpen(false);
+    window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room } }));
+  };
+
+  const brandContent = (
+    <>
+      <img
+        src={leafLogo.url}
+        alt="Clumber Academy leaf logo"
+        width={290}
+        height={369}
+        className="h-10 w-auto shrink-0"
+      />
+      <span className="min-w-0">
+        <span className="block font-display text-base font-extrabold leading-tight sm:text-xl">
+          Clumber Academy
+        </span>
+        <span className="mt-1 hidden text-xs text-muted-foreground sm:block">
+          Your Path, Your Pace.
+        </span>
+      </span>
+    </>
+  );
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-primary/15 bg-card">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
-          <Link
-            to={isStudentHub ? "/student-hub" : "/"}
-            className="flex min-w-0 items-center gap-2"
-            onClick={() => setOpen(false)}
-          >
-            <img
-              src={leafLogo.url}
-              alt="Clumber Academy leaf logo"
-              width={290}
-              height={369}
-              className="h-10 w-auto shrink-0"
-            />
-            <span className="min-w-0">
-              <span className="block font-display text-base font-extrabold leading-tight sm:text-xl">
-                Clumber Academy
-              </span>
-              <span className="mt-1 hidden text-xs text-muted-foreground sm:block">
-                Your Path, Your Pace.
-              </span>
-            </span>
-          </Link>
+          {isStudentHub ? (
+            <button
+              type="button"
+              onClick={() => selectRoom("dashboard")}
+              className="flex min-w-0 items-center gap-2 text-left"
+            >
+              {brandContent}
+            </button>
+          ) : (
+            <Link
+              to="/"
+              className="flex min-w-0 items-center gap-2"
+              onClick={() => setOpen(false)}
+            >
+              {brandContent}
+            </Link>
+          )}
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="relative flex shrink-0 items-center gap-2">
             {isStudentHub ? (
-              <Button asChild variant="outline" size="sm">
-                <Link to="/">Main website</Link>
-              </Button>
+              <>
+                <Link
+                  to="/"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+                >
+                  <Home className="size-4 shrink-0" />
+                  <span>Main website</span>
+                </Link>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-expanded={hubOpen}
+                  aria-controls="hub-header-menu"
+                  aria-label={hubOpen ? "Close Student Hub menu" : "Open Student Hub menu"}
+                  onClick={() => setHubOpen((prev) => !prev)}
+                  className="min-h-10 rounded-xl border-primary/20 bg-card px-3.5"
+                >
+                  {hubOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+                  <span className="ml-1.5 text-sm font-medium">Rooms</span>
+                </Button>
+
+                {hubOpen && (
+                  <nav
+                    id="hub-header-menu"
+                    aria-label="Student Hub rooms"
+                    className="absolute right-0 top-12 z-50 w-56 rounded-2xl border border-primary/15 bg-card p-2 shadow-lg"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => selectRoom("dashboard")}
+                      aria-current={activeRoom === "dashboard" ? "page" : undefined}
+                      className={`flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
+                        activeRoom === "dashboard"
+                          ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                          : "text-foreground hover:bg-primary/10"
+                      }`}
+                    >
+                      <LayoutDashboard className="size-4 shrink-0" />
+                      <span>Dashboard</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => selectRoom("course")}
+                      aria-current={activeRoom === "course" ? "page" : undefined}
+                      className={`mt-1 flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
+                        activeRoom === "course"
+                          ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                          : "text-foreground hover:bg-primary/10"
+                      }`}
+                    >
+                      <BookOpen className="size-4 shrink-0" />
+                      <span>Course Room</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => selectRoom("revision")}
+                      aria-current={activeRoom === "revision" ? "page" : undefined}
+                      className={`mt-1 flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
+                        activeRoom === "revision"
+                          ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                          : "text-foreground hover:bg-primary/10"
+                      }`}
+                    >
+                      <Sparkles className="size-4 shrink-0" />
+                      <span>Revision Room</span>
+                    </button>
+                  </nav>
+                )}
+              </>
             ) : (
               <>
                 <Button asChild variant="calm" className="hidden md:inline-flex">
