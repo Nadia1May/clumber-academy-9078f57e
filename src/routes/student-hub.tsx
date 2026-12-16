@@ -15,6 +15,7 @@ import {
   Eye,
   ListChecks,
   Lock,
+  Settings,
   Shuffle,
   Sparkles,
   Trash2,
@@ -31,9 +32,28 @@ import { RevisionCardsPanel } from "@/components/revision-cards-panel";
 import { ConfidenceTracker, FocusCards } from "@/components/spec-confidence";
 import { StudentProfileCard } from "@/components/student-profile-card";
 import { StudentCodeBox } from "@/components/student-code-box";
+import { GentleCheckInModal } from "@/components/gentle-check-in";
 import { COURSES, chapterInSection, courseById, profileForCourse, type CourseSection } from "@/lib/courses";
 import { readRecentLessons, RESUME_EVENT, resumeTrail } from "@/lib/resume-lesson";
-import { PROFILE_EVENT, readStudentProfile, writeStudentProfile, type StudentProfile } from "@/lib/student-profile";
+import {
+  DEFAULT_BREAK_MINUTES,
+  DEFAULT_CHECK_IN_MINUTES,
+  PROFILE_EVENT,
+  readStudentProfile,
+  writeStudentProfile,
+  type StudentProfile,
+} from "@/lib/student-profile";
+
+const TIME_TARGET_PRESETS = [
+  { label: "15m", minutes: 15 },
+  { label: "30m", minutes: 30 },
+  { label: "1h", minutes: 60 },
+  { label: "2h", minutes: 120 },
+  { label: "4h", minutes: 240 },
+  { label: "6h", minutes: 360 },
+] as const;
+
+const LESSON_TARGET_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
 export const Route = createFileRoute("/student-hub")({
   head: () => ({
@@ -77,6 +97,17 @@ function StudentHub() {
 
   const [hubSection, setHubSection] = useState<HubRoom>(searchTab === "confidence" ? "revision" : "dashboard");
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  // Optional session setup inside the welcome banner (skippable)
+  const [sessionSetupOpen, setSessionSetupOpen] = useState(false);
+  const [checkInsToday, setCheckInsToday] = useState(false);
+  const [lessonTarget, setLessonTarget] = useState<number | null>(null);
+  const [timeTargetMinutes, setTimeTargetMinutes] = useState<number | null>(null);
+
+  // Gentle check-in popup state
+  const [checkInModalOpen, setCheckInModalOpen] = useState(false);
+  const [nextCheckInAt, setNextCheckInAt] = useState<number | null>(null);
 
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
   const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
@@ -87,6 +118,40 @@ function StudentHub() {
 
   const course = hasCode ? courseById(profile?.course) : undefined;
   const showPicker = ready && hasCode && (!course || picking);
+  const checkInIntervalMins = profile?.checkInMinutes ?? DEFAULT_CHECK_IN_MINUTES;
+  const breakDurationMins = profile?.breakMinutes ?? DEFAULT_BREAK_MINUTES;
+
+  useEffect(() => {
+    if (!checkInsToday) {
+      setNextCheckInAt(null);
+      setCheckInModalOpen(false);
+      return;
+    }
+    setNextCheckInAt(Date.now() + checkInIntervalMins * 60 * 1000);
+  }, [checkInsToday, checkInIntervalMins]);
+
+  useEffect(() => {
+    if (!checkInsToday || !nextCheckInAt || checkInModalOpen) return;
+    const remainingMs = nextCheckInAt - Date.now();
+    if (remainingMs <= 0) {
+      setCheckInModalOpen(true);
+      return;
+    }
+    const timeout = window.setTimeout(() => {
+      setCheckInModalOpen(true);
+    }, remainingMs);
+    return () => window.clearTimeout(timeout);
+  }, [checkInsToday, nextCheckInAt, checkInModalOpen]);
+
+  const handleSnooze10 = () => {
+    setCheckInModalOpen(false);
+    setNextCheckInAt(Date.now() + 10 * 60 * 1000);
+  };
+
+  const handleResumeAfterCheckIn = () => {
+    setCheckInModalOpen(false);
+    setNextCheckInAt(Date.now() + checkInIntervalMins * 60 * 1000);
+  };
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room: hubSection } }));
@@ -260,8 +325,33 @@ function StudentHub() {
     if (next !== "course") setPicked(null);
   };
 
+  const formatTimeTarget = (mins: number) => {
+    if (mins < 60) return `${mins} mins`;
+    const hours = mins / 60;
+    return Number.isInteger(hours) ? `${hours} ${hours === 1 ? "hour" : "hours"}` : `${hours.toFixed(1)} hours`;
+  };
+
+  const clearTodayPlan = () => {
+    setLessonTarget(null);
+    setTimeTargetMinutes(null);
+    setCheckInsToday(false);
+  };
+
+  const sessionSummaryParts = [
+    lessonTarget ? `${lessonTarget} ${lessonTarget === 1 ? "lesson" : "lessons"}` : "",
+    timeTargetMinutes ? formatTimeTarget(timeTargetMinutes) : "",
+    checkInsToday ? `Check-ins every ${checkInIntervalMins}m` : "",
+  ].filter(Boolean);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <GentleCheckInModal
+        open={checkInModalOpen}
+        defaultBreakMinutes={breakDurationMins}
+        onSnooze10={handleSnooze10}
+        onResumeWork={handleResumeAfterCheckIn}
+      />
+
       <div className="space-y-8">
         {/* Tucked-Away Course Switcher (only shown when enrolled in multiple courses) */}
         {ready && hasMultipleCourses && !showPicker && !focus && (
@@ -364,23 +454,154 @@ function StudentHub() {
             {hubSection === "dashboard" && (
               <div className="space-y-8">
                 <section className="rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg sm:px-10">
-                  <p className="text-sm text-secondary-tint">Student Hub</p>
-                  <h1 className="mt-3 max-w-4xl font-extrabold">
-                    {firstName && greeting ? `${greeting}, ${firstName}. ` : "Welcome back. "}
-                    {course ? (
-                      <>
-                        Welcome to <span className="text-secondary-tint">{course.title}</span>.
-                      </>
-                    ) : (
-                      "Ready when you are."
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-sm text-secondary-tint">Student Hub</p>
+                      <h1 className="mt-3 max-w-4xl font-extrabold">
+                        {firstName && greeting ? `${greeting}, ${firstName}. ` : "Welcome back. "}
+                        {course ? (
+                          <>
+                            Welcome to <span className="text-secondary-tint">{course.title}</span>.
+                          </>
+                        ) : (
+                          "Ready when you are."
+                        )}
+                      </h1>
+                      {course?.subtitle && (
+                        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
+                          {course.subtitle}
+                        </p>
+                      )}
+                    </div>
+
+                    {hasCode && (
+                      <button
+                        type="button"
+                        aria-label="Open learning profile settings"
+                        aria-expanded={profileOpen}
+                        onClick={() => setProfileOpen((open) => !open)}
+                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground transition-colors hover:bg-primary-foreground/20"
+                      >
+                        <Settings className="size-4" />
+                      </button>
                     )}
-                  </h1>
-                  {course?.subtitle && (
-                    <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
-                      {course.subtitle}
-                    </p>
-                  )}
+                  </div>
+
+                  {/* Optional, non-blocking study session setup */}
+                  <div className="mt-6 border-t border-primary-foreground/15 pt-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        aria-expanded={sessionSetupOpen}
+                        onClick={() => setSessionSetupOpen((open) => !open)}
+                        className="inline-flex items-center gap-2 text-left text-sm font-medium text-primary-foreground/90 underline-offset-4 hover:text-secondary-tint hover:underline"
+                      >
+                        <span>
+                          {sessionSummaryParts.length > 0
+                            ? `Today's setup: ${sessionSummaryParts.join(" · ")}`
+                            : "Set up study time (optional)"}
+                        </span>
+                        <ChevronDown
+                          className={`size-4 transition-transform ${sessionSetupOpen ? "rotate-180" : ""}`}
+                        />
+                      </button>
+
+                      {sessionSummaryParts.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={clearTodayPlan}
+                          className="text-xs font-medium text-primary-foreground/75 underline-offset-4 hover:text-secondary-tint hover:underline"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+
+                    {sessionSetupOpen && (
+                      <div className="mt-4 grid gap-4 rounded-2xl bg-primary-foreground/10 p-4 text-sm sm:p-5">
+                        <p className="text-primary-foreground/85">
+                          Optional support for today — ignore this and jump straight into your work anytime.
+                        </p>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="font-semibold text-primary-foreground">Gentle check-ins today?</p>
+                            <p className="text-xs text-primary-foreground/75">
+                              Every {checkInIntervalMins} mins with a {breakDurationMins}-min break timer option.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            aria-pressed={checkInsToday}
+                            onClick={() => setCheckInsToday((on) => !on)}
+                            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                              checkInsToday
+                                ? "bg-secondary text-secondary-foreground"
+                                : "bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"
+                            }`}
+                          >
+                            {checkInsToday ? "Check-ins on today" : "Turn on for today"}
+                          </button>
+                        </div>
+
+                        <div>
+                          <p className="font-semibold text-primary-foreground">Lesson goal today (up to 10)</p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {LESSON_TARGET_OPTIONS.map((num) => (
+                              <button
+                                key={num}
+                                type="button"
+                                aria-pressed={lessonTarget === num}
+                                onClick={() => setLessonTarget((prev) => (prev === num ? null : num))}
+                                className={`size-8 rounded-full text-xs font-semibold transition-colors ${
+                                  lessonTarget === num
+                                    ? "bg-secondary text-secondary-foreground"
+                                    : "bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"
+                                }`}
+                              >
+                                {num}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <p className="font-semibold text-primary-foreground">Time anchor today (up to 6 hours)</p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {TIME_TARGET_PRESETS.map((preset) => (
+                              <button
+                                key={preset.minutes}
+                                type="button"
+                                aria-pressed={timeTargetMinutes === preset.minutes}
+                                onClick={() =>
+                                  setTimeTargetMinutes((prev) => (prev === preset.minutes ? null : preset.minutes))
+                                }
+                                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                                  timeTargetMinutes === preset.minutes
+                                    ? "bg-secondary text-secondary-foreground"
+                                    : "bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"
+                                }`}
+                              >
+                                {preset.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </section>
+
+                {/* Tucked-away learning profile opened via the banner cog */}
+                {hasCode && profileOpen && (
+                  <section aria-label="Learning profile">
+                    <StudentProfileCard
+                      key={profile ? JSON.stringify(profile) : "new"}
+                      profile={profile}
+                      onClose={() => setProfileOpen(false)}
+                    />
+                  </section>
+                )}
 
                 {resume && (
                   <section aria-labelledby="continue-course-heading">
@@ -480,12 +701,6 @@ function StudentHub() {
                     </span>
                   </button>
                 </section>
-
-                {hasCode && (
-                  <section aria-label="Learning profile">
-                    <StudentProfileCard key={profile ? JSON.stringify(profile) : "new"} profile={profile} />
-                  </section>
-                )}
               </div>
             )}
 
