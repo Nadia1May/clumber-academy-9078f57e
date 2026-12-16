@@ -575,4 +575,195 @@ function StudentHub() {
                                 {entry.counts.amber} getting closer
                               </span>
                               <span className="rounded-full border border-secondary bg-secondary px-2 py-1 text-secondary-foreground">
-                                {
+                                {entry.counts.red} need to revisit
+                              </span>
+                            </p>
+                          </div>
+                          <div className="mt-auto flex flex-wrap gap-2">
+                            <Button asChild variant="brand" size="sm">
+                              <Link to="/worksheets/$id" params={{ id: entry.worksheetId }}>
+                                Open worksheet
+                              </Link>
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => removeSavedRag(entry.blockId)}>
+                              <Trash2 /> Remove
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </section>
+            )}
+
+            {/* COURSE ROOM VIEW */}
+            {hubSection === "course" && (
+              <section className="py-2">
+                {focus ? (
+                  <>
+                    <Button variant="outline" onClick={closeSection}>
+                      <ArrowLeft />
+                      Back to all modules
+                    </Button>
+                    <p className="mt-6 text-sm font-semibold text-secondary">{course?.title}</p>
+                    <h1 ref={sectionHeading} tabIndex={-1} className="mt-2 font-display font-extrabold outline-none">
+                      {focus.title}
+                    </h1>
+                    <ul className="mt-5 grid list-disc gap-2 pl-5 text-muted-foreground">
+                      {focus.topics.map((topic) => (
+                        <li key={topic}>{topic}</li>
+                      ))}
+                    </ul>
+                    <h2 className="mt-10 font-display font-bold">Lessons</h2>
+                  </>
+                ) : (
+                  <>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => openSection("dashboard")} className="mb-3">
+                      <ArrowLeft className="size-4" /> Back to Dashboard
+                    </Button>
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                      <div>
+                        <h1 className="font-display font-extrabold">Course Room</h1>
+                        <p className="mt-2 text-muted-foreground">
+                          {allLessons.length > 0
+                            ? pastHalfway
+                              ? `You have ${remainingCount} ${remainingCount === 1 ? "lesson" : "lessons"} to go.`
+                              : `You have completed ${completedCount} ${completedCount === 1 ? "lesson" : "lessons"}.`
+                            : "Select a module below to explore its topics and lessons."}
+                        </p>
+                      </div>
+                    </div>
+
+                    {course?.modules && (
+                      <div className="mt-8 grid gap-4 md:grid-cols-3">
+                        {course.modules.map((moduleItem, index) => (
+                          <Button
+                            key={moduleItem.title}
+                            variant="outline"
+                            onClick={() =>
+                              showSection({
+                                year: "",
+                                title: `Module ${index + 1}: ${moduleItem.title}`,
+                                topics: moduleItem.topics,
+                              })
+                            }
+                            className="card-surface h-auto min-w-0 flex-col items-start justify-start whitespace-normal rounded-2xl p-5 text-left"
+                          >
+                            <span className="text-sm font-semibold text-secondary">Module {index + 1}</span>
+                            <span className="mt-1 font-display text-xl font-bold">{moduleItem.title}</span>
+                            <span className="mt-3 mb-4 grid gap-1 text-sm font-normal text-muted-foreground">
+                              {moduleItem.topics.map((topic) => (
+                                <span key={topic}>{topic}</span>
+                              ))}
+                            </span>
+                            <span className="mt-auto rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">
+                              Open module
+                            </span>
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                <div id="roadmap-lessons" className="scroll-mt-6">
+                  {shownChapters.length === 0 ? (
+                    <p className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">
+                      {focus
+                        ? "Lessons for this section are being written. They will appear here soon."
+                        : "Lessons for this course are being written. They will appear here, module by module."}
+                    </p>
+                  ) : (
+                    <div className="mt-8">
+                      <CurriculumTree
+                        key={focus ? focus.title : "all"}
+                        hideGroupHeaders={Boolean(focus)}
+                        chapters={shownChapters}
+                        renderLessons={(chapter, chapterIndex) => (
+                          <div className="grid gap-5">
+                            {lessonSections(chapter.lessons).map((section) => (
+                              <div key={section.title} className="grid gap-2">
+                                {section.title && (
+                                  <h4 className="border-b border-primary/20 py-3 text-lg font-bold">{section.title}</h4>
+                                )}
+                                {section.lessons.map((sheet) => {
+                                  const lessonIndex = chapter.lessons.indexOf(sheet);
+                                  const state = progress[sheet.id];
+                                  const lessonNumber = sheet.lesson_number || `${chapterIndex + 1}.${lessonIndex + 1}`;
+                                  const objectives = learningObjectives(sheet.description).slice(0, 3);
+                                  return (
+                                    <Link
+                                      key={sheet.id}
+                                      to="/worksheets/$id"
+                                      params={{ id: sheet.id }}
+                                      className="group grid gap-3 rounded-2xl border-2 border-primary/15 bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-secondary/50 hover:shadow-md sm:grid-cols-[1fr_auto] sm:items-center sm:p-5"
+                                    >
+                                      <div className="min-w-0">
+                                        <div className="flex items-start gap-3">
+                                          <span className="shrink-0 font-display text-lg font-bold text-secondary">
+                                            {lessonNumber}
+                                          </span>
+                                          <div>
+                                            <h3 className="font-display font-bold group-hover:text-secondary">
+                                              {sheet.title}
+                                            </h3>
+                                            {objectives.length > 0 && (
+                                              <ul className="mt-2 grid list-disc gap-1 pl-5 text-base text-muted-foreground">
+                                                {objectives.map((objective, index) => (
+                                                  <li key={`${sheet.id}-${index}`} className="break-words">
+                                                    {objective}
+                                                  </li>
+                                                ))}
+                                              </ul>
+                                            )}
+                                          </div>
+                                        </div>
+                                        <div className="mt-3 flex flex-wrap items-center gap-2 pl-0 text-xs text-muted-foreground sm:pl-11">
+                                          <span className="inline-flex items-center gap-1 rounded-full border border-primary/15 px-2 py-1">
+                                            <Clock3 className="size-3.5" /> {sheet.estimated_minutes} mins
+                                          </span>
+                                        </div>
+                                      </div>
+                                      <span
+                                        className={`inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full px-5 text-sm font-semibold shadow-md transition-colors ${
+                                          state
+                                            ? "bg-primary text-primary-foreground group-hover:bg-primary/90"
+                                            : "bg-secondary text-secondary-foreground group-hover:bg-secondary/90"
+                                        }`}
+                                      >
+                                        {state === "completed" ? (
+                                          <>
+                                            <CheckCircle2 className="size-4" /> Completed
+                                          </>
+                                        ) : state === "viewed" ? (
+                                          <>
+                                            <Eye className="size-4" /> Viewed
+                                          </>
+                                        ) : lessonUnlocked(sheet, enrolled) ? (
+                                          "Open lesson"
+                                        ) : (
+                                          <>
+                                            <Lock className="size-4" /> Needs your code
+                                          </>
+                                        )}
+                                      </span>
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      />
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
