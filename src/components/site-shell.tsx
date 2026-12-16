@@ -1,281 +1,578 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, Home, LayoutDashboard, Menu, Sparkles, X } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { RevisionMenu } from "@/components/revision-menu";
+import { matchesStudy } from "@/lib/free-study";
+import { CurriculumTree } from "@/components/curriculum-tree";
+import { learningObjectives } from "@/lib/worksheet-objectives";
+import { curriculumChapters, lessonSections } from "@/lib/curriculum-structure";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  Clock3,
+  Eye,
+  ListChecks,
+  Lock,
+  Shuffle,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import { HUB_ROOM_EVENT, type HubRoom } from "@/components/site-shell";
+import { enrolledCourseIds, greetingForHour, lessonUnlocked } from "@/lib/lesson-access";
+import { readStudentAccount, STUDENT_ACCOUNT_EVENT } from "@/lib/student-account";
 import { Button } from "@/components/ui/button";
-import { StudentHubDoor } from "@/components/student-hub-door";
-import { IGCSE_FIRST_LESSON_ID } from "@/lib/course-pricing";
-import leafLogo from "@/assets/leaf-logo.png.asset.json";
+import { RAG_SAVED_EVENT, readSavedRag, removeSavedRag, type SavedRag } from "@/lib/rag-saved";
+import { readWorksheetProgress, type LessonState } from "@/lib/worksheet-progress";
+import { listCurriculumTopics, listPublishedWorksheets } from "@/lib/worksheets.functions";
+import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
+import { RevisionCardsPanel } from "@/components/revision-cards-panel";
+import { ConfidenceTracker, FocusCards } from "@/components/spec-confidence";
+import { StudentProfileCard } from "@/components/student-profile-card";
+import { StudentCodeBox } from "@/components/student-code-box";
+import { COURSES, chapterInSection, courseById, profileForCourse, type CourseSection } from "@/lib/courses";
+import { readRecentLessons, RESUME_EVENT, resumeTrail } from "@/lib/resume-lesson";
+import { PROFILE_EVENT, readStudentProfile, writeStudentProfile, type StudentProfile } from "@/lib/student-profile";
 
-export type HubRoom = "dashboard" | "course" | "revision";
-export const HUB_ROOM_EVENT = "clumber-hub-room";
+export const Route = createFileRoute("/student-hub")({
+  head: () => ({
+    meta: [
+      { title: "Student Hub: Course & Revision | Clumber Academy" },
+      { name: "description", content: "Explore calm, interactive science lessons and revision tools at your own pace." },
+      { property: "og:title", content: "Student Hub | Clumber Academy" },
+      { property: "og:description", content: "A calm course and revision space with interactive science lessons at your pace." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: "/student-hub" }],
+  }),
+  validateSearch: (search: Record<string, unknown>): { tab?: "confidence" | "labs"; code?: string } => {
+    const tab = search["tab"];
+    const code = search["code"];
+    return {
+      ...(tab === "confidence" || tab === "labs" ? { tab } : {}),
+      ...(typeof code === "string" && code ? { code: code.slice(0, 60) } : {}),
+    };
+  },
+  loader: async () => {
+    const [worksheets, cards, topics] = await Promise.all([
+      listPublishedWorksheets(),
+      listPublishedRevisionCards().catch(() => []),
+      listCurriculumTopics(),
+    ]);
+    return { worksheets, cards, topics };
+  },
+  errorComponent: StudentHub,
+  component: StudentHub,
+});
 
-const links = [
-  { to: "/", label: "Home" },
-  { to: "/courses", label: "Courses & pricing" },
-  { to: "/revision", label: "Revision & Labs" },
-  { to: "/tuition", label: "1:1 tuition" },
-  { to: "/blog", label: "Blog" },
-] as const;
+function StudentHub() {
+  const worksheets = Route.useLoaderData({ select: (data) => data?.worksheets ?? [] });
+  const cards = Route.useLoaderData({ select: (data) => data?.cards ?? [] });
+  const topics = Route.useLoaderData({ select: (data) => data?.topics ?? [] });
+  const searchTab = Route.useSearch().tab;
+  const linkCode = Route.useSearch().code;
+  const navigate = Route.useNavigate();
 
-export function SiteShell({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const [hubOpen, setHubOpen] = useState(false);
-  const [activeRoom, setActiveRoom] = useState<HubRoom>("dashboard");
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const isStudentHub = pathname.startsWith("/student-hub");
+  const [hubSection, setHubSection] = useState<HubRoom>(searchTab === "confidence" ? "revision" : "dashboard");
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  const [progress, setProgress] = useState<Record<string, LessonState>>({});
+  const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
+  const [profile, setProfile] = useState<StudentProfile | null>(null);
+  const [ready, setReady] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [hasCode, setHasCode] = useState(false);
+
+  const course = hasCode ? courseById(profile?.course) : undefined;
+  const showPicker = ready && hasCode && (!course || picking);
 
   useEffect(() => {
-    setOpen(false);
-    setHubOpen(false);
-  }, [isStudentHub, pathname]);
+    window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room: hubSection } }));
+  }, [hubSection]);
 
   useEffect(() => {
     const onRoom = (event: Event) => {
       const custom = event as CustomEvent<{ room?: HubRoom }>;
       if (custom.detail?.room) {
-        setActiveRoom(custom.detail.room);
+        setHubSection(custom.detail.room);
+        if (custom.detail.room !== "course") setPicked(null);
       }
     };
     window.addEventListener(HUB_ROOM_EVENT, onRoom);
     return () => window.removeEventListener(HUB_ROOM_EVENT, onRoom);
   }, []);
 
-  const selectRoom = (room: HubRoom) => {
-    setActiveRoom(room);
-    setHubOpen(false);
-    window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room } }));
+  useEffect(() => {
+    const apply = () => {
+      const saved = readStudentProfile();
+      setProfile(saved);
+      setReady(true);
+    };
+    apply();
+    window.addEventListener(PROFILE_EVENT, apply);
+    return () => window.removeEventListener(PROFILE_EVENT, apply);
+  }, []);
+
+  const [enrolled, setEnrolled] = useState<string[]>([]);
+  const [firstName, setFirstName] = useState("");
+  const [greeting, setGreeting] = useState("");
+  const ownCourses = enrolledCourseIds(enrolled);
+  const hasMultipleCourses = ownCourses.length > 1;
+
+  useEffect(() => {
+    if (!hasMultipleCourses) setSwitcherOpen(false);
+  }, [hasMultipleCourses]);
+
+  useEffect(() => {
+    const sync = () => {
+      const account = readStudentAccount();
+      const modules = account?.modules ?? [];
+      setHasCode(Boolean(account));
+      setEnrolled(modules);
+      setFirstName(account?.firstName ?? "");
+      setGreeting(greetingForHour(new Date().getHours()));
+      const own = enrolledCourseIds(modules);
+      const saved = readStudentProfile();
+      const target = courseById(own[0]);
+      if (target && !own.includes(saved?.course ?? "")) {
+        writeStudentProfile(profileForCourse(target, saved));
+      }
+    };
+    sync();
+    window.addEventListener(STUDENT_ACCOUNT_EVENT, sync);
+    return () => window.removeEventListener(STUDENT_ACCOUNT_EVENT, sync);
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setProgress(readWorksheetProgress());
+    const syncRag = () => setSavedChecklists(readSavedRag());
+    sync();
+    syncRag();
+    window.addEventListener("storage", sync);
+    window.addEventListener("clumber-worksheet-progress", sync);
+    window.addEventListener("storage", syncRag);
+    window.addEventListener(RAG_SAVED_EVENT, syncRag);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("clumber-worksheet-progress", sync);
+      window.removeEventListener("storage", syncRag);
+      window.removeEventListener(RAG_SAVED_EVENT, syncRag);
+    };
+  }, []);
+
+  const visible = useMemo(() => {
+    if (!course) return worksheets;
+    return worksheets.filter((sheet) => {
+      const subjects = sheet.subjects.length ? sheet.subjects : [sheet.subject];
+      return subjects.some((item) => item.toLowerCase().includes("igcse") || item.toLowerCase().includes("biology"));
+    });
+  }, [worksheets, course]);
+
+  const activeBoard = profile?.board || "All Boards";
+  const chapters = useMemo(() => curriculumChapters(visible, topics, activeBoard), [visible, topics, activeBoard]);
+  const [recentLessons, setRecentLessons] = useState<string[]>([]);
+
+  useEffect(() => {
+    const sync = () => setRecentLessons(readRecentLessons());
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener(RESUME_EVENT, sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener(RESUME_EVENT, sync);
+    };
+  }, []);
+
+  const allLessons = useMemo(() => chapters.flatMap((chapter) => chapter.lessons), [chapters]);
+  const resume = useMemo(() => resumeTrail(allLessons, recentLessons), [allLessons, recentLessons]);
+
+  const completedCount = useMemo(
+    () => allLessons.filter((lesson) => progress[lesson.id] === "completed").length,
+    [allLessons, progress],
+  );
+  const remainingCount = Math.max(allLessons.length - completedCount, 0);
+  const pastHalfway = allLessons.length > 0 && completedCount >= allLessons.length / 2;
+
+  const [picked, setPicked] = useState<CourseSection | null>(null);
+  const overviewScroll = useRef(0);
+  const sectionHeading = useRef<HTMLHeadingElement>(null);
+  const focus = picked?.courseId === course?.id && !showPicker ? picked : null;
+  const shownChapters = focus ? chapters.filter((chapter) => chapterInSection(chapter, focus)) : chapters;
+
+  const showSection = (section: Omit<CourseSection, "courseId">) => {
+    if (!course) return;
+    overviewScroll.current = window.scrollY;
+    setPicked({ ...section, courseId: course.id });
   };
 
-  const brandContent = (
-    <>
-      <img
-        src={leafLogo.url}
-        alt="Clumber Academy leaf logo"
-        width={290}
-        height={369}
-        className="h-10 w-auto shrink-0"
-      />
-      <span className="min-w-0">
-        <span className="block font-display text-base font-extrabold leading-tight sm:text-xl">
-          Clumber Academy
-        </span>
-        <span className="mt-1 hidden text-xs text-muted-foreground sm:block">
-          Your Path, Your Pace.
-        </span>
-      </span>
-    </>
-  );
+  const closeSection = () => {
+    setPicked(null);
+    requestAnimationFrame(() => window.scrollTo({ top: overviewScroll.current, behavior: "instant" }));
+  };
+
+  useEffect(() => {
+    if (!focus) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    sectionHeading.current?.focus({ preventScroll: true });
+  }, [focus]);
+
+  const visitor = ready && !hasCode && !linkCode;
+  useEffect(() => {
+    if (visitor && searchTab) {
+      void navigate({ to: "/revision", search: { tab: searchTab === "labs" ? "labs" : "rag" }, replace: true });
+    }
+  }, [visitor, searchTab, navigate]);
+
+  if (visitor) {
+    return (
+      <div className="mx-auto max-w-3xl px-5 py-12 sm:px-6">
+        <p className="font-semibold text-secondary">Student Hub</p>
+        <h1 className="mt-3 font-extrabold">Your course lives here.</h1>
+        <p className="mt-4 text-muted-foreground">
+          Enter the access code from your welcome email to open your lessons and revision space.
+        </p>
+        <div className="mt-6">
+          <StudentCodeBox />
+        </div>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild variant="brand">
+            <Link to="/courses">Explore courses</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/">Back to home</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const courseFilters = {
+    level: profile?.level || "iGCSE Human Biology",
+    board: activeBoard,
+    year: profile?.year || "",
+  };
+  const courseCards = cards.filter((card) => matchesStudy(card, courseFilters));
+
+  const openSection = (next: HubRoom) => {
+    setHubSection(next);
+    if (next !== "course") setPicked(null);
+  };
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <header className="sticky top-0 z-50 border-b border-primary/15 bg-card">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
-          {isStudentHub ? (
-            <button
-              type="button"
-              onClick={() => selectRoom("dashboard")}
-              className="flex min-w-0 items-center gap-2 text-left"
-            >
-              {brandContent}
-            </button>
-          ) : (
-            <Link
-              to="/"
-              className="flex min-w-0 items-center gap-2"
-              onClick={() => setOpen(false)}
-            >
-              {brandContent}
-            </Link>
-          )}
-
-          <div className="relative flex shrink-0 items-center gap-2">
-            {isStudentHub ? (
-              <>
-                <Link
-                  to="/"
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-                >
-                  <Home className="size-4 shrink-0" />
-                  <span>Main website</span>
-                </Link>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  aria-expanded={hubOpen}
-                  aria-controls="hub-header-menu"
-                  aria-label={hubOpen ? "Close Student Hub menu" : "Open Student Hub menu"}
-                  onClick={() => setHubOpen((prev) => !prev)}
-                  className="min-h-10 rounded-xl border-primary/20 bg-card px-3.5"
-                >
-                  {hubOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-                  <span className="ml-1.5 text-sm font-medium">Rooms</span>
-                </Button>
-
-                {hubOpen && (
-                  <nav
-                    id="hub-header-menu"
-                    aria-label="Student Hub rooms"
-                    className="absolute right-0 top-12 z-50 w-56 rounded-2xl border border-primary/15 bg-card p-2 shadow-lg"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => selectRoom("dashboard")}
-                      aria-current={activeRoom === "dashboard" ? "page" : undefined}
-                      className={`flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                        activeRoom === "dashboard"
-                          ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                          : "text-foreground hover:bg-primary/10"
-                      }`}
-                    >
-                      <LayoutDashboard className="size-4 shrink-0" />
-                      <span>Dashboard</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => selectRoom("course")}
-                      aria-current={activeRoom === "course" ? "page" : undefined}
-                      className={`mt-1 flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                        activeRoom === "course"
-                          ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                          : "text-foreground hover:bg-primary/10"
-                      }`}
-                    >
-                      <BookOpen className="size-4 shrink-0" />
-                      <span>Course Room</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => selectRoom("revision")}
-                      aria-current={activeRoom === "revision" ? "page" : undefined}
-                      className={`mt-1 flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                        activeRoom === "revision"
-                          ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                          : "text-foreground hover:bg-primary/10"
-                      }`}
-                    >
-                      <Sparkles className="size-4 shrink-0" />
-                      <span>Revision Room</span>
-                    </button>
-                  </nav>
-                )}
-              </>
-            ) : (
-              <>
-                <Button asChild variant="calm" className="hidden md:inline-flex">
-                  <Link to="/worksheets/$id" params={{ id: IGCSE_FIRST_LESSON_ID }}>
-                    Try free lesson
-                  </Link>
-                </Button>
-                <StudentHubDoor>
-                  {(start) => (
-                    <Button variant="brand" className="hidden sm:inline-flex" onClick={start}>
-                      Student Hub
-                    </Button>
-                  )}
-                </StudentHubDoor>
-                <Button
-                  variant="outline"
-                  aria-expanded={open}
-                  aria-controls="site-menu"
-                  onClick={() => setOpen(!open)}
-                >
-                  {open ? <X /> : <Menu />}
-                  <span>Menu</span>
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {!isStudentHub && open && (
-        <div className="fixed inset-0 z-[60]">
-          <button
-            type="button"
-            aria-label="Dismiss menu"
-            className="absolute inset-0 bg-primary/40"
-            onClick={() => setOpen(false)}
-          />
-          <nav
-            id="site-menu"
-            aria-label="Mobile navigation"
-            className="absolute right-0 top-0 flex h-full w-80 max-w-[85vw] flex-col gap-3 overflow-y-auto bg-card p-6 shadow-lg"
-          >
-            <div className="mb-2 flex items-center justify-between">
-              <p className="font-display text-xl font-extrabold">Menu</p>
-              <Button variant="ghost" size="icon" aria-label="Close menu" onClick={() => setOpen(false)}>
-                <X />
-              </Button>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="space-y-8">
+        {/* Tucked-Away Course Switcher (only shown when enrolled in multiple courses) */}
+        {ready && hasMultipleCourses && !showPicker && !focus && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/15 bg-card px-4 py-2.5">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Shuffle className="size-4 text-secondary" />
+              <span>
+                Enrolled in {ownCourses.length} courses
+                {course ? ` · Active: ${course.title}` : ""}
+              </span>
             </div>
-            {links.map((link) => (
-              <MobileNavigationLink key={link.label} link={link} close={() => setOpen(false)} />
-            ))}
-            <StudentHubDoor onNavigate={() => setOpen(false)}>
-              {(start) => (
-                <Button variant="brand" size="lg" className="mt-auto" onClick={start}>
-                  Student Hub
-                </Button>
-              )}
-            </StudentHubDoor>
-          </nav>
-        </div>
-      )}
-
-      <main>{children}</main>
-
-      <footer className="bg-primary text-primary-foreground">
-        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-2 md:items-end">
-          <div>
-            <p className="font-display text-3xl font-extrabold">Your Path, Your Pace.</p>
-            <p className="mt-3 max-w-md text-primary-foreground/75">
-              Calm, interactive science courses with optional personal support, built around the individual learner.
-            </p>
-          </div>
-          <div className="md:text-right">
-            <p className="text-sm text-primary-foreground/65">Course enrolment and enquiries</p>
-            <a
-              className="mt-3 inline-block break-all font-display text-xl font-semibold hover:text-secondary-tint"
-              href="mailto:clumberacademy@gmail.com"
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-expanded={switcherOpen}
+              onClick={() => setSwitcherOpen((open) => !open)}
             >
-              clumberacademy@gmail.com
-            </a>
+              <Shuffle className="mr-1.5 size-3.5" />
+              {switcherOpen ? "Hide switcher" : "Switch course"}
+            </Button>
           </div>
-        </div>
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-primary-foreground/15 px-6 py-5">
-          <Link
-            to="/student-hub"
-            className="inline-flex min-h-11 items-center text-sm text-primary-foreground/75 hover:text-secondary-tint"
-          >
-            Student Hub
-          </Link>
-          <Link
-            to="/admin"
-            className="inline-flex min-h-11 items-center text-sm text-primary-foreground/75 hover:text-secondary-tint"
-          >
-            Admin log in
-          </Link>
-        </div>
-      </footer>
-    </div>
-  );
-}
+        )}
 
-type NavigationItem = (typeof links)[number];
+        {ready && hasMultipleCourses && switcherOpen && !focus && (
+          <div className="rounded-2xl border border-primary/15 bg-card p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Choose a course
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {COURSES.filter((option) => ownCourses.includes(option.id)).map((option) => (
+                <Button
+                  key={option.id}
+                  type="button"
+                  size="sm"
+                  variant={course?.id === option.id ? "default" : "outline"}
+                  onClick={() => {
+                    writeStudentProfile(profileForCourse(option, profile));
+                    setPicked(null);
+                    setSwitcherOpen(false);
+                  }}
+                >
+                  {option.title}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
 
-function MobileNavigationLink({ link, close }: { link: NavigationItem; close: () => void }) {
-  const className =
-    "flex min-h-12 items-center rounded-xl border-2 border-primary/20 px-4 font-semibold transition hover:border-primary/60";
-  return (
-    <Link
-      to={link.to}
-      onClick={close}
-      className={className}
-      activeProps={{ className: "border-secondary bg-secondary text-secondary-foreground" }}
-    >
-      {link.label}
-    </Link>
-  );
-}
+        {ready && !focus && (
+          <section aria-label="Your access code">
+            <StudentCodeBox
+              {...(linkCode ? { linkCode } : {})}
+              onLinked={() => {
+                if (linkCode) {
+                  void navigate({ to: ".", search: ({ code: _code, ...rest }) => rest, replace: true });
+                }
+              }}
+            />
+          </section>
+        )}
+
+        {showPicker && (
+          <section aria-label="Choose your course" className="py-4">
+            <div className="rounded-3xl bg-primary px-6 py-8 text-primary-foreground shadow-md sm:px-8">
+              <p className="text-sm text-secondary-tint">Student Hub</p>
+              <h1 className="mt-2 font-extrabold">Which course are you studying?</h1>
+              <p className="mt-2 max-w-2xl text-primary-foreground/85">
+                Choose your course to open your lessons and revision space.
+              </p>
+            </div>
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              {COURSES.filter((option) => !ownCourses.length || ownCourses.includes(option.id)).map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={course?.id === option.id}
+                  onClick={() => {
+                    writeStudentProfile(profileForCourse(option, profile));
+                    setPicking(false);
+                    setPicked(null);
+                    setHubSection("dashboard");
+                  }}
+                  className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                >
+                  <h2 className="font-display text-xl font-bold">{option.title}</h2>
+                  <p className="mt-2 flex-1 text-muted-foreground">{option.blurb}</p>
+                  <span className="mt-5 inline-flex min-h-11 items-center self-start rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground shadow-md group-hover:bg-secondary/90">
+                    {course?.id === option.id ? "Keep this course" : "Choose this course"}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {ready && !showPicker && (
+          <>
+            {/* DASHBOARD VIEW */}
+            {hubSection === "dashboard" && (
+              <div className="space-y-8">
+                <section className="rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg sm:px-10">
+                  <p className="text-sm text-secondary-tint">Student Hub</p>
+                  <h1 className="mt-3 max-w-4xl font-extrabold">
+                    {firstName && greeting ? `${greeting}, ${firstName}. ` : "Welcome back. "}
+                    {course ? (
+                      <>
+                        Welcome to <span className="text-secondary-tint">{course.title}</span>.
+                      </>
+                    ) : (
+                      "Ready when you are."
+                    )}
+                  </h1>
+                  {course?.subtitle && (
+                    <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
+                      {course.subtitle}
+                    </p>
+                  )}
+                </section>
+
+                {resume && (
+                  <section aria-labelledby="continue-course-heading">
+                    <div className="rounded-3xl border-l-4 border-l-secondary-bright card-surface p-5 sm:p-7">
+                      <h2 id="continue-course-heading" className="text-sm font-semibold text-secondary">
+                        Continue your course
+                      </h2>
+                      <p className="mt-2 font-display text-xl font-bold">
+                        {resume.current.lesson_number ? `${resume.current.lesson_number} ` : ""}
+                        {resume.current.title}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {[resume.current.chapter_title, `${resume.current.estimated_minutes} mins`].filter(Boolean).join(", ")}
+                      </p>
+                      <div className="mt-4 flex flex-wrap gap-3">
+                        <Button asChild variant="brand">
+                          <Link to="/worksheets/$id" params={{ id: resume.current.id }}>
+                            Continue lesson <ArrowRight />
+                          </Link>
+                        </Button>
+                        <Button type="button" variant="outline" onClick={() => openSection("course")}>
+                          Browse all modules
+                        </Button>
+                      </div>
+                      {(resume.previous || resume.next) && (
+                        <div className="mt-5 grid gap-2 border-t border-primary/15 pt-4 text-sm sm:grid-cols-2">
+                          {resume.previous ? (
+                            <Link
+                              to="/worksheets/$id"
+                              params={{ id: resume.previous.id }}
+                              className="inline-flex min-w-0 items-center gap-2 text-muted-foreground underline-offset-4 hover:text-secondary hover:underline"
+                            >
+                              <ArrowLeft className="size-4 shrink-0" />
+                              <span className="min-w-0">
+                                <span className="sr-only">Lesson before: </span>
+                                {resume.previous.title}
+                              </span>
+                            </Link>
+                          ) : (
+                            <span />
+                          )}
+                          {resume.next && (
+                            <Link
+                              to="/worksheets/$id"
+                              params={{ id: resume.next.id }}
+                              className="inline-flex min-w-0 items-center gap-2 text-muted-foreground underline-offset-4 hover:text-secondary hover:underline sm:justify-self-end sm:text-right"
+                            >
+                              <span className="min-w-0">
+                                <span className="sr-only">Lesson after: </span>
+                                {resume.next.title}
+                              </span>
+                              <ArrowRight className="size-4 shrink-0" />
+                            </Link>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                <section aria-label="Choose a room" className="grid gap-5 md:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => openSection("course")}
+                    className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:p-7"
+                  >
+                    <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <BookOpen className="size-5" />
+                    </span>
+                    <h2 className="mt-4 font-display text-2xl font-bold group-hover:text-secondary">
+                      Course Room
+                    </h2>
+                    <p className="mt-2 flex-1 text-muted-foreground">
+                      Explore modules, sub-topics, learning objectives, and bite-sized lessons at your own pace.
+                    </p>
+                    <span className="mt-6 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-secondary px-5 text-sm font-semibold text-secondary-foreground shadow-md group-hover:bg-secondary/90">
+                      Enter Course Room <ArrowRight className="size-4" />
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openSection("revision")}
+                    className="group flex flex-col rounded-3xl card-surface p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary sm:p-7"
+                  >
+                    <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-secondary/15 text-secondary">
+                      <Sparkles className="size-5" />
+                    </span>
+                    <h2 className="mt-4 font-display text-2xl font-bold group-hover:text-secondary">
+                      Revision Room
+                    </h2>
+                    <p className="mt-2 flex-1 text-muted-foreground">
+                      Revisit topics you flagged, practise with waterfall flashcards, and check your confidence ratings.
+                    </p>
+                    <span className="mt-6 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-md group-hover:bg-primary/90">
+                      Enter Revision Room <ArrowRight className="size-4" />
+                    </span>
+                  </button>
+                </section>
+
+                {hasCode && (
+                  <section aria-label="Learning profile">
+                    <StudentProfileCard key={profile ? JSON.stringify(profile) : "new"} profile={profile} />
+                  </section>
+                )}
+              </div>
+            )}
+
+            {/* REVISION ROOM VIEW */}
+            {hubSection === "revision" && (
+              <section className="space-y-10 py-2">
+                <div>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => openSection("dashboard")} className="mb-3">
+                    <ArrowLeft className="size-4" /> Back to Dashboard
+                  </Button>
+                  <h1 className="font-display font-extrabold">Revision Room</h1>
+                  <p className="mt-2 max-w-2xl text-muted-foreground">
+                    One calm step at a time. Everything here stays private on this device.
+                  </p>
+                </div>
+
+                <div>
+                  <h2 className="mb-4 font-display text-xl font-bold">Where to focus next</h2>
+                  <FocusCards lessons={visible} />
+                  <div className="mt-8">
+                    <RevisionMenu
+                      lessons={visible}
+                      board={activeBoard}
+                      courseLabel={course?.title ?? "iGCSE Human Biology"}
+                      lessonLinks
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <h2 className="font-display text-xl font-bold">Revision cards</h2>
+                  <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">
+                    Work through your cards at your own pace and rate how each one feels.
+                  </p>
+                  <RevisionCardsPanel
+                    cards={courseCards}
+                    lessons={visible}
+                    progress={progress}
+                    studyProfile={profile ?? { level: "iGCSE Human Biology", board: activeBoard, year: "", extraTime: "none" }}
+                  />
+                </div>
+
+                <details className="group rounded-2xl card-surface">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-xl font-bold">
+                    <span>My RAG sheet</span>
+                    <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="px-4 pb-5 sm:px-5">
+                    <p className="mb-6 max-w-2xl text-muted-foreground">
+                      Every point in your course. Tap how each one feels today, and update it whenever you like.
+                    </p>
+                    <ConfidenceTracker
+                      level={profile?.level || "iGCSE Human Biology"}
+                      board={activeBoard}
+                      year={profile?.year || ""}
+                      publishedIds={visible.map((w) => w.id)}
+                      lessons={visible}
+                    />
+                  </div>
+                </details>
+
+                {savedChecklists.length > 0 && (
+                  <section aria-labelledby="saved-checklists">
+                    <div className="flex items-center gap-3">
+                      <ListChecks className="size-5 text-secondary" />
+                      <h2 id="saved-checklists" className="font-display text-xl font-bold">
+                        Your saved checklists
+                      </h2>
+                    </div>
+                    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                      Confidence checklists you saved from worksheets, kept privately on this device.
+                    </p>
+                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                      {savedChecklists.map((entry) => (
+                        <div
+                          key={entry.blockId}
+                          className="flex flex-col gap-3 rounded-lg border border-primary/10 bg-card p-5"
+                        >
+                          <div>
+                            <p className="text-xs text-muted-foreground">{entry.worksheetTitle}</p>
+                            <h3 className="mt-1 font-display font-bold">{entry.blockTitle}</h3>
+                            <p className="mt-2 flex flex-wrap gap-2 text-xs">
+                              <span className="rounded-full border border-primary/40 bg-primary/15 px-2 py-1 text-primary">
+                                {entry.counts.green} solid
+                              </span>
+                              <span className="rounded-full border border-secondary-bright/50 bg-secondary-bright/15 px-2 py-1 text-secondary">
+                                {entry.counts.amber} getting closer
+                              </span>
+                              <span className="rounded-full border border-secondary bg-secondary px-2 py-1 text-secondary-foreground">
+                                {
