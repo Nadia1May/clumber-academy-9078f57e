@@ -37,7 +37,7 @@ export function StudentProfileCard({
     setDraft(normalizeDraft(profile));
   }, [profile]);
 
-  const open = editing || !profile || Boolean(onClose);
+  const open = editing || !profile;
   const pace = EXTRA_TIME_OPTIONS.find((o) => o.value === profile?.extraTime)?.label;
   const checkInMins = profile?.checkInMinutes ?? DEFAULT_CHECK_IN_MINUTES;
   const breakMins = profile?.breakMinutes ?? DEFAULT_BREAK_MINUTES;
