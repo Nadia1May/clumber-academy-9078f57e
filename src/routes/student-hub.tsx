@@ -17,8 +17,8 @@ import {
   LayoutDashboard,
   ListChecks,
   Lock,
-  PanelLeftClose,
-  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   Shuffle,
   Sparkles,
   Trash2,
@@ -253,93 +253,7 @@ function StudentHub() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
-        {/* Collapsible Left Sidebar */}
-        {ready && !showPicker && (
-          <aside
-            aria-label="Student Hub navigation"
-            className={`shrink-0 rounded-2xl border border-primary/15 bg-card p-3 transition-all ${
-              sidebarOpen ? "w-full md:w-60" : "w-full md:w-auto"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              {sidebarOpen && (
-                <span className="px-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Student Hub
-                </span>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-expanded={sidebarOpen}
-                aria-label={sidebarOpen ? "Hide sidebar menu" : "Show sidebar menu"}
-                onClick={() => setSidebarOpen((open) => !open)}
-                className="ml-auto"
-              >
-                {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
-                {sidebarOpen && <span className="ml-1.5 text-xs">Hide</span>}
-              </Button>
-            </div>
-
-            {sidebarOpen && (
-              <nav className="mt-2 grid gap-1" aria-label="Rooms">
-                <button
-                  type="button"
-                  onClick={() => openSection("dashboard")}
-                  aria-current={hubSection === "dashboard" ? "page" : undefined}
-                  className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                    hubSection === "dashboard"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <LayoutDashboard className="size-4 shrink-0" />
-                  <span>Dashboard</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => openSection("course")}
-                  aria-current={hubSection === "course" ? "page" : undefined}
-                  className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                    hubSection === "course"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <BookOpen className="size-4 shrink-0" />
-                  <span>Course Room</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => openSection("revision")}
-                  aria-current={hubSection === "revision" ? "page" : undefined}
-                  className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
-                    hubSection === "revision"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <Sparkles className="size-4 shrink-0" />
-                  <span>Revision Room</span>
-                </button>
-
-                <div className="my-2 border-t border-primary/10" />
-
-                <Link
-                  to="/"
-                  className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  <Home className="size-4 shrink-0" />
-                  <span>Main website</span>
-                </Link>
-              </nav>
-            )}
-          </aside>
-        )}
-
-        {/* Main Content Area */}
+        {/* Main Content Area (Left on desktop) */}
         <div className="min-w-0 flex-1 space-y-8">
           {/* Tucked-Away Course Switcher (only shown when enrolled in multiple courses) */}
           {ready && hasMultipleCourses && !showPicker && !focus && (
@@ -842,6 +756,92 @@ function StudentHub() {
             </>
           )}
         </div>
+
+        {/* Collapsible Right Sidebar (Right on desktop) */}
+        {ready && !showPicker && (
+          <aside
+            aria-label="Student Hub navigation"
+            className={`shrink-0 rounded-2xl border border-primary/15 bg-card p-3 transition-all ${
+              sidebarOpen ? "w-full md:w-60" : "w-full md:w-auto"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              {sidebarOpen && (
+                <span className="px-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Student Hub
+                </span>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-expanded={sidebarOpen}
+                aria-label={sidebarOpen ? "Hide sidebar menu" : "Show sidebar menu"}
+                onClick={() => setSidebarOpen((open) => !open)}
+                className="ml-auto"
+              >
+                {sidebarOpen ? <PanelRightClose className="size-4" /> : <PanelRightOpen className="size-4" />}
+                {sidebarOpen && <span className="ml-1.5 text-xs">Hide</span>}
+              </Button>
+            </div>
+
+            {sidebarOpen && (
+              <nav className="mt-2 grid gap-1" aria-label="Rooms">
+                <button
+                  type="button"
+                  onClick={() => openSection("dashboard")}
+                  aria-current={hubSection === "dashboard" ? "page" : undefined}
+                  className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
+                    hubSection === "dashboard"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-foreground hover:bg-muted"
+                  }`}
+                >
+                  <LayoutDashboard className="size-4 shrink-0" />
+                  <span>Dashboard</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openSection("course")}
+                  aria-current={hubSection === "course" ? "page" : undefined}
+                  className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
+                    hubSection === "course"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-foreground hover:bg-muted"
+                  }`}
+                >
+                  <BookOpen className="size-4 shrink-0" />
+                  <span>Course Room</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openSection("revision")}
+                  aria-current={hubSection === "revision" ? "page" : undefined}
+                  className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${
+                    hubSection === "revision"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-foreground hover:bg-muted"
+                  }`}
+                >
+                  <Sparkles className="size-4 shrink-0" />
+                  <span>Revision Room</span>
+                </button>
+
+                <div className="my-2 border-t border-primary/10" />
+
+                <Link
+                  to="/"
+                  className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <Home className="size-4 shrink-0" />
+                  <span>Main website</span>
+                </Link>
+              </nav>
+            )}
+          </aside>
+        )}
       </div>
     </div>
   );
