@@ -1396,7 +1396,19 @@ export function DefinitionsPanel({
       }
     }
 
-    return [...new Set(bank)].sort((a, b) => a.localeCompare(b));
+    const seenLower = new Set<string>();
+    const deduped: string[] = [];
+    for (const word of bank) {
+      const cleaned = word.trim();
+      if (!cleaned) continue;
+      const lower = cleaned.toLowerCase();
+      if (!seenLower.has(lower)) {
+        seenLower.add(lower);
+        deduped.push(cleaned);
+      }
+    }
+
+    return deduped.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
   }, [activeRows, difficulty]);
 
   const showWordBank =
