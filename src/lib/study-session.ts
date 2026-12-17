@@ -3,6 +3,7 @@ export type ManualChecklistItem = {
   subject: string;
   label: string;
   done: boolean;
+  completedAt: number | null;
   estimatedPomodoros: number | null;
   completedPomodoros: number;
 };
@@ -17,6 +18,7 @@ export type StudySession = {
   completedItems: string[];
   targetReachedShown: boolean;
   timeAnchorShown: boolean;
+  manualSubjects: string[];
   manualChecklist: ManualChecklistItem[];
   offlinePomodoros: number;
 };
@@ -34,6 +36,7 @@ export const EMPTY_STUDY_SESSION: StudySession = {
   completedItems: [],
   targetReachedShown: false,
   timeAnchorShown: false,
+  manualSubjects: [],
   manualChecklist: [],
   offlinePomodoros: 0,
 };
@@ -58,6 +61,7 @@ export const readStudySession = (): StudySession => {
             subject: typeof item.subject === "string" && item.subject.trim() ? item.subject.trim() : "General",
             label: typeof item.label === "string" ? item.label : "",
             done: Boolean(item.done),
+            completedAt: typeof item.completedAt === "number" ? item.completedAt : null,
             estimatedPomodoros:
               typeof item.estimatedPomodoros === "number" && item.estimatedPomodoros > 0
                 ? item.estimatedPomodoros
@@ -70,6 +74,12 @@ export const readStudySession = (): StudySession => {
           .filter((item) => item.label.trim().length > 0)
       : [];
 
+    const savedSubjects = Array.isArray(raw.manualSubjects)
+      ? raw.manualSubjects.filter((s: unknown): s is string => typeof s === "string" && s.trim().length > 0)
+      : [];
+    const inferredSubjects = manualChecklist.map((i) => i.subject);
+    const manualSubjects = Array.from(new Set([...savedSubjects, ...inferredSubjects]));
+
     return {
       checkInsToday: Boolean(raw.checkInsToday),
       nextCheckInAt: typeof raw.nextCheckInAt === "number" ? raw.nextCheckInAt : null,
@@ -80,6 +90,7 @@ export const readStudySession = (): StudySession => {
       completedItems,
       targetReachedShown: Boolean(raw.targetReachedShown),
       timeAnchorShown: Boolean(raw.timeAnchorShown),
+      manualSubjects,
       manualChecklist,
       offlinePomodoros: typeof raw.offlinePomodoros === "number" ? raw.offlinePomodoros : 0,
     };
@@ -148,6 +159,26 @@ export const removeSessionLessonCompleted = (lessonId: string) => {
   });
 };
 
+export const addManualSubject = (subject: string) => {
+  const trimmed = subject.trim();
+  if (!trimmed) return;
+  const current = readStudySession();
+  if (current.manualSubjects.some((s) => s.toLowerCase() === trimmed.toLowerCase())) return;
+  writeStudySession({
+    ...current,
+    manualSubjects: [...current.manualSubjects, trimmed],
+  });
+};
+
+export const removeManualSubject = (subject: string) => {
+  const current = readStudySession();
+  writeStudySession({
+    ...current,
+    manualSubjects: current.manualSubjects.filter((s) => s !== subject),
+    manualChecklist: current.manualChecklist.filter((item) => item.subject !== subject),
+  });
+};
+
 export const addManualChecklistItem = (
   label: string,
   subject = "General",
@@ -160,8 +191,13 @@ export const addManualChecklistItem = (
     estimatedPomodoros && estimatedPomodoros > 0 ? Math.floor(estimatedPomodoros) : null;
 
   const current = readStudySession();
+  const manualSubjects = current.manualSubjects.includes(trimmedSubject)
+    ? current.manualSubjects
+    : [...current.manualSubjects, trimmedSubject];
+
   writeStudySession({
     ...current,
+    manualSubjects,
     manualChecklist: [
       ...current.manualChecklist,
       {
@@ -169,6 +205,7 @@ export const addManualChecklistItem = (
         subject: trimmedSubject,
         label: trimmedLabel,
         done: false,
+        completedAt: null,
         estimatedPomodoros: cleanEstimate,
         completedPomodoros: 0,
       },
@@ -181,7 +218,13 @@ export const toggleManualChecklistItem = (id: string) => {
   writeStudySession({
     ...current,
     manualChecklist: current.manualChecklist.map((item) =>
-      item.id === id ? { ...item, done: !item.done } : item,
+      item.id === id
+        ? {
+            ...item,
+            done: !item.done,
+            completedAt: !item.done ? Date.now() : null,
+          }
+        : item,
     ),
   });
 };
