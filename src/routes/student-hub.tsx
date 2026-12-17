@@ -33,6 +33,7 @@ import { ConfidenceTracker, FocusCards } from "@/components/spec-confidence";
 import { StudentProfileCard } from "@/components/student-profile-card";
 import { StudentCodeBox } from "@/components/student-code-box";
 import { beginCheckIn, CHECK_IN_EVENT, readCheckInSession, writeCheckInSession } from "@/lib/check-in-session";
+import { readStudySession, STUDY_SESSION_EVENT, updateStudySession } from "@/lib/study-session";
 import type { HubLevel } from "@/lib/worksheet-taxonomy";
 import { COURSES, chapterInSection, courseById, profileForCourse, type CourseSection } from "@/lib/courses";
 import { readRecentLessons, RESUME_EVENT, resumeTrail } from "@/lib/resume-lesson";
@@ -106,7 +107,6 @@ function StudentHub() {
   const [lessonTarget, setLessonTarget] = useState<number | null>(null);
   const [timeTargetMinutes, setTimeTargetMinutes] = useState<number | null>(null);
 
-
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
   const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
@@ -133,6 +133,17 @@ function StudentHub() {
 
   const turnCheckIns = (on: boolean) =>
     writeCheckInSession(on ? beginCheckIn(Date.now(), checkInIntervalMins) : null);
+
+  useEffect(() => {
+    const sync = () => setLessonTarget(readStudySession().lessonTarget);
+    sync();
+    window.addEventListener(STUDY_SESSION_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(STUDY_SESSION_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room: hubSection } }));
@@ -316,6 +327,11 @@ function StudentHub() {
     setLessonTarget(null);
     setTimeTargetMinutes(null);
     turnCheckIns(false);
+    updateStudySession({
+      lessonTarget: null,
+      completedLessonIds: [],
+      targetReachedShown: false,
+    });
   };
 
   const sessionSummaryParts = [
@@ -526,7 +542,15 @@ function StudentHub() {
                                 key={num}
                                 type="button"
                                 aria-pressed={lessonTarget === num}
-                                onClick={() => setLessonTarget((prev) => (prev === num ? null : num))}
+                                onClick={() => {
+                                  const next = lessonTarget === num ? null : num;
+                                  setLessonTarget(next);
+                                  updateStudySession({
+                                    lessonTarget: next,
+                                    completedLessonIds: [],
+                                    targetReachedShown: false,
+                                  });
+                                }}
                                 className={`size-8 rounded-full text-xs font-semibold transition-colors ${
                                   lessonTarget === num
                                     ? "bg-secondary text-secondary-foreground"
