@@ -634,7 +634,7 @@ function StudentHub() {
                             to="/offline-study"
                             className="ml-auto text-xs font-medium text-primary-foreground/85 underline underline-offset-4 hover:text-secondary-tint"
                           >
-                            Studying offline?
+                            Working outside the hub?
                           </Link>
                         </div>
                       </div>
