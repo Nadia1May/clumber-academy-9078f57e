@@ -1,3 +1,12 @@
+export type RainbowColor =
+  | "red"
+  | "orange"
+  | "yellow"
+  | "green"
+  | "blue"
+  | "indigo"
+  | "violet";
+
 export type ManualChecklistItem = {
   id: string;
   subject: string;
@@ -19,12 +28,23 @@ export type StudySession = {
   targetReachedShown: boolean;
   timeAnchorShown: boolean;
   manualSubjects: string[];
+  subjectColors: Record<string, RainbowColor>;
   manualChecklist: ManualChecklistItem[];
   offlinePomodoros: number;
 };
 
 const STORAGE_KEY = "clumber-study-session";
 export const STUDY_SESSION_EVENT = "clumber-study-session";
+
+const VALID_RAINBOW_COLORS: RainbowColor[] = [
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "blue",
+  "indigo",
+  "violet",
+];
 
 export const EMPTY_STUDY_SESSION: StudySession = {
   checkInsToday: false,
@@ -37,6 +57,7 @@ export const EMPTY_STUDY_SESSION: StudySession = {
   targetReachedShown: false,
   timeAnchorShown: false,
   manualSubjects: [],
+  subjectColors: {},
   manualChecklist: [],
   offlinePomodoros: 0,
 };
@@ -80,6 +101,17 @@ export const readStudySession = (): StudySession => {
     const inferredSubjects = manualChecklist.map((i) => i.subject);
     const manualSubjects = Array.from(new Set([...savedSubjects, ...inferredSubjects]));
 
+    const rawColors =
+      raw.subjectColors && typeof raw.subjectColors === "object"
+        ? (raw.subjectColors as Record<string, unknown>)
+        : {};
+    const subjectColors: Record<string, RainbowColor> = {};
+    for (const [key, val] of Object.entries(rawColors)) {
+      if (typeof val === "string" && VALID_RAINBOW_COLORS.includes(val as RainbowColor)) {
+        subjectColors[key] = val as RainbowColor;
+      }
+    }
+
     return {
       checkInsToday: Boolean(raw.checkInsToday),
       nextCheckInAt: typeof raw.nextCheckInAt === "number" ? raw.nextCheckInAt : null,
@@ -91,6 +123,7 @@ export const readStudySession = (): StudySession => {
       targetReachedShown: Boolean(raw.targetReachedShown),
       timeAnchorShown: Boolean(raw.timeAnchorShown),
       manualSubjects,
+      subjectColors,
       manualChecklist,
       offlinePomodoros: typeof raw.offlinePomodoros === "number" ? raw.offlinePomodoros : 0,
     };
@@ -159,7 +192,7 @@ export const removeSessionLessonCompleted = (lessonId: string) => {
   });
 };
 
-export const addManualSubject = (subject: string) => {
+export const addManualSubject = (subject: string, defaultColor: RainbowColor = "green") => {
   const trimmed = subject.trim();
   if (!trimmed) return;
   const current = readStudySession();
@@ -167,14 +200,32 @@ export const addManualSubject = (subject: string) => {
   writeStudySession({
     ...current,
     manualSubjects: [...current.manualSubjects, trimmed],
+    subjectColors: {
+      ...current.subjectColors,
+      [trimmed]: current.subjectColors[trimmed] ?? defaultColor,
+    },
+  });
+};
+
+export const setManualSubjectColor = (subject: string, color: RainbowColor) => {
+  const current = readStudySession();
+  writeStudySession({
+    ...current,
+    subjectColors: {
+      ...current.subjectColors,
+      [subject]: color,
+    },
   });
 };
 
 export const removeManualSubject = (subject: string) => {
   const current = readStudySession();
+  const nextColors = { ...current.subjectColors };
+  delete nextColors[subject];
   writeStudySession({
     ...current,
     manualSubjects: current.manualSubjects.filter((s) => s !== subject),
+    subjectColors: nextColors,
     manualChecklist: current.manualChecklist.filter((item) => item.subject !== subject),
   });
 };
@@ -198,6 +249,10 @@ export const addManualChecklistItem = (
   writeStudySession({
     ...current,
     manualSubjects,
+    subjectColors: {
+      ...current.subjectColors,
+      [trimmedSubject]: current.subjectColors[trimmedSubject] ?? "green",
+    },
     manualChecklist: [
       ...current.manualChecklist,
       {
@@ -236,6 +291,22 @@ export const incrementManualChecklistPomodoro = (id: string) => {
     offlinePomodoros: current.offlinePomodoros + 1,
     manualChecklist: current.manualChecklist.map((item) =>
       item.id === id ? { ...item, completedPomodoros: item.completedPomodoros + 1 } : item,
+    ),
+  });
+};
+
+export const decrementManualChecklistPomodoro = (id: string) => {
+  const current = readStudySession();
+  const targetItem = current.manualChecklist.find((item) => item.id === id);
+  if (!targetItem || targetItem.completedPomodoros <= 0) return;
+
+  writeStudySession({
+    ...current,
+    offlinePomodoros: Math.max(0, current.offlinePomodoros - 1),
+    manualChecklist: current.manualChecklist.map((item) =>
+      item.id === id
+        ? { ...item, completedPomodoros: Math.max(0, item.completedPomodoros - 1) }
+        : item,
     ),
   });
 };
