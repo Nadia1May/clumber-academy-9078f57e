@@ -741,7 +741,7 @@ function StudentHub() {
             )}
 
             {hubSection === "revision" && (
-              <section className="space-y-10 py-2">
+              <section className="space-y-8 py-2">
                 <div>
                   <Button type="button" variant="ghost" size="sm" onClick={() => openSection("dashboard")} className="mb-3">
                     <ArrowLeft className="size-4" /> Back to Dashboard
@@ -753,25 +753,7 @@ function StudentHub() {
                 </div>
 
                 <div>
-                  <h2 className="mb-4 font-display text-xl font-bold">Where to focus next</h2>
-                  <FocusCards lessons={visible} />
-                  <div className="mt-8">
-                    <RevisionMenu
-                      lessons={visible}
-                      board={activeBoard}
-                      courseLabel={course?.title ?? "iGCSE Human Biology"}
-                      lessonLinks
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <h2 className="font-display text-xl font-bold">Revision tools</h2>
-                  <p className="mt-1 mb-5 max-w-2xl text-muted-foreground">
-                    Pick one tool at a time and work at your own pace.
-                  </p>
-
-                  <div className="mb-6 grid gap-3 sm:grid-cols-2">
+                  <div className="mb-5 grid gap-3 sm:grid-cols-2">
                     <button
                       type="button"
                       aria-pressed={revisionTool === "cards"}
@@ -797,7 +779,7 @@ function StudentHub() {
                       }`}
                     >
                       <p className="font-display text-base font-bold text-[#123524]">Definitions</p>
-                      <p className="mt-1 text-sm text-muted-foreground">Key terms with missing words</p>
+                      <p className="mt-1 text-sm text-muted-foreground">Easy, medium, or hard recall</p>
                     </button>
                   </div>
 
@@ -813,24 +795,51 @@ function StudentHub() {
                   )}
                 </div>
 
-                <details className="group rounded-2xl card-surface">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-xl font-bold">
-                    <span>My Confidence Sheet</span>
-                    <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" />
-                  </summary>
-                  <div className="px-4 pb-5 sm:px-5">
-                    <p className="mb-6 max-w-2xl text-muted-foreground">
-                      Every point in your course. Rate each objective from 1 to 3 stars, and your topic and unit averages update automatically.
-                    </p>
-                    <ConfidenceTracker
-                      level={profile?.level || "iGCSE Human Biology"}
-                      board={activeBoard}
-                      year={profile?.year || ""}
-                      publishedIds={visible.map((w) => w.id)}
-                      lessons={visible}
-                    />
-                  </div>
-                </details>
+                <div className="space-y-3 pt-2">
+                  <details className="group rounded-2xl card-surface">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-lg font-bold">
+                      <span>Where to focus next</span>
+                      <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="px-4 pb-5 sm:px-5">
+                      <FocusCards lessons={visible} />
+                    </div>
+                  </details>
+
+                  <details className="group rounded-2xl card-surface">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-lg font-bold">
+                      <span>Browse revision menu</span>
+                      <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="px-4 pb-5 sm:px-5">
+                      <RevisionMenu
+                        lessons={visible}
+                        board={activeBoard}
+                        courseLabel={course?.title ?? "iGCSE Human Biology"}
+                        lessonLinks
+                      />
+                    </div>
+                  </details>
+
+                  <details className="group rounded-2xl card-surface">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-lg font-bold">
+                      <span>My Confidence Sheet</span>
+                      <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="px-4 pb-5 sm:px-5">
+                      <p className="mb-6 max-w-2xl text-muted-foreground">
+                        Every point in your course. Rate each objective from 1 to 3 stars, and your topic and unit averages update automatically.
+                      </p>
+                      <ConfidenceTracker
+                        level={profile?.level || "iGCSE Human Biology"}
+                        board={activeBoard}
+                        year={profile?.year || ""}
+                        publishedIds={visible.map((w) => w.id)}
+                        lessons={visible}
+                      />
+                    </div>
+                  </details>
+                </div>
 
                 {savedChecklists.length > 0 && (
                   <section aria-labelledby="saved-checklists">
