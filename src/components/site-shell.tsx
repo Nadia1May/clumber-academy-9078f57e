@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { StudentHubDoor } from "@/components/student-hub-door";
 import { GentleCheckIn } from "@/components/gentle-check-in";
-import { TargetReachedModal } from "@/components/target-reached-modal";
+import { TargetReachedModal, type SessionMilestoneReason } from "@/components/target-reached-modal";
 import { IGCSE_FIRST_LESSON_ID } from "@/lib/course-pricing";
 import {
   readStudySession,
@@ -30,7 +30,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [hubOpen, setHubOpen] = useState(false);
   const [activeRoom, setActiveRoom] = useState<HubRoom>("dashboard");
   const [session, setSession] = useState<StudySession | null>(null);
-  const [targetModalOpen, setTargetModalOpen] = useState(false);
+  const [milestoneOpen, setMilestoneOpen] = useState(false);
+  const [milestoneReason, setMilestoneReason] = useState<SessionMilestoneReason>("lessons");
 
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -42,24 +43,55 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }, [isStudentHub, pathname]);
 
   useEffect(() => {
-    const syncSession = () => {
+    const evaluateSession = () => {
       const current = readStudySession();
       setSession(current);
-      if (
+
+      const hitLessons =
         current.lessonTarget !== null &&
         current.lessonTarget > 0 &&
         current.targetReachedShown &&
-        current.completedLessonIds.length >= current.lessonTarget
-      ) {
-        setTargetModalOpen(true);
+        current.completedLessonIds.length >= current.lessonTarget;
+
+      const timeElapsedMs =
+        current.timeTargetMinutes !== null &&
+        current.timeTargetMinutes > 0 &&
+        current.sessionStartedAt !== null
+          ? Date.now() - current.sessionStartedAt
+          : 0;
+
+      const hitTime =
+        current.timeTargetMinutes !== null &&
+        current.timeTargetMinutes > 0 &&
+        current.sessionStartedAt !== null &&
+        timeElapsedMs >= current.timeTargetMinutes * 60_000;
+
+      if (hitLessons) {
+        setMilestoneReason("lessons");
+        setMilestoneOpen(true);
+        return;
+      }
+
+      if (hitTime && !current.timeAnchorShown) {
+        updateStudySession({ timeAnchorShown: true });
+        setMilestoneReason("time");
+        setMilestoneOpen(true);
+        return;
+      }
+
+      if (!hitLessons && !hitTime) {
+        setMilestoneOpen(false);
       }
     };
-    syncSession();
-    window.addEventListener(STUDY_SESSION_EVENT, syncSession);
-    window.addEventListener("storage", syncSession);
+
+    evaluateSession();
+    const interval = window.setInterval(evaluateSession, 15_000);
+    window.addEventListener(STUDY_SESSION_EVENT, evaluateSession);
+    window.addEventListener("storage", evaluateSession);
     return () => {
-      window.removeEventListener(STUDY_SESSION_EVENT, syncSession);
-      window.removeEventListener("storage", syncSession);
+      window.clearInterval(interval);
+      window.removeEventListener(STUDY_SESSION_EVENT, evaluateSession);
+      window.removeEventListener("storage", evaluateSession);
     };
   }, []);
 
@@ -80,22 +112,29 @@ export function SiteShell({ children }: { children: ReactNode }) {
     window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room } }));
   };
 
+  const resetCurrentMilestone = () => {
+    if (milestoneReason === "time") {
+      updateStudySession({
+        timeTargetMinutes: null,
+        sessionStartedAt: null,
+        timeAnchorShown: false,
+      });
+    } else {
+      updateStudySession({
+        lessonTarget: null,
+        completedLessonIds: [],
+        targetReachedShown: false,
+      });
+    }
+    setMilestoneOpen(false);
+  };
+
   const handleResetAndContinue = () => {
-    updateStudySession({
-      lessonTarget: null,
-      completedLessonIds: [],
-      targetReachedShown: false,
-    });
-    setTargetModalOpen(false);
+    resetCurrentMilestone();
   };
 
   const handleGoToDashboard = () => {
-    updateStudySession({
-      lessonTarget: null,
-      completedLessonIds: [],
-      targetReachedShown: false,
-    });
-    setTargetModalOpen(false);
+    resetCurrentMilestone();
     void navigate({ to: "/student-hub" });
     window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room: "dashboard" } }));
   };
@@ -283,9 +322,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <GentleCheckIn />
 
       <TargetReachedModal
-        open={targetModalOpen && Boolean(session?.lessonTarget)}
+        open={milestoneOpen}
+        reason={milestoneReason}
         lessonTarget={session?.lessonTarget ?? 1}
         completedCount={session?.completedLessonIds.length ?? 0}
+        timeTargetMinutes={session?.timeTargetMinutes}
         onResetAndContinue={handleResetAndContinue}
         onGoToDashboard={handleGoToDashboard}
       />
