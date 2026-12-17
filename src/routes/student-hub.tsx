@@ -1,3 +1,4 @@
+import { CELLS_AND_TISSUES_DEFINITIONS, DefinitionsPanel } from "@/components/definitions-panel";
 import { RevisionMenu } from "@/components/revision-menu";
 import { matchesStudy } from "@/lib/free-study";
 import { CurriculumTree } from "@/components/curriculum-tree";
