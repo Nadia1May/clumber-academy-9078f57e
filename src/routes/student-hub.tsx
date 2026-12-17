@@ -1,4 +1,3 @@
-import { DefinitionsPanel } from "@/components/definitions-panel";
 import { RevisionMenu } from "@/components/revision-menu";
 import { matchesStudy } from "@/lib/free-study";
 import { CurriculumTree } from "@/components/curriculum-tree";
@@ -30,6 +29,7 @@ import { readWorksheetProgress, type LessonState } from "@/lib/worksheet-progres
 import { listCurriculumTopics, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { RevisionCardsPanel } from "@/components/revision-cards-panel";
+import { DefinitionsPanel } from "@/components/definitions-panel";
 import { ConfidenceTracker, FocusCards } from "@/components/spec-confidence";
 import { StudentProfileCard } from "@/components/student-profile-card";
 import { StudentCodeBox } from "@/components/student-code-box";
@@ -766,16 +766,51 @@ function StudentHub() {
                 </div>
 
                 <div>
-                  <h2 className="font-display text-xl font-bold">Revision cards</h2>
-                  <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">
-                    Work through your cards at your own pace and rate how each one feels.
+                  <h2 className="font-display text-xl font-bold">Revision tools</h2>
+                  <p className="mt-1 mb-5 max-w-2xl text-muted-foreground">
+                    Pick one tool at a time and work at your own pace.
                   </p>
-                  <RevisionCardsPanel
-                    cards={courseCards}
-                    lessons={visible}
-                    progress={progress}
-                    studyProfile={profile ?? { level: "iGCSE Human Biology", board: activeBoard, year: "", extraTime: "none" }}
-                  />
+
+                  <div className="mb-6 grid gap-3 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      aria-pressed={revisionTool === "cards"}
+                      onClick={() => setRevisionTool("cards")}
+                      className={`rounded-2xl border p-4 text-left transition-all ${
+                        revisionTool === "cards"
+                          ? "border-[#123524] bg-[#123524]/10 shadow-sm"
+                          : "border-primary/15 bg-card hover:border-secondary/50"
+                      }`}
+                    >
+                      <p className="font-display text-base font-bold text-[#123524]">Revision cards</p>
+                      <p className="mt-1 text-sm text-muted-foreground">Quick recall and tricky bits</p>
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-pressed={revisionTool === "definitions"}
+                      onClick={() => setRevisionTool("definitions")}
+                      className={`rounded-2xl border p-4 text-left transition-all ${
+                        revisionTool === "definitions"
+                          ? "border-[#123524] bg-[#123524]/10 shadow-sm"
+                          : "border-primary/15 bg-card hover:border-secondary/50"
+                      }`}
+                    >
+                      <p className="font-display text-base font-bold text-[#123524]">Definitions</p>
+                      <p className="mt-1 text-sm text-muted-foreground">Key terms with missing words</p>
+                    </button>
+                  </div>
+
+                  {revisionTool === "cards" ? (
+                    <RevisionCardsPanel
+                      cards={courseCards}
+                      lessons={visible}
+                      progress={progress}
+                      studyProfile={profile ?? { level: "iGCSE Human Biology", board: activeBoard, year: "", extraTime: "none" }}
+                    />
+                  ) : (
+                    <DefinitionsPanel />
+                  )}
                 </div>
 
                 <details className="group rounded-2xl card-surface">
