@@ -18,9 +18,26 @@ export type DefinitionRow = {
   definition: string;
   /** Definition split into plain text and `{ blank: "keyword" }` items for Easy & Medium */
   parts: DefinitionPart[];
+  /** Optional similar/nearby words to include in the Medium word bank */
+  distractors?: string[];
 };
 
 type Difficulty = "easy" | "medium" | "hard";
+
+const NEARBY_DISTRACTORS = [
+  "active transport",
+  "osmosis",
+  "diffusion",
+  "concentrated",
+  "dilute",
+  "semi-permeable",
+  "water",
+  "solute",
+  "energy",
+  "atp",
+  "respiration",
+  "passive",
+];
 
 export const SAMPLE_DEFINITIONS: DefinitionRow[] = [
   {
@@ -36,6 +53,7 @@ export const SAMPLE_DEFINITIONS: DefinitionRow[] = [
       { blank: "low" },
       " concentration down a concentration gradient.",
     ],
+    distractors: ["concentrated", "dilute", "active transport"],
   },
   {
     id: "def-osmosis",
@@ -51,6 +69,7 @@ export const SAMPLE_DEFINITIONS: DefinitionRow[] = [
       { blank: "partially permeable" },
       " membrane from a dilute solution to a more concentrated solution.",
     ],
+    distractors: ["diffusion", "permeable", "concentrated"],
   },
   {
     id: "def-active-transport",
@@ -65,6 +84,7 @@ export const SAMPLE_DEFINITIONS: DefinitionRow[] = [
       { blank: "respiration" },
       ".",
     ],
+    distractors: ["osmosis", "photosynthesis", "glucose"],
   },
 ];
 
@@ -87,7 +107,6 @@ export function DefinitionsPanel({
   const [unit, setUnit] = useState("All units");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [menuOpen, setMenuOpen] = useState(false);
-  // In Easy mode the word bank is visible by default; in Medium it starts hidden (toggleable)
   const [mediumBankOpen, setMediumBankOpen] = useState(false);
 
   const [values, setValues] = useState<Record<string, string>>({});
@@ -113,7 +132,24 @@ export function DefinitionsPanel({
           if (typeof part !== "string") bank.push(part.blank);
         }
       }
+      if (difficulty === "medium" && row.distractors) {
+        bank.push(...row.distractors);
+      }
     }
+
+    if (difficulty === "medium") {
+      const existingLower = new Set(bank.map((w) => w.toLowerCase()));
+      let added = 0;
+      for (const candidate of NEARBY_DISTRACTORS) {
+        if (!existingLower.has(candidate.toLowerCase())) {
+          bank.push(candidate);
+          existingLower.add(candidate.toLowerCase());
+          added += 1;
+          if (added >= 3) break;
+        }
+      }
+    }
+
     return [...new Set(bank)].sort((a, b) => a.localeCompare(b));
   }, [visible, difficulty]);
 
@@ -191,7 +227,6 @@ export function DefinitionsPanel({
 
   return (
     <div className="space-y-4">
-      {/* Compact bar: Easy / Medium / Hard + optional Medium word bank toggle + Unit menu */}
       <div className="rounded-2xl border border-primary/15 bg-card p-3.5 sm:px-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Difficulty">
@@ -247,7 +282,7 @@ export function DefinitionsPanel({
           {difficulty === "easy"
             ? "Fill in the missing words using the word bank below."
             : difficulty === "medium"
-              ? "Fill in the missing words from memory. Toggle the word bank if you need a nudge."
+              ? "Fill in the missing words from memory. Toggle the word bank if you want a nudge (it includes similar words too)."
               : "Write each full definition in your own words, then reveal the model answer to compare."}
         </p>
 
@@ -270,7 +305,6 @@ export function DefinitionsPanel({
         )}
       </div>
 
-      {/* Word bank: automatically open on Easy, toggleable on Medium, hidden on Hard */}
       {showWordBank && (
         <div className="rounded-2xl border border-primary/15 bg-[#EFE3C2]/65 px-4 py-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -289,7 +323,6 @@ export function DefinitionsPanel({
         </div>
       )}
 
-      {/* Calm two-column Term / Definition chart */}
       {visible.length === 0 ? (
         <div className="rounded-2xl border border-primary/10 bg-chapter p-6 text-center text-muted-foreground">
           No definitions in this unit yet.
@@ -313,7 +346,6 @@ export function DefinitionsPanel({
                   key={row.id}
                   className="grid gap-3 px-4 py-4 sm:grid-cols-[14rem_1fr] sm:items-start sm:gap-5 sm:px-5"
                 >
-                  {/* Term column (can be missing across Easy, Medium, and Hard) */}
                   <div>
                     {row.missingTerm ? (
                       revealed[tKey] ? (
@@ -341,7 +373,6 @@ export function DefinitionsPanel({
                     )}
                   </div>
 
-                  {/* Definition column */}
                   <div className="text-foreground">
                     {difficulty === "hard" ? (
                       <div className="space-y-2.5">
@@ -421,7 +452,6 @@ export function DefinitionsPanel({
         </div>
       )}
 
-      {/* Calm footer actions */}
       {allAnswerKeys.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="text-sm text-muted-foreground">
