@@ -4,10 +4,12 @@ import {
   ArrowLeft,
   Check,
   ChevronDown,
+  Minus,
   Pause,
   Play,
   Plus,
   RotateCcw,
+  Settings,
   SkipForward,
   Trash2,
 } from "lucide-react";
@@ -15,14 +17,17 @@ import { Button } from "@/components/ui/button";
 import {
   addManualChecklistItem,
   addManualSubject,
+  decrementManualChecklistPomodoro,
   incrementManualChecklistPomodoro,
   readStudySession,
   removeManualChecklistItem,
   removeManualSubject,
+  setManualSubjectColor,
   STUDY_SESSION_EVENT,
   toggleManualChecklistItem,
   updateStudySession,
   type ManualChecklistItem,
+  type RainbowColor,
 } from "@/lib/study-session";
 import { readStudentProfile } from "@/lib/student-profile";
 
@@ -66,6 +71,21 @@ const PHASE_STYLES: Record<
   },
 };
 
+const RAINBOW_COLORS: {
+  id: RainbowColor;
+  label: string;
+  swatchClass: string;
+  accentBorder: string;
+}[] = [
+  { id: "red", label: "Red", swatchClass: "bg-[#C85A53]", accentBorder: "border-l-4 border-l-[#C85A53]" },
+  { id: "orange", label: "Orange", swatchClass: "bg-[#D47A36]", accentBorder: "border-l-4 border-l-[#D47A36]" },
+  { id: "yellow", label: "Yellow", swatchClass: "bg-[#CFA335]", accentBorder: "border-l-4 border-l-[#CFA335]" },
+  { id: "green", label: "Green", swatchClass: "bg-[#3E7B57]", accentBorder: "border-l-4 border-l-[#3E7B57]" },
+  { id: "blue", label: "Blue", swatchClass: "bg-[#4676A8]", accentBorder: "border-l-4 border-l-[#4676A8]" },
+  { id: "indigo", label: "Indigo", swatchClass: "bg-[#4B538A]", accentBorder: "border-l-4 border-l-[#4B538A]" },
+  { id: "violet", label: "Violet", swatchClass: "bg-[#7B568E]", accentBorder: "border-l-4 border-l-[#7B568E]" },
+];
+
 function OutsideTheHubPage() {
   const [focusMins, setFocusMins] = useState(25);
   const [shortBreakMins, setShortBreakMins] = useState(5);
@@ -78,8 +98,10 @@ function OutsideTheHubPage() {
 
   // Subject cards & tasks
   const [subjects, setSubjects] = useState<string[]>([]);
+  const [subjectColors, setSubjectColors] = useState<Record<string, RainbowColor>>({});
   const [checklist, setChecklist] = useState<ManualChecklistItem[]>([]);
   const [activeSubject, setActiveSubject] = useState<string | null>(null);
+  const [subjectSettingsOpen, setSubjectSettingsOpen] = useState(false);
   const [newSubjectInput, setNewSubjectInput] = useState("");
   const [taskInput, setTaskInput] = useState("");
   const [guessInput, setGuessInput] = useState("");
@@ -95,6 +117,7 @@ function OutsideTheHubPage() {
       } else {
         setSubjects(loadedSubjects);
       }
+      setSubjectColors(session.subjectColors ?? {});
       setChecklist(session.manualChecklist ?? []);
       setCompletedPomodoros(session.offlinePomodoros ?? 0);
     };
@@ -159,9 +182,11 @@ function OutsideTheHubPage() {
     e.preventDefault();
     const trimmed = newSubjectInput.trim();
     if (!trimmed) return;
-    addManualSubject(trimmed);
+    const nextColor = RAINBOW_COLORS[subjects.length % RAINBOW_COLORS.length].id;
+    addManualSubject(trimmed, nextColor);
     setNewSubjectInput("");
     setActiveSubject(trimmed);
+    setSubjectSettingsOpen(false);
     setShowAllCompleted(false);
   };
 
@@ -176,6 +201,11 @@ function OutsideTheHubPage() {
     );
     setTaskInput("");
     setGuessInput("");
+  };
+
+  const colorAccentClass = (subj: string) => {
+    const colorId = subjectColors[subj] ?? "green";
+    return RAINBOW_COLORS.find((c) => c.id === colorId)?.accentBorder ?? "border-l-4 border-l-[#3E7B57]";
   };
 
   const activeSubjectItems = useMemo(() => {
@@ -196,6 +226,7 @@ function OutsideTheHubPage() {
   const seconds = String(secondsLeft % 60).padStart(2, "0");
   const cyclePosition = completedPomodoros % 4;
   const currentStyle = PHASE_STYLES[phase];
+  const currentSubjectColor = activeSubject ? (subjectColors[activeSubject] ?? "green") : "green";
 
   const renderTaskRow = (item: ManualChecklistItem) => {
     const tallyLabel = item.estimatedPomodoros
@@ -228,21 +259,30 @@ function OutsideTheHubPage() {
           >
             {item.label}
           </p>
-          {(item.estimatedPomodoros || item.completedPomodoros > 0) && (
-            <span className="mt-1 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary tabular-nums">
-              {tallyLabel} pomodoros
-            </span>
-          )}
+          <span className="mt-1 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary tabular-nums">
+            {tallyLabel} pomodoros
+          </span>
         </div>
 
-        <button
-          type="button"
-          aria-label={`Log 1 pomodoro for ${item.label}`}
-          onClick={() => incrementManualChecklistPomodoro(item.id)}
-          className="rounded-lg border border-primary/20 bg-card px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
-        >
-          +1
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label={`Remove 1 pomodoro from ${item.label}`}
+            disabled={item.completedPomodoros <= 0}
+            onClick={() => decrementManualChecklistPomodoro(item.id)}
+            className="inline-flex size-7 items-center justify-center rounded-lg border border-primary/20 bg-card text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Minus className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Log 1 pomodoro for ${item.label}`}
+            onClick={() => incrementManualChecklistPomodoro(item.id)}
+            className="inline-flex size-7 items-center justify-center rounded-lg border border-primary/20 bg-card text-primary transition-colors hover:bg-primary/10"
+          >
+            <Plus className="size-3.5" />
+          </button>
+        </div>
 
         <button
           type="button"
@@ -455,37 +495,23 @@ function OutsideTheHubPage() {
                   const doneCount = items.filter((i) => i.done).length;
 
                   return (
-                    <div
+                    <button
                       key={subj}
-                      className="group relative flex flex-col rounded-2xl border border-primary/15 bg-background p-4 transition-all hover:border-secondary/60 hover:shadow-sm"
+                      type="button"
+                      onClick={() => {
+                        setActiveSubject(subj);
+                        setSubjectSettingsOpen(false);
+                        setShowAllCompleted(false);
+                      }}
+                      className={`group flex flex-col rounded-2xl border border-primary/15 bg-background p-4 text-left transition-all hover:border-secondary/60 hover:shadow-sm ${colorAccentClass(subj)}`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveSubject(subj);
-                          setShowAllCompleted(false);
-                        }}
-                        className="flex-1 text-left"
-                      >
-                        <h3 className="font-display text-base font-bold group-hover:text-secondary">
-                          {subj}
-                        </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {openCount} to do · {doneCount} done
-                        </p>
-                      </button>
-
-                      {subjects.length > 1 && (
-                        <button
-                          type="button"
-                          aria-label={`Remove subject ${subj}`}
-                          onClick={() => removeManualSubject(subj)}
-                          className="absolute right-2.5 top-2.5 rounded-lg p-1 text-muted-foreground opacity-70 transition hover:bg-primary/10 hover:text-foreground hover:opacity-100"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      )}
-                    </div>
+                      <h3 className="font-display text-base font-bold group-hover:text-secondary">
+                        {subj}
+                      </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {openCount} to do · {doneCount} done
+                      </p>
+                    </button>
                   );
                 })}
               </div>
@@ -495,12 +521,70 @@ function OutsideTheHubPage() {
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => setActiveSubject(null)}
+                  onClick={() => {
+                    setActiveSubject(null);
+                    setSubjectSettingsOpen(false);
+                  }}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:underline"
                 >
                   <ArrowLeft className="size-3.5" /> All subjects
                 </button>
+
+                <button
+                  type="button"
+                  aria-label="Subject settings"
+                  aria-expanded={subjectSettingsOpen}
+                  onClick={() => setSubjectSettingsOpen((prev) => !prev)}
+                  className={`inline-flex size-8 items-center justify-center rounded-full border transition-colors ${
+                    subjectSettingsOpen
+                      ? "border-secondary bg-secondary text-secondary-foreground"
+                      : "border-primary/20 bg-background text-foreground hover:bg-primary/10"
+                  }`}
+                >
+                  <Settings className="size-4" />
+                </button>
               </div>
+
+              {subjectSettingsOpen && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-background p-3.5">
+                  <div>
+                    <p className="text-xs font-semibold text-foreground">Subject colour</p>
+                    <div className="mt-2 flex items-center gap-2">
+                      {RAINBOW_COLORS.map((swatch) => {
+                        const selected = currentSubjectColor === swatch.id;
+                        return (
+                          <button
+                            key={swatch.id}
+                            type="button"
+                            aria-label={swatch.label}
+                            aria-pressed={selected}
+                            onClick={() => setManualSubjectColor(activeSubject, swatch.id)}
+                            className={`size-6 rounded-full transition-transform ${swatch.swatchClass} ${
+                              selected ? "scale-110 ring-2 ring-primary ring-offset-2 ring-offset-background" : "opacity-80 hover:opacity-100"
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {subjects.length > 1 && (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${activeSubject}`}
+                      onClick={() => {
+                        const target = activeSubject;
+                        setActiveSubject(null);
+                        setSubjectSettingsOpen(false);
+                        removeManualSubject(target);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-primary/20 bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-primary/10"
+                    >
+                      <Trash2 className="size-3.5" /> Delete
+                    </button>
+                  )}
+                </div>
+              )}
 
               <h2 className="mt-2 font-display text-xl font-bold">{activeSubject}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
