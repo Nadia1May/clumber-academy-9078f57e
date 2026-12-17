@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, Eye, RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ChevronDown, Eye, RotateCcw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export type DefinitionPart =
@@ -1174,50 +1174,204 @@ const partBlankKey = (rowId: string, index: number) => `${rowId}:part:${index}`;
 const termBlankKey = (rowId: string) => `${rowId}:term`;
 const defBlankKey = (rowId: string) => `${rowId}:def`;
 
+function DefinitionsRowsList({
+  rows,
+  difficulty,
+  values,
+  checked,
+  revealed,
+  onFieldChange,
+  onToggleReveal,
+}: {
+  rows: DefinitionRow[];
+  difficulty: Difficulty;
+  values: Record<string, string>;
+  checked: Record<string, "ok" | "nudge">;
+  revealed: Record<string, boolean>;
+  onFieldChange: (key: string, val: string) => void;
+  onToggleReveal: (key: string) => void;
+}) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-sm">
+      <div className="hidden grid-cols-[14rem_1fr] border-b border-primary/15 bg-primary/5 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:grid">
+        <span>Term</span>
+        <span>Definition</span>
+      </div>
+
+      <ul className="divide-y divide-primary/10">
+        {rows.map((row) => {
+          const tKey = termBlankKey(row.id);
+          const dKey = defBlankKey(row.id);
+          const tStatus = checked[tKey];
+          const isDefRevealed = Boolean(revealed[dKey]);
+
+          return (
+            <li
+              key={row.id}
+              className="grid gap-3 px-4 py-4 sm:grid-cols-[14rem_1fr] sm:items-start sm:gap-5 sm:px-5"
+            >
+              <div>
+                {row.missingTerm ? (
+                  revealed[tKey] ? (
+                    <span className="inline-block rounded-md border border-[#123524]/30 bg-[#123524]/10 px-2.5 py-1 font-display text-sm font-bold text-[#123524]">
+                      {row.term}
+                    </span>
+                  ) : (
+                    <input
+                      type="text"
+                      aria-label="Missing term"
+                      placeholder="Type the term..."
+                      value={values[tKey] ?? ""}
+                      onChange={(e) => onFieldChange(tKey, e.target.value)}
+                      className={`w-full rounded-lg border px-3 py-1.5 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BF5600] ${
+                        tStatus === "ok"
+                          ? "border-[#123524] bg-[#123524]/10 text-[#123524]"
+                          : tStatus === "nudge"
+                            ? "border-[#BF5600] bg-[#BF5600]/10 text-foreground"
+                            : "border-primary/25 bg-[#FAF7EE] text-foreground"
+                      }`}
+                    />
+                  )
+                ) : (
+                  <p className="font-display font-bold text-[#123524]">{row.term}</p>
+                )}
+              </div>
+
+              <div className="text-foreground">
+                {difficulty === "hard" ? (
+                  row.missingTerm ? (
+                    <p className="leading-relaxed">{row.definition}</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <textarea
+                        rows={2}
+                        aria-label={`Full definition for ${row.term}`}
+                        placeholder="Write the full definition..."
+                        value={values[dKey] ?? ""}
+                        onChange={(e) => onFieldChange(dKey, e.target.value)}
+                        className="w-full rounded-lg border border-primary/25 bg-[#FAF7EE] px-3 py-2 text-sm leading-relaxed text-foreground focus:border-[#123524] focus:outline-none"
+                      />
+                      <div>
+                        <Button
+                          type="button"
+                          variant="calm"
+                          size="sm"
+                          onClick={() => onToggleReveal(dKey)}
+                          className="gap-1.5"
+                        >
+                          <Eye className="size-3.5" />
+                          {isDefRevealed ? "Hide model definition" : "Reveal model definition"}
+                        </Button>
+                      </div>
+                      {isDefRevealed && (
+                        <div className="rounded-lg border border-[#123524]/25 bg-[#EFE3C2]/65 px-3.5 py-2.5 text-sm">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#123524]">
+                            Model definition
+                          </p>
+                          <p className="mt-1 leading-relaxed text-foreground">{row.definition}</p>
+                        </div>
+                      )}
+                    </div>
+                  )
+                ) : (
+                  <p className="leading-8">
+                    {row.parts.map((part, idx) => {
+                      if (typeof part === "string") return <span key={idx}>{part}</span>;
+                      const pKey = partBlankKey(row.id, idx);
+                      if (revealed[pKey]) {
+                        return (
+                          <span
+                            key={pKey}
+                            className="mx-1 inline-block rounded-md border border-[#123524]/30 bg-[#123524]/10 px-2.5 py-0.5 text-sm font-semibold leading-normal text-[#123524]"
+                          >
+                            {part.blank}
+                          </span>
+                        );
+                      }
+                      const pStatus = checked[pKey];
+                      const widthClass =
+                        part.blank.length > 14 ? "w-44" : part.blank.length > 8 ? "w-32" : "w-24";
+                      return (
+                        <input
+                          key={pKey}
+                          type="text"
+                          aria-label={`Missing word in ${row.missingTerm ? "definition" : row.term}`}
+                          value={values[pKey] ?? ""}
+                          onChange={(e) => onFieldChange(pKey, e.target.value)}
+                          className={`mx-1 inline-block ${widthClass} rounded-md border px-2 py-0.5 text-sm leading-normal font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BF5600] ${
+                            pStatus === "ok"
+                              ? "border-[#123524] bg-[#123524]/10 text-[#123524]"
+                              : pStatus === "nudge"
+                                ? "border-[#BF5600] bg-[#BF5600]/10 text-foreground"
+                                : "border-primary/25 bg-[#FAF7EE] text-foreground"
+                          }`}
+                        />
+                      );
+                    })}
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export function DefinitionsPanel({
   entries = CELLS_AND_TISSUES_DEFINITIONS,
 }: {
   entries?: DefinitionRow[];
 }) {
-  const [unit, setUnit] = useState("All units");
-  const [subtopic, setSubtopic] = useState("All sub-topics");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
-  const [menuOpen, setMenuOpen] = useState(false);
   const [mediumBankOpen, setMediumBankOpen] = useState(false);
+
+  const [openUnits, setOpenUnits] = useState<Record<string, boolean>>({});
+  const [openSubtopics, setOpenSubtopics] = useState<Record<string, boolean>>({});
 
   const [values, setValues] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState<Record<string, "ok" | "nudge">>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
 
-  const units = useMemo(
-    () => [...new Set(entries.map((e) => e.unit).filter(Boolean))].sort(),
-    [entries],
-  );
+  const groupedUnits = useMemo(() => {
+    const unitMap = new Map<string, Map<string, DefinitionRow[]>>();
+    for (const row of entries) {
+      const u = row.unit || "General";
+      const st = row.subtopic || "General";
+      if (!unitMap.has(u)) unitMap.set(u, new Map());
+      const subMap = unitMap.get(u)!;
+      if (!subMap.has(st)) subMap.set(st, []);
+      subMap.get(st)!.push(row);
+    }
 
-  const subtopics = useMemo(() => {
-    const scoped = unit === "All units" ? entries : entries.filter((e) => e.unit === unit);
-    const list: string[] = [];
-    for (const row of scoped) {
-      if (row.subtopic && !list.includes(row.subtopic)) {
-        list.push(row.subtopic);
+    return [...unitMap.entries()].map(([unitName, subMap]) => ({
+      unitName,
+      subtopics: [...subMap.entries()].map(([subtopicName, rows]) => ({
+        key: `${unitName}::${subtopicName}`,
+        subtopicName,
+        rows,
+      })),
+    }));
+  }, [entries]);
+
+  const activeRows = useMemo(() => {
+    const selected: DefinitionRow[] = [];
+    for (const group of groupedUnits) {
+      if (!openUnits[group.unitName]) continue;
+      for (const sub of group.subtopics) {
+        if (openSubtopics[sub.key]) {
+          selected.push(...sub.rows);
+        }
       }
     }
-    return list;
-  }, [entries, unit]);
-
-  const visible = useMemo(
-    () =>
-      entries.filter((e) => {
-        const unitOk = unit === "All units" || e.unit === unit;
-        const subOk = subtopic === "All sub-topics" || e.subtopic === subtopic;
-        return unitOk && subOk;
-      }),
-    [entries, unit, subtopic],
-  );
+    return selected;
+  }, [groupedUnits, openUnits, openSubtopics]);
 
   const wordBank = useMemo(() => {
+    if (activeRows.length === 0) return [];
     const bank: string[] = [];
-    for (const row of visible) {
+    for (const row of activeRows) {
       if (row.missingTerm) bank.push(row.term);
       if (difficulty !== "hard") {
         for (const part of row.parts) {
@@ -1243,14 +1397,14 @@ export function DefinitionsPanel({
     }
 
     return [...new Set(bank)].sort((a, b) => a.localeCompare(b));
-  }, [visible, difficulty]);
+  }, [activeRows, difficulty]);
 
   const showWordBank =
     wordBank.length > 0 && (difficulty === "easy" || (difficulty === "medium" && mediumBankOpen));
 
-  const allAnswerKeys = useMemo(() => {
+  const activeAnswerKeys = useMemo(() => {
     const keys: string[] = [];
-    for (const row of visible) {
+    for (const row of activeRows) {
       if (row.missingTerm) keys.push(termBlankKey(row.id));
       if (difficulty === "hard" && !row.missingTerm) {
         keys.push(defBlankKey(row.id));
@@ -1261,7 +1415,15 @@ export function DefinitionsPanel({
       }
     }
     return keys;
-  }, [visible, difficulty]);
+  }, [activeRows, difficulty]);
+
+  const toggleUnit = (unitName: string) => {
+    setOpenUnits((prev) => ({ ...prev, [unitName]: !prev[unitName] }));
+  };
+
+  const toggleSubtopic = (subKey: string) => {
+    setOpenSubtopics((prev) => ({ ...prev, [subKey]: !prev[subKey] }));
+  };
 
   const setFieldValue = (key: string, nextVal: string) => {
     setValues((prev) => ({ ...prev, [key]: nextVal }));
@@ -1274,9 +1436,13 @@ export function DefinitionsPanel({
     }
   };
 
+  const toggleReveal = (key: string) => {
+    setRevealed((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   const checkAll = () => {
     const nextChecked: Record<string, "ok" | "nudge"> = {};
-    for (const row of visible) {
+    for (const row of activeRows) {
       if (row.missingTerm) {
         const tKey = termBlankKey(row.id);
         const guess = normalizeText(values[tKey] ?? "");
@@ -1299,7 +1465,7 @@ export function DefinitionsPanel({
 
   const revealAll = () => {
     const next: Record<string, boolean> = { ...revealed };
-    for (const key of allAnswerKeys) next[key] = true;
+    for (const key of activeAnswerKeys) next[key] = true;
     setRevealed(next);
   };
 
@@ -1315,13 +1481,7 @@ export function DefinitionsPanel({
     setRevealed({});
   };
 
-  const handleSelectUnit = (nextUnit: string) => {
-    setUnit(nextUnit);
-    setSubtopic("All sub-topics");
-  };
-
   const nudgeCount = Object.values(checked).filter((s) => s === "nudge").length;
-  const activeScopeLabel = subtopic !== "All sub-topics" ? subtopic : unit;
 
   return (
     <div className="space-y-4">
@@ -1348,93 +1508,32 @@ export function DefinitionsPanel({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {difficulty === "medium" && wordBank.length > 0 && (
-              <Button
-                type="button"
-                variant={mediumBankOpen ? "default" : "calm"}
-                size="sm"
-                aria-pressed={mediumBankOpen}
-                onClick={() => setMediumBankOpen((v) => !v)}
-              >
-                {mediumBankOpen ? "Hide word bank" : "Show word bank"}
-              </Button>
-            )}
-
+          {difficulty === "medium" && activeRows.length > 0 && (
             <Button
               type="button"
-              variant="calm"
+              variant={mediumBankOpen ? "default" : "calm"}
               size="sm"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((o) => !o)}
-              className="gap-1.5"
+              aria-pressed={mediumBankOpen}
+              onClick={() => setMediumBankOpen((v) => !v)}
             >
-              <SlidersHorizontal className="size-3.5" />
-              {activeScopeLabel}
-              <ChevronDown className={`size-4 transition-transform ${menuOpen ? "rotate-180" : ""}`} />
+              {mediumBankOpen ? "Hide word bank" : "Show word bank"}
             </Button>
-          </div>
+          )}
         </div>
 
         <p className="mt-2.5 text-xs text-muted-foreground">
           {difficulty === "easy"
-            ? "Fill in the missing words using the word bank below."
+            ? "Open a unit and sub-topic below, then fill in the missing words using the word bank."
             : difficulty === "medium"
-              ? "Fill in the missing words from memory. Toggle the word bank if you want a nudge (it includes similar words too)."
-              : "Write each full definition in your own words, or name any missing term from its definition."}
+              ? "Open a unit and sub-topic below. Toggle the word bank if you want a nudge (it includes similar words too)."
+              : "Open a unit and sub-topic below to write full definitions in your own words, or name any missing term."}
         </p>
-
-        {menuOpen && (
-          <div className="mt-3.5 space-y-3.5 border-t border-primary/15 pt-3.5">
-            {subtopics.length > 0 && (
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Sub-topic
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {["All sub-topics", ...subtopics].map((st) => (
-                    <Button
-                      key={st}
-                      size="sm"
-                      variant={subtopic === st ? "default" : "ghost"}
-                      aria-pressed={subtopic === st}
-                      onClick={() => setSubtopic(st)}
-                    >
-                      {st}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {units.length > 0 && (
-              <div className={subtopics.length > 0 ? "border-t border-primary/10 pt-3" : ""}>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Unit
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {["All units", ...units].map((u) => (
-                    <Button
-                      key={u}
-                      size="sm"
-                      variant={unit === u ? "default" : "ghost"}
-                      aria-pressed={unit === u}
-                      onClick={() => handleSelectUnit(u)}
-                    >
-                      {u}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {showWordBank && (
         <div className="rounded-2xl border border-primary/15 bg-[#EFE3C2]/65 px-4 py-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Word bank
+            Word bank (open topics)
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {wordBank.map((item) => (
@@ -1449,143 +1548,100 @@ export function DefinitionsPanel({
         </div>
       )}
 
-      {visible.length === 0 ? (
+      {groupedUnits.length === 0 ? (
         <div className="rounded-2xl border border-primary/10 bg-chapter p-6 text-center text-muted-foreground">
-          No definitions in this section yet.
+          No definitions added yet.
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-sm">
-          <div className="hidden grid-cols-[14rem_1fr] border-b border-primary/15 bg-primary/5 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:grid">
-            <span>Term</span>
-            <span>Definition</span>
-          </div>
+        <div className="space-y-3">
+          {groupedUnits.map((unitGroup) => {
+            const isUnitOpen = Boolean(openUnits[unitGroup.unitName]);
+            const totalInUnit = unitGroup.subtopics.reduce((acc, s) => acc + s.rows.length, 0);
 
-          <ul className="divide-y divide-primary/10">
-            {visible.map((row) => {
-              const tKey = termBlankKey(row.id);
-              const dKey = defBlankKey(row.id);
-              const tStatus = checked[tKey];
-              const isDefRevealed = Boolean(revealed[dKey]);
-
-              return (
-                <li
-                  key={row.id}
-                  className="grid gap-3 px-4 py-4 sm:grid-cols-[14rem_1fr] sm:items-start sm:gap-5 sm:px-5"
+            return (
+              <div
+                key={unitGroup.unitName}
+                className="overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-sm"
+              >
+                <button
+                  type="button"
+                  aria-expanded={isUnitOpen}
+                  onClick={() => toggleUnit(unitGroup.unitName)}
+                  className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-primary/5"
                 >
-                  <div className="space-y-1">
-                    {row.missingTerm ? (
-                      revealed[tKey] ? (
-                        <span className="inline-block rounded-md border border-[#123524]/30 bg-[#123524]/10 px-2.5 py-1 font-display text-sm font-bold text-[#123524]">
-                          {row.term}
-                        </span>
-                      ) : (
-                        <input
-                          type="text"
-                          aria-label="Missing term"
-                          placeholder="Type the term..."
-                          value={values[tKey] ?? ""}
-                          onChange={(e) => setFieldValue(tKey, e.target.value)}
-                          className={`w-full rounded-lg border px-3 py-1.5 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BF5600] ${
-                            tStatus === "ok"
-                              ? "border-[#123524] bg-[#123524]/10 text-[#123524]"
-                              : tStatus === "nudge"
-                                ? "border-[#BF5600] bg-[#BF5600]/10 text-foreground"
-                                : "border-primary/25 bg-[#FAF7EE] text-foreground"
-                          }`}
-                        />
-                      )
-                    ) : (
-                      <p className="font-display font-bold text-[#123524]">{row.term}</p>
-                    )}
-                    {row.subtopic && subtopic === "All sub-topics" && (
-                      <p className="text-[11px] font-medium text-muted-foreground">{row.subtopic}</p>
-                    )}
+                  <div>
+                    <h2 className="font-display text-lg font-bold text-[#123524]">
+                      {unitGroup.unitName}
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      {unitGroup.subtopics.length}{" "}
+                      {unitGroup.subtopics.length === 1 ? "sub-topic" : "sub-topics"} · {totalInUnit}{" "}
+                      {totalInUnit === 1 ? "definition" : "definitions"}
+                    </p>
                   </div>
+                  <ChevronDown
+                    className={`size-5 shrink-0 text-[#123524] transition-transform ${
+                      isUnitOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
 
-                  <div className="text-foreground">
-                    {difficulty === "hard" ? (
-                      row.missingTerm ? (
-                        <p className="leading-relaxed">{row.definition}</p>
-                      ) : (
-                        <div className="space-y-2.5">
-                          <textarea
-                            rows={2}
-                            aria-label={`Full definition for ${row.term}`}
-                            placeholder="Write the full definition..."
-                            value={values[dKey] ?? ""}
-                            onChange={(e) => setFieldValue(dKey, e.target.value)}
-                            className="w-full rounded-lg border border-primary/25 bg-[#FAF7EE] px-3 py-2 text-sm leading-relaxed text-foreground focus:border-[#123524] focus:outline-none"
-                          />
-                          <div>
-                            <Button
-                              type="button"
-                              variant="calm"
-                              size="sm"
-                              onClick={() =>
-                                setRevealed((prev) => ({ ...prev, [dKey]: !prev[dKey] }))
-                              }
-                              className="gap-1.5"
-                            >
-                              <Eye className="size-3.5" />
-                              {isDefRevealed ? "Hide model definition" : "Reveal model definition"}
-                            </Button>
-                          </div>
-                          {isDefRevealed && (
-                            <div className="rounded-lg border border-[#123524]/25 bg-[#EFE3C2]/65 px-3.5 py-2.5 text-sm">
-                              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#123524]">
-                                Model definition
-                              </p>
-                              <p className="mt-1 leading-relaxed text-foreground">{row.definition}</p>
+                {isUnitOpen && (
+                  <div className="space-y-2.5 border-t border-primary/10 bg-[#FAF7EE]/70 p-3.5 sm:p-4">
+                    {unitGroup.subtopics.map((sub) => {
+                      const isSubOpen = Boolean(openSubtopics[sub.key]);
+
+                      return (
+                        <div
+                          key={sub.key}
+                          className="overflow-hidden rounded-xl border border-primary/15 bg-card"
+                        >
+                          <button
+                            type="button"
+                            aria-expanded={isSubOpen}
+                            onClick={() => toggleSubtopic(sub.key)}
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-primary/5"
+                          >
+                            <span className="font-display text-base font-bold text-foreground">
+                              {sub.subtopicName}
+                            </span>
+                            <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                              <span>
+                                {sub.rows.length} {sub.rows.length === 1 ? "term" : "terms"}
+                              </span>
+                              <ChevronDown
+                                className={`size-4 shrink-0 transition-transform ${
+                                  isSubOpen ? "rotate-180" : ""
+                                }`}
+                              />
+                            </span>
+                          </button>
+
+                          {isSubOpen && (
+                            <div className="border-t border-primary/10 p-3 sm:p-4">
+                              <DefinitionsRowsList
+                                rows={sub.rows}
+                                difficulty={difficulty}
+                                values={values}
+                                checked={checked}
+                                revealed={revealed}
+                                onFieldChange={setFieldValue}
+                                onToggleReveal={toggleReveal}
+                              />
                             </div>
                           )}
                         </div>
-                      )
-                    ) : (
-                      <p className="leading-8">
-                        {row.parts.map((part, idx) => {
-                          if (typeof part === "string") return <span key={idx}>{part}</span>;
-                          const pKey = partBlankKey(row.id, idx);
-                          if (revealed[pKey]) {
-                            return (
-                              <span
-                                key={pKey}
-                                className="mx-1 inline-block rounded-md border border-[#123524]/30 bg-[#123524]/10 px-2.5 py-0.5 text-sm font-semibold leading-normal text-[#123524]"
-                              >
-                                {part.blank}
-                              </span>
-                            );
-                          }
-                          const pStatus = checked[pKey];
-                          const widthClass =
-                            part.blank.length > 14 ? "w-44" : part.blank.length > 8 ? "w-32" : "w-24";
-                          return (
-                            <input
-                              key={pKey}
-                              type="text"
-                              aria-label={`Missing word in ${row.missingTerm ? "definition" : row.term}`}
-                              value={values[pKey] ?? ""}
-                              onChange={(e) => setFieldValue(pKey, e.target.value)}
-                              className={`mx-1 inline-block ${widthClass} rounded-md border px-2 py-0.5 text-sm leading-normal font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BF5600] ${
-                                pStatus === "ok"
-                                  ? "border-[#123524] bg-[#123524]/10 text-[#123524]"
-                                  : pStatus === "nudge"
-                                    ? "border-[#BF5600] bg-[#BF5600]/10 text-foreground"
-                                    : "border-primary/25 bg-[#FAF7EE] text-foreground"
-                              }`}
-                            />
-                          );
-                        })}
-                      </p>
-                    )}
+                      );
+                    })}
                   </div>
-                </li>
-              );
-            })}
-          </ul>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {allAnswerKeys.length > 0 && (
+      {activeAnswerKeys.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="text-sm text-muted-foreground">
             {nudgeCount > 0 && (
@@ -1596,7 +1652,7 @@ export function DefinitionsPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(difficulty !== "hard" || visible.some((r) => r.missingTerm)) && (
+            {(difficulty !== "hard" || activeRows.some((r) => r.missingTerm)) && (
               <Button type="button" variant="brand" size="sm" onClick={checkAll}>
                 Check answers
               </Button>
