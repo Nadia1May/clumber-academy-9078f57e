@@ -38,3 +38,4 @@
 - /revision is free study and /student-hub needs a code (visitors go to /revision); RevisionMenu serves both, FocusCards is paid only.
 - SiteShell has one top bar, docked lesson controls and StudentHubDoor; saved codes skip the doors.
 - RAG sheets render through ConfidenceTracker; iGCSE and KS3 build theirs from lesson objectives.
+- Gentle check-ins keep one opt-in daily session in browser storage via src/lib/check-in-session and show from SiteShell, so the pause follows learners onto every page and is off by default.
