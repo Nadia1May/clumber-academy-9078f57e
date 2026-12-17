@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { ArrowRight, Check, Lightbulb, RotateCcw, SkipForward, Sparkles } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Lightbulb, RotateCcw, SkipForward, SlidersHorizontal, Sparkles } from "lucide-react";
 import { finishCard, skipCard, unlockedCardIds, waterfallQueue, rateInRound } from "@/lib/card-deck";
 import { CARD_CONFIDENCE_EVENT, readCardConfidence, readCardRatingTimes, setCardConfidence, type Confidence } from "@/lib/card-confidence";
 import type { Worksheet } from "@/lib/worksheet-types";
@@ -21,6 +21,14 @@ export type HiddenSupportPriority = 0 | 1 | 2 | 3;
 type SlideDirection = "left" | "right";
 
 const PRIORITY_STORAGE_KEY = "clumber-card-support-priority";
+
+const BUCKET_LABELS: Record<"all" | Confidence | "unrated", string> = {
+  all: "Mixed review",
+  red: "Not there yet",
+  amber: "Almost got it",
+  green: "I did it",
+  unrated: "Not rated",
+};
 
 export function readCardSupportPriority(): Record<string, HiddenSupportPriority> {
   if (typeof window === "undefined") return {};
@@ -96,7 +104,6 @@ function FlipCard({
   return (
     <article className="min-w-0">
       <div className="relative pb-3">
-        {/* Stacked card layers underneath to give a tactile deck feel */}
         {stackCount > 2 && (
           <div
             aria-hidden="true"
@@ -110,9 +117,7 @@ function FlipCard({
           />
         )}
 
-        <div
-          className={`relative z-10 transition-all duration-200 ease-out ${slideClass}`}
-        >
+        <div className={`relative z-10 transition-all duration-200 ease-out ${slideClass}`}>
           <div className="flip-scene">
             <div className={`flip-inner ${flipped ? "is-flipped" : ""}`}>
               <div
@@ -263,13 +268,16 @@ function CardDeck({
 
   if (!card) {
     return (
-      <div className="py-10 text-center">
+      <div className="mx-auto mt-4 max-w-lg rounded-2xl card-surface px-6 py-9 text-center">
         <p className="font-display text-xl font-bold">
           {waterfall ? "You're up to date for now." : "This round is complete."}
         </p>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          Take a breather or start another round whenever you feel ready.
+        </p>
         <Button
           variant="calm"
-          className="mt-4 min-h-11"
+          className="mt-5 min-h-11"
           onClick={() => {
             setSlideDir(null);
             setQueue(makeQueue(true));
@@ -391,7 +399,7 @@ export function RevisionCardsPanel({
   const [focus, setFocus] = useState<"all" | Confidence | "unrated">("all");
   const [ratings, setRatings] = useState<Record<string, Confidence>>({});
   const [hasProfile, setHasProfile] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [examMode, setExamMode] = useState(false);
 
   useEffect(() => {
@@ -423,7 +431,6 @@ export function RevisionCardsPanel({
     return () => window.removeEventListener(PROFILE_EVENT, apply);
   }, [studyProfile]);
 
-  const filtersOpen = !studyProfile && (!hasProfile || showFilters);
   const summary = [
     level,
     level === "KS3 Science" ? year : science,
@@ -455,147 +462,178 @@ export function RevisionCardsPanel({
   const unlocked = useMemo(() => unlockedCardIds(lessons, progress), [lessons, progress]);
   const available = inTopic.filter((c) => freeMode || examMode || unlocked.has(c.id));
   const count = (r: Confidence) => available.filter((c) => ratings[c.id] === r).length;
+  const unratedCount = available.filter((c) => !ratings[c.id]).length;
   const shown = available.filter((c) => focus === "all" || (focus === "unrated" ? !ratings[c.id] : ratings[c.id] === focus));
+
+  const bucketOptionLabel = (v: "all" | Confidence | "unrated") => {
+    if (v === "all") return `${BUCKET_LABELS.all} (${available.length})`;
+    if (v === "unrated") return `${BUCKET_LABELS.unrated} (${unratedCount})`;
+    return `${BUCKET_LABELS[v]} (${count(v)})`;
+  };
 
   return (
     <div>
-      {!freeMode && (
-        <div className="mb-6 flex flex-wrap items-center gap-3 border-y border-primary/15 py-4">
-          <label htmlFor="exam-card-mode" className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
-            <Switch id="exam-card-mode" checked={examMode} onCheckedChange={setExamMode} />
-            All cards (Exam mode)
-          </label>
-          <span className="text-sm text-muted-foreground">
-            {examMode ? "All cards in your selection" : "Completed lessons"}
-          </span>
-        </div>
-      )}
+      {/* Compact menu bar for card groups & filters */}
+      <div className="rounded-2xl border border-primary/15 bg-card p-3.5 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-semibold text-foreground">{BUCKET_LABELS[focus]}</span>
+            {!freeMode && (
+              <span className="text-muted-foreground">
+                · {examMode ? "All cards" : "Completed lessons"}
+              </span>
+            )}
+            {summary && !studyProfile && (
+              <span className="hidden text-muted-foreground sm:inline">· {summary}</span>
+            )}
+          </div>
 
-      {!filtersOpen && !studyProfile && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-secondary-bright card-surface px-5 py-4">
-          <p className="text-sm">
-            <span className="font-semibold">Showing:</span> {summary}
-          </p>
-          <Button variant="ghost" size="sm" aria-expanded={false} onClick={() => setShowFilters(true)}>
-            Change filters
+          <Button
+            type="button"
+            variant="calm"
+            size="sm"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((o) => !o)}
+            className="gap-1.5"
+          >
+            <SlidersHorizontal className="size-3.5" />
+            Card menu
+            <ChevronDown className={`size-4 transition-transform ${menuOpen ? "rotate-180" : ""}`} />
           </Button>
         </div>
-      )}
 
-      {filtersOpen && (
-        <div className="border-y border-primary/15 py-6">
-          {hasProfile && (
-            <div className="mb-4 flex justify-end">
-              <Button variant="ghost" size="sm" aria-expanded onClick={() => setShowFilters(false)}>
-                Hide filters
-              </Button>
-            </div>
-          )}
-          <p className="text-sm font-semibold">Choose your level</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {HUB_LEVELS.map((tab) => (
-              <Button
-                key={tab}
-                size="lg"
-                variant={level === tab ? "default" : "ghost"}
-                aria-pressed={level === tab}
-                onClick={() => {
-                  setLevel(tab);
-                  setScience("All sciences");
-                  setYear("All years");
-                  setTopic("All topics");
-                  if (tab === "KS3 Science") setBoard("All Boards");
-                }}
-              >
-                {tab}
-              </Button>
-            ))}
+        {menuOpen && (
+          <div className="mt-4 space-y-5 border-t border-primary/15 pt-4">
+            {available.length > 0 && (
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Card group
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {(["all", "red", "amber", "green", "unrated"] as const).map((v) => (
+                    <Button
+                      key={v}
+                      size="sm"
+                      variant={focus === v ? "default" : "ghost"}
+                      aria-pressed={focus === v}
+                      onClick={() => setFocus(v)}
+                    >
+                      {bucketOptionLabel(v)}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {!freeMode && (
+              <div className="flex flex-wrap items-center gap-3 border-t border-primary/10 pt-4">
+                <label htmlFor="exam-card-mode" className="flex min-h-10 cursor-pointer items-center gap-3 text-sm font-semibold">
+                  <Switch id="exam-card-mode" checked={examMode} onCheckedChange={setExamMode} />
+                  All cards (Exam mode)
+                </label>
+                <span className="text-xs text-muted-foreground">
+                  {examMode ? "Showing all cards in your selection" : "Showing cards from completed lessons"}
+                </span>
+              </div>
+            )}
+
+            {!studyProfile && (
+              <div className="border-t border-primary/10 pt-4">
+                {!hasProfile && (
+                  <p className="mb-3 text-xs text-muted-foreground">
+                    Tip: set your course in your learning profile to pre-fill these filters.
+                  </p>
+                )}
+                <p className="text-sm font-semibold">Choose your level</p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {HUB_LEVELS.map((tab) => (
+                    <Button
+                      key={tab}
+                      size="sm"
+                      variant={level === tab ? "default" : "ghost"}
+                      aria-pressed={level === tab}
+                      onClick={() => {
+                        setLevel(tab);
+                        setScience("All sciences");
+                        setYear("All years");
+                        setTopic("All topics");
+                        if (tab === "KS3 Science") setBoard("All Boards");
+                      }}
+                    >
+                      {tab}
+                    </Button>
+                  ))}
+                </div>
+                {level === "KS3 Science" && (
+                  <>
+                    <p className="mt-4 text-sm font-semibold">Choose your year</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {["All years", ...KS3_YEARS].map((o) => (
+                        <Button key={o} size="sm" variant={year === o ? "default" : "ghost"} aria-pressed={year === o} onClick={() => setYear(o)}>
+                          {o}
+                        </Button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {level === "GCSE Science" && (
+                  <>
+                    <p className="mt-4 text-sm font-semibold">Narrow to a science (optional)</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {GCSE_SCIENCE_FILTERS.map((o) => (
+                        <Button key={o} size="sm" variant={science === o ? "default" : "ghost"} aria-pressed={science === o} onClick={() => setScience(o)}>
+                          {o}
+                        </Button>
+                      ))}
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button size="sm" variant={higher ? "brand" : "ghost"} aria-pressed={higher} onClick={() => setHigher((v) => !v)}>
+                        {higher ? "Higher Tier cards: on" : "Include Higher Tier cards"}
+                      </Button>
+                      <Button size="sm" variant={triple ? "default" : "ghost"} aria-pressed={triple} onClick={() => setTriple((v) => !v)}>
+                        {triple ? "Triple Science cards: on" : "Include Triple Science cards"}
+                      </Button>
+                    </div>
+                  </>
+                )}
+                {level !== "KS3 Science" && (
+                  <>
+                    <p className="mt-4 text-sm font-semibold">Exam board (optional)</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {EXAM_BOARDS.map((o) => (
+                        <Button key={o} size="sm" variant={board === o ? "brand" : "ghost"} aria-pressed={board === o} onClick={() => setBoard(o)}>
+                          {o}
+                        </Button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {topics.length > 0 && (
+                  <>
+                    <p className="mt-4 text-sm font-semibold">Topic</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {["All topics", ...topics].map((o) => (
+                        <Button key={o} size="sm" variant={topic === o ? "default" : "ghost"} aria-pressed={topic === o} onClick={() => setTopic(o)}>
+                          {o}
+                        </Button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
-          {level === "KS3 Science" && (
-            <>
-              <p className="mt-5 text-sm font-semibold">Choose your year</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {["All years", ...KS3_YEARS].map((o) => (
-                  <Button key={o} size="sm" variant={year === o ? "default" : "ghost"} aria-pressed={year === o} onClick={() => setYear(o)}>
-                    {o}
-                  </Button>
-                ))}
-              </div>
-            </>
-          )}
-          {level === "GCSE Science" && (
-            <>
-              <p className="mt-5 text-sm font-semibold">Narrow to a science (optional)</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {GCSE_SCIENCE_FILTERS.map((o) => (
-                  <Button key={o} size="sm" variant={science === o ? "default" : "ghost"} aria-pressed={science === o} onClick={() => setScience(o)}>
-                    {o}
-                  </Button>
-                ))}
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button size="sm" variant={higher ? "brand" : "ghost"} aria-pressed={higher} onClick={() => setHigher((v) => !v)}>
-                  {higher ? "Higher Tier cards: on" : "Include Higher Tier cards"}
-                </Button>
-                <Button size="sm" variant={triple ? "default" : "ghost"} aria-pressed={triple} onClick={() => setTriple((v) => !v)}>
-                  {triple ? "Triple Science cards: on" : "Include Triple Science cards"}
-                </Button>
-              </div>
-            </>
-          )}
-          {level !== "KS3 Science" && (
-            <>
-              <p className="mt-5 text-sm font-semibold">Exam board (optional)</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {EXAM_BOARDS.map((o) => (
-                  <Button key={o} size="sm" variant={board === o ? "brand" : "ghost"} aria-pressed={board === o} onClick={() => setBoard(o)}>
-                    {o}
-                  </Button>
-                ))}
-              </div>
-            </>
-          )}
-          {topics.length > 0 && (
-            <>
-              <p className="mt-5 text-sm font-semibold">Topic</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {["All topics", ...topics].map((o) => (
-                  <Button key={o} size="sm" variant={topic === o ? "default" : "ghost"} aria-pressed={topic === o} onClick={() => setTopic(o)}>
-                    {o}
-                  </Button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {available.length > 0 && (
-        <div className="mt-6 flex flex-wrap gap-2">
-          {(
-            [
-              ["all", `Mixed review (${available.length})`],
-              ["red", `Not there yet (${count("red")})`],
-              ["amber", `Almost got it (${count("amber")})`],
-              ["green", `I did it (${count("green")})`],
-              ["unrated", "Not rated"],
-            ] as const
-          ).map(([v, label]) => (
-            <Button key={v} size="sm" variant={focus === v ? "default" : "ghost"} aria-pressed={focus === v} onClick={() => setFocus(v)}>
-              {label}
-            </Button>
-          ))}
-        </div>
-      )}
+        )}
+      </div>
 
       {shown.length === 0 ? (
-        <div className="mt-8 rounded-lg border border-primary/10 bg-chapter p-6 text-muted-foreground">
+        <div className="mx-auto mt-4 max-w-lg rounded-2xl border border-primary/10 bg-chapter p-6 text-center text-muted-foreground">
           <p>
             {inTopic.length === 0
               ? "Revision cards for this selection are being written. Try another topic or board."
               : available.length === 0
                 ? "Your revision cards unlock when you mark a lesson as completed."
-                : "No cards here right now. Pick another group above."}
+                : "No cards here right now. Open Card menu above to pick another group."}
           </p>
           {!examMode && inTopic.length > 0 && available.length === 0 && (
             <Button variant="calm" className="mt-4" onClick={() => setExamMode(true)}>
