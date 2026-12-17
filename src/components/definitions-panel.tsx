@@ -160,9 +160,9 @@ export function DefinitionsPanel({
     const keys: string[] = [];
     for (const row of visible) {
       if (row.missingTerm) keys.push(termBlankKey(row.id));
-      if (difficulty === "hard") {
+      if (difficulty === "hard" && !row.missingTerm) {
         keys.push(defBlankKey(row.id));
-      } else {
+      } else if (difficulty !== "hard") {
         row.parts.forEach((part, idx) => {
           if (typeof part !== "string") keys.push(partBlankKey(row.id, idx));
         });
@@ -283,7 +283,7 @@ export function DefinitionsPanel({
             ? "Fill in the missing words using the word bank below."
             : difficulty === "medium"
               ? "Fill in the missing words from memory. Toggle the word bank if you want a nudge (it includes similar words too)."
-              : "Write each full definition in your own words, then reveal the model answer to compare."}
+              : "Write each full definition in your own words, or name any missing term from its definition."}
         </p>
 
         {menuOpen && units.length > 0 && (
@@ -375,38 +375,42 @@ export function DefinitionsPanel({
 
                   <div className="text-foreground">
                     {difficulty === "hard" ? (
-                      <div className="space-y-2.5">
-                        <textarea
-                          rows={2}
-                          aria-label={`Full definition for ${row.missingTerm ? "this term" : row.term}`}
-                          placeholder="Write the full definition..."
-                          value={values[dKey] ?? ""}
-                          onChange={(e) => setFieldValue(dKey, e.target.value)}
-                          className="w-full rounded-lg border border-primary/25 bg-[#FAF7EE] px-3 py-2 text-sm leading-relaxed text-foreground focus:border-[#123524] focus:outline-none"
-                        />
-                        <div>
-                          <Button
-                            type="button"
-                            variant="calm"
-                            size="sm"
-                            onClick={() =>
-                              setRevealed((prev) => ({ ...prev, [dKey]: !prev[dKey] }))
-                            }
-                            className="gap-1.5"
-                          >
-                            <Eye className="size-3.5" />
-                            {isDefRevealed ? "Hide model definition" : "Reveal model definition"}
-                          </Button>
-                        </div>
-                        {isDefRevealed && (
-                          <div className="rounded-lg border border-[#123524]/25 bg-[#EFE3C2]/65 px-3.5 py-2.5 text-sm">
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#123524]">
-                              Model definition
-                            </p>
-                            <p className="mt-1 leading-relaxed text-foreground">{row.definition}</p>
+                      row.missingTerm ? (
+                        <p className="leading-relaxed">{row.definition}</p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          <textarea
+                            rows={2}
+                            aria-label={`Full definition for ${row.term}`}
+                            placeholder="Write the full definition..."
+                            value={values[dKey] ?? ""}
+                            onChange={(e) => setFieldValue(dKey, e.target.value)}
+                            className="w-full rounded-lg border border-primary/25 bg-[#FAF7EE] px-3 py-2 text-sm leading-relaxed text-foreground focus:border-[#123524] focus:outline-none"
+                          />
+                          <div>
+                            <Button
+                              type="button"
+                              variant="calm"
+                              size="sm"
+                              onClick={() =>
+                                setRevealed((prev) => ({ ...prev, [dKey]: !prev[dKey] }))
+                              }
+                              className="gap-1.5"
+                            >
+                              <Eye className="size-3.5" />
+                              {isDefRevealed ? "Hide model definition" : "Reveal model definition"}
+                            </Button>
                           </div>
-                        )}
-                      </div>
+                          {isDefRevealed && (
+                            <div className="rounded-lg border border-[#123524]/25 bg-[#EFE3C2]/65 px-3.5 py-2.5 text-sm">
+                              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#123524]">
+                                Model definition
+                              </p>
+                              <p className="mt-1 leading-relaxed text-foreground">{row.definition}</p>
+                            </div>
+                          )}
+                        </div>
+                      )
                     ) : (
                       <p className="leading-8">
                         {row.parts.map((part, idx) => {
