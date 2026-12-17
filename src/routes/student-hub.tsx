@@ -112,7 +112,6 @@ function StudentHub() {
   const checkInIntervalMins = profile?.checkInMinutes ?? DEFAULT_CHECK_IN_MINUTES;
   const breakDurationMins = profile?.breakMinutes ?? DEFAULT_BREAK_MINUTES;
 
-  // The check-in itself lives in the site shell, so it follows the learner into lessons and revision.
   useEffect(() => {
     const sync = () => setCheckInsToday(Boolean(readCheckInSession()));
     sync();
@@ -384,7 +383,6 @@ function StudentHub() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <div className="space-y-8">
-        {/* Tucked-Away Course Switcher (only shown when enrolled in multiple courses) */}
         {ready && hasMultipleCourses && !showPicker && !focus && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/15 bg-card px-4 py-2.5">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -481,7 +479,6 @@ function StudentHub() {
 
         {ready && !showPicker && (
           <>
-            {/* DASHBOARD VIEW */}
             {hubSection === "dashboard" && (
               <div className="space-y-8">
                 <section className="rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg sm:px-10">
@@ -506,7 +503,6 @@ function StudentHub() {
                     )}
                   </div>
 
-                  {/* Learning profile panel above the greeting text inside the green banner when cog is clicked */}
                   {hasCode && profileOpen && (
                     <div className="mt-5 mb-6 text-foreground">
                       <StudentProfileCard
@@ -534,7 +530,6 @@ function StudentHub() {
                     </p>
                   </div>
 
-                  {/* Optional, non-blocking study session setup */}
                   <div className="mt-6 border-t border-primary-foreground/15 pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <button
@@ -743,7 +738,6 @@ function StudentHub() {
               </div>
             )}
 
-            {/* REVISION ROOM VIEW */}
             {hubSection === "revision" && (
               <section className="space-y-10 py-2">
                 <div>
@@ -784,12 +778,12 @@ function StudentHub() {
 
                 <details className="group rounded-2xl card-surface">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-display text-xl font-bold">
-                    <span>My RAG sheet</span>
+                    <span>My Confidence Sheet</span>
                     <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" />
                   </summary>
                   <div className="px-4 pb-5 sm:px-5">
                     <p className="mb-6 max-w-2xl text-muted-foreground">
-                      Every point in your course. Tap how each one feels today, and update it whenever you like.
+                      Every point in your course. Rate each objective from 1 to 3 stars, and your topic and unit averages update automatically.
                     </p>
                     <ConfidenceTracker
                       level={profile?.level || "iGCSE Human Biology"}
@@ -851,7 +845,6 @@ function StudentHub() {
               </section>
             )}
 
-            {/* COURSE ROOM VIEW */}
             {hubSection === "course" && (
               <section className="py-2">
                 {focus ? (
