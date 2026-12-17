@@ -483,8 +483,8 @@ function StudentHub() {
                     </h1>
                     {course?.subtitle && (
                       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
-                        {course.subtitle}
-                      </p>
+  Pick up where you left off, or explore at your own pace. Head to the Course Room for lessons and topics, or the Revision Room for flashcards and confidence check-ins.
+</p>
                     )}
                   </div>
 
