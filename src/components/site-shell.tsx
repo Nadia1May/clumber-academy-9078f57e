@@ -1,10 +1,17 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { BookOpen, Home, LayoutDashboard, Menu, Sparkles, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { StudentHubDoor } from "@/components/student-hub-door";
 import { GentleCheckIn } from "@/components/gentle-check-in";
+import { TargetReachedModal } from "@/components/target-reached-modal";
 import { IGCSE_FIRST_LESSON_ID } from "@/lib/course-pricing";
+import {
+  readStudySession,
+  STUDY_SESSION_EVENT,
+  updateStudySession,
+  type StudySession,
+} from "@/lib/study-session";
 import leafLogo from "@/assets/leaf-logo.png.asset.json";
 
 export type HubRoom = "dashboard" | "course" | "revision";
@@ -22,6 +29,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
   const [activeRoom, setActiveRoom] = useState<HubRoom>("dashboard");
+  const [session, setSession] = useState<StudySession | null>(null);
+  const [targetModalOpen, setTargetModalOpen] = useState(false);
+
+  const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isStudentHub = pathname.startsWith("/student-hub");
 
@@ -29,6 +40,28 @@ export function SiteShell({ children }: { children: ReactNode }) {
     setOpen(false);
     setHubOpen(false);
   }, [isStudentHub, pathname]);
+
+  useEffect(() => {
+    const syncSession = () => {
+      const current = readStudySession();
+      setSession(current);
+      if (
+        current.lessonTarget !== null &&
+        current.lessonTarget > 0 &&
+        current.targetReachedShown &&
+        current.completedLessonIds.length >= current.lessonTarget
+      ) {
+        setTargetModalOpen(true);
+      }
+    };
+    syncSession();
+    window.addEventListener(STUDY_SESSION_EVENT, syncSession);
+    window.addEventListener("storage", syncSession);
+    return () => {
+      window.removeEventListener(STUDY_SESSION_EVENT, syncSession);
+      window.removeEventListener("storage", syncSession);
+    };
+  }, []);
 
   useEffect(() => {
     const onRoom = (event: Event) => {
@@ -45,6 +78,26 @@ export function SiteShell({ children }: { children: ReactNode }) {
     setActiveRoom(room);
     setHubOpen(false);
     window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room } }));
+  };
+
+  const handleResetAndContinue = () => {
+    updateStudySession({
+      lessonTarget: null,
+      completedLessonIds: [],
+      targetReachedShown: false,
+    });
+    setTargetModalOpen(false);
+  };
+
+  const handleGoToDashboard = () => {
+    updateStudySession({
+      lessonTarget: null,
+      completedLessonIds: [],
+      targetReachedShown: false,
+    });
+    setTargetModalOpen(false);
+    void navigate({ to: "/student-hub" });
+    window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room: "dashboard" } }));
   };
 
   const brandContent = (
@@ -226,7 +279,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
       )}
 
       <main>{children}</main>
+
       <GentleCheckIn />
+
+      <TargetReachedModal
+        open={targetModalOpen && Boolean(session?.lessonTarget)}
+        lessonTarget={session?.lessonTarget ?? 1}
+        completedCount={session?.completedLessonIds.length ?? 0}
+        onResetAndContinue={handleResetAndContinue}
+        onGoToDashboard={handleGoToDashboard}
+      />
 
       <footer className="bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-2 md:items-end">
