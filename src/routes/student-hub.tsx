@@ -471,7 +471,7 @@ function StudentHub() {
                   )}
 
                   <div>
-                    <h1 className="mt-2 max-w-4xl font-extrabold">
+                    <h1 className="mt-2 font-extrabold">
                       {firstName && greeting ? `${greeting}, ${firstName}. ` : "Welcome back. "}
                       {course ? (
                         <>
@@ -481,11 +481,9 @@ function StudentHub() {
                         "Ready when you are."
                       )}
                     </h1>
-                    {course?.subtitle && (
-                      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
-  Pick up where you left off, or explore at your own pace. Head to the Course Room for lessons and topics, or the Revision Room for flashcards and confidence check-ins.
-</p>
-                    )}
+                    <p className="mt-4 text-lg leading-relaxed text-primary-foreground/85">
+                      Pick up where you left off, or explore at your own pace. Head to the Course Room for lessons and topics, or the Revision Room for flashcards and confidence check-ins.
+                    </p>
                   </div>
 
                   {/* Optional, non-blocking study session setup */}
