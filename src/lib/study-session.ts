@@ -1,5 +1,6 @@
 export type ManualChecklistItem = {
   id: string;
+  subject: string;
   label: string;
   done: boolean;
 };
@@ -47,6 +48,18 @@ export const readStudySession = (): StudySession => {
       ? raw.completedItems.filter((id: unknown): id is string => typeof id === "string")
       : completedLessonIds;
 
+    const manualChecklist: ManualChecklistItem[] = Array.isArray(raw.manualChecklist)
+      ? raw.manualChecklist
+          .filter((item: unknown): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+          .map((item, idx) => ({
+            id: typeof item.id === "string" ? item.id : `manual-${idx}`,
+            subject: typeof item.subject === "string" && item.subject.trim() ? item.subject.trim() : "General",
+            label: typeof item.label === "string" ? item.label : "",
+            done: Boolean(item.done),
+          }))
+          .filter((item) => item.label.trim().length > 0)
+      : [];
+
     return {
       checkInsToday: Boolean(raw.checkInsToday),
       nextCheckInAt: typeof raw.nextCheckInAt === "number" ? raw.nextCheckInAt : null,
@@ -57,7 +70,7 @@ export const readStudySession = (): StudySession => {
       completedItems,
       targetReachedShown: Boolean(raw.targetReachedShown),
       timeAnchorShown: Boolean(raw.timeAnchorShown),
-      manualChecklist: Array.isArray(raw.manualChecklist) ? raw.manualChecklist : [],
+      manualChecklist,
       offlinePomodoros: typeof raw.offlinePomodoros === "number" ? raw.offlinePomodoros : 0,
     };
   } catch {
@@ -125,15 +138,21 @@ export const removeSessionLessonCompleted = (lessonId: string) => {
   });
 };
 
-export const addManualChecklistItem = (label: string) => {
-  const trimmed = label.trim();
-  if (!trimmed) return;
+export const addManualChecklistItem = (label: string, subject = "General") => {
+  const trimmedLabel = label.trim();
+  if (!trimmedLabel) return;
+  const trimmedSubject = subject.trim() || "General";
   const current = readStudySession();
   writeStudySession({
     ...current,
     manualChecklist: [
       ...current.manualChecklist,
-      { id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, label: trimmed, done: false },
+      {
+        id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        subject: trimmedSubject,
+        label: trimmedLabel,
+        done: false,
+      },
     ],
   });
 };
