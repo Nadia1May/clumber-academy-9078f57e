@@ -536,9 +536,9 @@ function OutsideTheHubPage() {
                       <h3 className="font-display text-base font-bold group-hover:text-secondary">
                         {subj}
                       </h3>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {openCount} to do · {doneCount} done
-                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+  {doneCount.toLocaleString()} done
+</p>
                       {remainingSessions > 0 && (
                         <span className="mt-2.5 inline-block w-fit rounded-full bg-secondary/15 px-2.5 py-0.5 text-[11px] font-semibold text-secondary tabular-nums">
                           {remainingSessions}{" "}
