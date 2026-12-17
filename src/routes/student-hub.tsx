@@ -33,6 +33,7 @@ import { ConfidenceTracker, FocusCards } from "@/components/spec-confidence";
 import { StudentProfileCard } from "@/components/student-profile-card";
 import { StudentCodeBox } from "@/components/student-code-box";
 import { GentleCheckInModal } from "@/components/gentle-check-in";
+import type { HubLevel } from "@/lib/worksheet-taxonomy";
 import { COURSES, chapterInSection, courseById, profileForCourse, type CourseSection } from "@/lib/courses";
 import { readRecentLessons, RESUME_EVENT, resumeTrail } from "@/lib/resume-lesson";
 import {
@@ -108,6 +109,7 @@ function StudentHub() {
   // Gentle check-in popup state
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
   const [nextCheckInAt, setNextCheckInAt] = useState<number | null>(null);
+  const workStartedAt = useRef(0);
 
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
   const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
@@ -127,6 +129,7 @@ function StudentHub() {
       setCheckInModalOpen(false);
       return;
     }
+    workStartedAt.current = Date.now();
     setNextCheckInAt(Date.now() + checkInIntervalMins * 60 * 1000);
   }, [checkInsToday, checkInIntervalMins]);
 
@@ -150,6 +153,7 @@ function StudentHub() {
 
   const handleResumeAfterCheckIn = () => {
     setCheckInModalOpen(false);
+    workStartedAt.current = Date.now();
     setNextCheckInAt(Date.now() + checkInIntervalMins * 60 * 1000);
   };
 
@@ -314,7 +318,7 @@ function StudentHub() {
   }
 
   const courseFilters = {
-    level: profile?.level || "iGCSE Human Biology",
+    level: (profile?.level || "iGCSE Human Biology") as HubLevel,
     board: activeBoard,
     year: profile?.year || "",
   };
@@ -347,6 +351,10 @@ function StudentHub() {
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <GentleCheckInModal
         open={checkInModalOpen}
+        workedMinutes={
+          checkInModalOpen ? Math.max(1, Math.round((Date.now() - workStartedAt.current) / 60000)) : 0
+        }
+        onTurnOff={() => setCheckInsToday(false)}
         defaultBreakMinutes={breakDurationMins}
         onSnooze10={handleSnooze10}
         onResumeWork={handleResumeAfterCheckIn}
@@ -520,7 +528,7 @@ function StudentHub() {
                     {sessionSetupOpen && (
                       <div className="mt-4 grid gap-4 rounded-2xl bg-primary-foreground/10 p-4 text-sm sm:p-5">
                         <p className="text-primary-foreground/85">
-                          Optional support for today — ignore this and jump straight into your work anytime.
+                          Optional support for today, ignore this and jump straight into your work anytime.
                         </p>
 
                         <div className="flex flex-wrap items-center justify-between gap-3">
