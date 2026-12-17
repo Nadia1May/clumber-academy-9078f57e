@@ -1,19 +1,21 @@
+export type ManualChecklistItem = {
+  id: string;
+  label: string;
+  done: boolean;
+};
+
 export type StudySession = {
   checkInsToday: boolean;
-  /** Epoch ms for the next gentle check-in popup. */
   nextCheckInAt: number | null;
-  /** Optional lesson goal for today. */
   lessonTarget: number | null;
-  /** Optional time anchor for today in minutes. */
   timeTargetMinutes: number | null;
-  /** Epoch ms when the current time anchor was started. */
   sessionStartedAt: number | null;
-  /** Unique worksheet IDs marked completed during this session (prevents double-counting). */
   completedLessonIds: string[];
-  /** Whether the lesson target modal has already been shown for the current goal. */
+  completedItems: string[];
   targetReachedShown: boolean;
-  /** Whether the time anchor heads-up modal has already been shown for the current time anchor. */
   timeAnchorShown: boolean;
+  manualChecklist: ManualChecklistItem[];
+  offlinePomodoros: number;
 };
 
 const STORAGE_KEY = "clumber-study-session";
@@ -26,8 +28,11 @@ export const EMPTY_STUDY_SESSION: StudySession = {
   timeTargetMinutes: null,
   sessionStartedAt: null,
   completedLessonIds: [],
+  completedItems: [],
   targetReachedShown: false,
   timeAnchorShown: false,
+  manualChecklist: [],
+  offlinePomodoros: 0,
 };
 
 export const readStudySession = (): StudySession => {
@@ -35,17 +40,25 @@ export const readStudySession = (): StudySession => {
   try {
     const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null");
     if (!raw || typeof raw !== "object") return EMPTY_STUDY_SESSION;
+    const completedLessonIds = Array.isArray(raw.completedLessonIds)
+      ? raw.completedLessonIds.filter((id: unknown): id is string => typeof id === "string")
+      : [];
+    const completedItems = Array.isArray(raw.completedItems)
+      ? raw.completedItems.filter((id: unknown): id is string => typeof id === "string")
+      : completedLessonIds;
+
     return {
       checkInsToday: Boolean(raw.checkInsToday),
       nextCheckInAt: typeof raw.nextCheckInAt === "number" ? raw.nextCheckInAt : null,
       lessonTarget: typeof raw.lessonTarget === "number" ? raw.lessonTarget : null,
       timeTargetMinutes: typeof raw.timeTargetMinutes === "number" ? raw.timeTargetMinutes : null,
       sessionStartedAt: typeof raw.sessionStartedAt === "number" ? raw.sessionStartedAt : null,
-      completedLessonIds: Array.isArray(raw.completedLessonIds)
-        ? raw.completedLessonIds.filter((id: unknown): id is string => typeof id === "string")
-        : [],
+      completedLessonIds,
+      completedItems,
       targetReachedShown: Boolean(raw.targetReachedShown),
       timeAnchorShown: Boolean(raw.timeAnchorShown),
+      manualChecklist: Array.isArray(raw.manualChecklist) ? raw.manualChecklist : [],
+      offlinePomodoros: typeof raw.offlinePomodoros === "number" ? raw.offlinePomodoros : 0,
     };
   } catch {
     return EMPTY_STUDY_SESSION;
@@ -68,23 +81,31 @@ export const clearStudySession = () => {
   writeStudySession(EMPTY_STUDY_SESSION);
 };
 
-/**
- * Call this when a lesson is marked completed in a worksheet.
- * Returns true if the student just hit their lesson target for the first time.
- */
-export const recordSessionLessonCompleted = (lessonId: string): boolean => {
+export const recordSessionActivityCompleted = (
+  activityKey: string,
+  options?: { isWorksheet?: boolean },
+): boolean => {
   const current = readStudySession();
-  if (!lessonId || current.completedLessonIds.includes(lessonId)) return false;
+  if (!activityKey) return false;
 
-  const completedLessonIds = [...current.completedLessonIds, lessonId];
+  const completedItems = current.completedItems.includes(activityKey)
+    ? current.completedItems
+    : [...current.completedItems, activityKey];
+
+  const completedLessonIds =
+    options?.isWorksheet && !current.completedLessonIds.includes(activityKey)
+      ? [...current.completedLessonIds, activityKey]
+      : current.completedLessonIds;
+
   const hitTarget =
     current.lessonTarget !== null &&
     current.lessonTarget > 0 &&
     !current.targetReachedShown &&
-    completedLessonIds.length >= current.lessonTarget;
+    completedItems.length >= current.lessonTarget;
 
   writeStudySession({
     ...current,
+    completedItems,
     completedLessonIds,
     targetReachedShown: hitTarget ? true : current.targetReachedShown,
   });
@@ -92,12 +113,45 @@ export const recordSessionLessonCompleted = (lessonId: string): boolean => {
   return hitTarget;
 };
 
-/** Removes a lesson ID if a student unticks "Mark as completed". */
+export const recordSessionLessonCompleted = (lessonId: string): boolean =>
+  recordSessionActivityCompleted(lessonId, { isWorksheet: true });
+
 export const removeSessionLessonCompleted = (lessonId: string) => {
   const current = readStudySession();
-  if (!current.completedLessonIds.includes(lessonId)) return;
   writeStudySession({
     ...current,
     completedLessonIds: current.completedLessonIds.filter((id) => id !== lessonId),
+    completedItems: current.completedItems.filter((id) => id !== lessonId),
+  });
+};
+
+export const addManualChecklistItem = (label: string) => {
+  const trimmed = label.trim();
+  if (!trimmed) return;
+  const current = readStudySession();
+  writeStudySession({
+    ...current,
+    manualChecklist: [
+      ...current.manualChecklist,
+      { id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, label: trimmed, done: false },
+    ],
+  });
+};
+
+export const toggleManualChecklistItem = (id: string) => {
+  const current = readStudySession();
+  writeStudySession({
+    ...current,
+    manualChecklist: current.manualChecklist.map((item) =>
+      item.id === id ? { ...item, done: !item.done } : item,
+    ),
+  });
+};
+
+export const removeManualChecklistItem = (id: string) => {
+  const current = readStudySession();
+  writeStudySession({
+    ...current,
+    manualChecklist: current.manualChecklist.filter((item) => item.id !== id),
   });
 };
