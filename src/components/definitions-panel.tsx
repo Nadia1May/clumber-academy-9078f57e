@@ -11,6 +11,7 @@ export type DefinitionPart =
 export type DefinitionRow = {
   id: string;
   unit: string;
+  subtopic?: string;
   term: string;
   /** When true, the left-hand term is blanked out across Easy, Medium, and Hard */
   missingTerm?: boolean;
@@ -39,54 +40,938 @@ const NEARBY_DISTRACTORS = [
   "passive",
 ];
 
-export const SAMPLE_DEFINITIONS: DefinitionRow[] = [
+export const CELLS_AND_TISSUES_DEFINITIONS: DefinitionRow[] = [
   {
-    id: "def-diffusion",
+    id: "t1-01-nucleus",
     unit: "Cells and tissues",
-    term: "Diffusion",
-    definition:
-      "The net movement of particles from an area of high concentration to an area of low concentration down a concentration gradient.",
+    subtopic: "Cell Structures",
+    term: "Nucleus",
+    definition: "Holds DNA and chromosomes and controls the activities of the cell.",
     parts: [
-      "The net movement of particles from an area of ",
-      { blank: "high" },
-      " concentration to an area of ",
-      { blank: "low" },
-      " concentration down a concentration gradient.",
+      "Holds ",
+      { blank: "DNA" },
+      " and ",
+      { blank: "chromosomes" },
+      " and controls the ",
+      { blank: "activities" },
+      " of the cell.",
     ],
-    distractors: ["concentrated", "dilute", "active transport"],
+    distractors: ["ribosomes", "cytoplasm", "lipids"],
   },
   {
-    id: "def-osmosis",
+    id: "t1-02-nuclear-membrane",
     unit: "Cells and tissues",
-    term: "Osmosis",
+    subtopic: "Cell Structures",
+    term: "Nuclear membrane",
+    definition: "Holds DNA inside the nucleus and controls what enters and leaves the nucleus, such as mRNA.",
+    parts: [
+      "Holds DNA inside the ",
+      { blank: "nucleus" },
+      " and controls what ",
+      { blank: "enters" },
+      " and ",
+      { blank: "leaves" },
+      " the nucleus, such as mRNA.",
+    ],
+    distractors: ["cytoplasm", "divides", "replicates"],
+  },
+  {
+    id: "t1-03-chromosomes",
+    unit: "Cells and tissues",
+    subtopic: "Cell Structures",
+    term: "Chromosomes",
     missingTerm: true,
-    definition:
-      "The net movement of water molecules across a partially permeable membrane from a dilute solution to a more concentrated solution.",
+    definition: "Structures made of DNA found inside the nucleus that carry genetic information.",
     parts: [
-      "The net movement of ",
-      { blank: "water" },
-      " molecules across a ",
-      { blank: "partially permeable" },
-      " membrane from a dilute solution to a more concentrated solution.",
+      "Structures made of ",
+      { blank: "DNA" },
+      " found inside the ",
+      { blank: "nucleus" },
+      " that carry ",
+      { blank: "genetic" },
+      " information.",
     ],
-    distractors: ["diffusion", "permeable", "concentrated"],
+    distractors: ["RNA", "ribosome", "protein"],
   },
   {
-    id: "def-active-transport",
+    id: "t1-04-cell-membrane",
     unit: "Cells and tissues",
-    term: "Active transport",
-    definition:
-      "The movement of particles against a concentration gradient using energy released during respiration.",
+    subtopic: "Cell Structures",
+    term: "Cell membrane",
+    definition: "The outer boundary of a cell that controls the movement of substances into and out of the cell.",
     parts: [
-      "The movement of particles against a concentration gradient using ",
-      { blank: "energy" },
-      " released during ",
-      { blank: "respiration" },
+      "The outer boundary of a cell that controls the ",
+      { blank: "movement" },
+      " of ",
+      { blank: "substances" },
+      " into and out of the ",
+      { blank: "cell" },
       ".",
     ],
-    distractors: ["osmosis", "photosynthesis", "glucose"],
+    distractors: ["division", "energy", "nucleus"],
+  },
+  {
+    id: "t1-05-mitochondria",
+    unit: "Cells and tissues",
+    subtopic: "Cell Structures",
+    term: "Mitochondria",
+    missingTerm: true,
+    definition: "Cell structures where aerobic respiration takes place to release energy for the cell.",
+    parts: [
+      "Cell structures where ",
+      { blank: "aerobic" },
+      " ",
+      { blank: "respiration" },
+      " takes place to release ",
+      { blank: "energy" },
+      " for the cell.",
+    ],
+    distractors: ["photosynthesis", "digestion", "protein"],
+  },
+  {
+    id: "t1-06-endoplasmic-reticulum",
+    unit: "Cells and tissues",
+    subtopic: "Cell Structures",
+    term: "Endoplasmic reticulum",
+    definition: "A network of membranes in the cytoplasm involved in transporting and processing substances, seen in TEM images.",
+    parts: [
+      "A network of ",
+      { blank: "membranes" },
+      " in the ",
+      { blank: "cytoplasm" },
+      " involved in transporting and processing ",
+      { blank: "substances" },
+      ", seen in TEM images.",
+    ],
+    distractors: ["chromosomes", "nucleus", "light"],
+  },
+  {
+    id: "t1-07-ribosomes",
+    unit: "Cells and tissues",
+    subtopic: "Cell Structures",
+    term: "Ribosomes",
+    missingTerm: true,
+    definition: "Small structures in the cytoplasm where protein synthesis takes place during translation.",
+    parts: [
+      "Small structures in the ",
+      { blank: "cytoplasm" },
+      " where ",
+      { blank: "protein" },
+      " ",
+      { blank: "synthesis" },
+      " takes place during translation.",
+    ],
+    distractors: ["nucleus", "respiration", "replication"],
+  },
+  {
+    id: "t1-08-light-microscope",
+    unit: "Cells and tissues",
+    subtopic: "Cell Structures",
+    term: "Light microscope",
+    definition: "A microscope that uses light to view larger cell structures such as the nucleus and cell membrane, as well as tissues.",
+    parts: [
+      "A microscope that uses ",
+      { blank: "light" },
+      " to view larger cell structures such as the ",
+      { blank: "nucleus" },
+      " and ",
+      { blank: "cell membrane" },
+      ", as well as tissues.",
+    ],
+    distractors: ["electrons", "ribosomes", "nucleotides"],
+  },
+  {
+    id: "t1-09-electron-microscope-tem",
+    unit: "Cells and tissues",
+    subtopic: "Cell Structures",
+    term: "Electron microscope (TEM)",
+    definition: "A transmission electron microscope that shows fine cell structures including mitochondria, endoplasmic reticulum, and ribosomes.",
+    parts: [
+      "A transmission ",
+      { blank: "electron" },
+      " microscope that shows fine cell structures including ",
+      { blank: "mitochondria" },
+      ", endoplasmic reticulum, and ",
+      { blank: "ribosomes" },
+      ".",
+    ],
+    distractors: ["light", "tissues", "organs"],
+  },
+  {
+    id: "t1-10-dna",
+    unit: "Cells and tissues",
+    subtopic: "DNA & Replication",
+    term: "DNA",
+    definition: "A double-stranded nucleic acid coiled into a double helix, containing deoxyribose sugar, nucleotides, and the base thymine.",
+    parts: [
+      "A ",
+      { blank: "double-stranded" },
+      " nucleic acid coiled into a ",
+      { blank: "double helix" },
+      ", containing deoxyribose sugar, nucleotides, and the base ",
+      { blank: "thymine" },
+      ".",
+    ],
+    distractors: ["single-stranded", "ribose", "uracil"],
+  },
+  {
+    id: "t1-11-double-helix",
+    unit: "Cells and tissues",
+    subtopic: "DNA & Replication",
+    term: "Double helix",
+    missingTerm: true,
+    definition: "The shape formed by two strands of DNA coiled around each other.",
+    parts: [
+      "The shape formed by ",
+      { blank: "two" },
+      " strands of DNA ",
+      { blank: "coiled" },
+      " around each other.",
+    ],
+    distractors: ["single", "straight"],
+  },
+  {
+    id: "t1-12-nucleotide",
+    unit: "Cells and tissues",
+    subtopic: "DNA & Replication",
+    term: "Nucleotide",
+    missingTerm: true,
+    definition: "The basic unit of DNA, made of a phosphate group, a sugar (deoxyribose), and a base.",
+    parts: [
+      "The basic unit of DNA, made of a ",
+      { blank: "phosphate" },
+      " group, a ",
+      { blank: "sugar" },
+      " (deoxyribose), and a ",
+      { blank: "base" },
+      ".",
+    ],
+    distractors: ["amino acid", "lipid", "glycerol"],
+  },
+  {
+    id: "t1-13-complementary-base-pairing",
+    unit: "Cells and tissues",
+    subtopic: "DNA & Replication",
+    term: "Complementary base pairing",
+    definition: "The specific pairing of bases that links the two strands of DNA together and guides DNA replication.",
+    parts: [
+      "The specific pairing of ",
+      { blank: "bases" },
+      " that links the two ",
+      { blank: "strands" },
+      " of DNA together and guides ",
+      { blank: "DNA replication" },
+      ".",
+    ],
+    distractors: ["amino acids", "proteins", "mitosis"],
+  },
+  {
+    id: "t1-14-hydrogen-bonds",
+    unit: "Cells and tissues",
+    subtopic: "DNA & Replication",
+    term: "Hydrogen bonds",
+    missingTerm: true,
+    definition: "The bonds that link complementary bases between the two strands of a DNA molecule.",
+    parts: [
+      "The bonds that link ",
+      { blank: "complementary" },
+      " ",
+      { blank: "bases" },
+      " between the two strands of a DNA molecule.",
+    ],
+    distractors: ["peptide", "amino acids"],
+  },
+  {
+    id: "t1-15-dna-replication",
+    unit: "Cells and tissues",
+    subtopic: "DNA & Replication",
+    term: "DNA replication",
+    definition: "The separation of DNA strands and the formation of a new strand by complementary base pairing of nucleotides.",
+    parts: [
+      "The ",
+      { blank: "separation" },
+      " of DNA strands and the formation of a new ",
+      { blank: "strand" },
+      " by complementary ",
+      { blank: "base pairing" },
+      " of nucleotides.",
+    ],
+    distractors: ["translation", "ribosome", "transcription"],
+  },
+  {
+    id: "t1-16-dna-polymerase",
+    unit: "Cells and tissues",
+    subtopic: "DNA & Replication",
+    term: "DNA polymerase",
+    missingTerm: true,
+    definition: "An enzyme that joins nucleotides together to form a new strand during DNA replication.",
+    parts: [
+      "An ",
+      { blank: "enzyme" },
+      " that joins nucleotides together to form a new ",
+      { blank: "strand" },
+      " during ",
+      { blank: "DNA replication" },
+      ".",
+    ],
+    distractors: ["hormone", "mRNA", "translation"],
+  },
+  {
+    id: "t1-17-gene",
+    unit: "Cells and tissues",
+    subtopic: "DNA & Replication",
+    term: "Gene",
+    missingTerm: true,
+    definition: "A length of DNA containing a sequence of bases that codes for a specific protein.",
+    parts: [
+      "A length of ",
+      { blank: "DNA" },
+      " containing a sequence of ",
+      { blank: "bases" },
+      " that codes for a specific ",
+      { blank: "protein" },
+      ".",
+    ],
+    distractors: ["RNA", "lipids", "starch"],
+  },
+  {
+    id: "t1-18-triplet-code-3-bases",
+    unit: "Cells and tissues",
+    subtopic: "DNA & Replication",
+    term: "Triplet code (3 bases)",
+    definition: "A sequence of three bases in DNA that codes for one amino acid in a protein.",
+    parts: [
+      "A sequence of ",
+      { blank: "three" },
+      " bases in DNA that codes for ",
+      { blank: "one" },
+      " ",
+      { blank: "amino acid" },
+      " in a protein.",
+    ],
+    distractors: ["two", "four", "nucleotide"],
+  },
+  {
+    id: "t1-19-rna",
+    unit: "Cells and tissues",
+    subtopic: "RNA & Protein Synthesis",
+    term: "RNA",
+    definition: "A single-stranded nucleic acid containing ribose sugar and uracil, used to take information from DNA to ribosomes.",
+    parts: [
+      "A ",
+      { blank: "single-stranded" },
+      " nucleic acid containing ",
+      { blank: "ribose" },
+      " sugar and ",
+      { blank: "uracil" },
+      ", used to take information from DNA to ribosomes.",
+    ],
+    distractors: ["double-stranded", "deoxyribose", "thymine"],
+  },
+  {
+    id: "t1-20-mrna-messenger-rna",
+    unit: "Cells and tissues",
+    subtopic: "RNA & Protein Synthesis",
+    term: "mRNA (messenger RNA)",
+    missingTerm: true,
+    definition: "A type of RNA formed in the nucleus during transcription that carries the genetic code to ribosomes in the cytoplasm.",
+    parts: [
+      "A type of ",
+      { blank: "RNA" },
+      " formed in the ",
+      { blank: "nucleus" },
+      " during transcription that carries the genetic code to ",
+      { blank: "ribosomes" },
+      " in the cytoplasm.",
+    ],
+    distractors: ["DNA", "mitochondria", "plasmids"],
+  },
+  {
+    id: "t1-21-trna-transfer-rna",
+    unit: "Cells and tissues",
+    subtopic: "RNA & Protein Synthesis",
+    term: "tRNA (transfer RNA)",
+    missingTerm: true,
+    definition: "A type of RNA with anticodons that carries specific amino acids to the ribosome to translate mRNA codons.",
+    parts: [
+      "A type of RNA with ",
+      { blank: "anticodons" },
+      " that carries specific ",
+      { blank: "amino acids" },
+      " to the ribosome to translate ",
+      { blank: "mRNA" },
+      " codons.",
+    ],
+    distractors: ["codons", "nucleotides", "DNA"],
+  },
+  {
+    id: "t1-22-codon",
+    unit: "Cells and tissues",
+    subtopic: "RNA & Protein Synthesis",
+    term: "Codon",
+    definition: "A sequence of three bases on mRNA that is translated by tRNA during protein synthesis.",
+    parts: [
+      "A sequence of ",
+      { blank: "three" },
+      " bases on ",
+      { blank: "mRNA" },
+      " that is translated by ",
+      { blank: "tRNA" },
+      " during protein synthesis.",
+    ],
+    distractors: ["four", "DNA", "plasmid"],
+  },
+  {
+    id: "t1-23-anticodon",
+    unit: "Cells and tissues",
+    subtopic: "RNA & Protein Synthesis",
+    term: "Anticodon",
+    definition: "A sequence of three bases on tRNA that pairs with a complementary codon on mRNA during translation.",
+    parts: [
+      "A sequence of three bases on ",
+      { blank: "tRNA" },
+      " that pairs with a complementary ",
+      { blank: "codon" },
+      " on ",
+      { blank: "mRNA" },
+      " during translation.",
+    ],
+    distractors: ["DNA", "gene", "enzyme"],
+  },
+  {
+    id: "t1-24-dna-mutation",
+    unit: "Cells and tissues",
+    subtopic: "RNA & Protein Synthesis",
+    term: "DNA mutation",
+    missingTerm: true,
+    definition: "A change in the sequence of bases in DNA that could lead to a change in the amino acid sequence and phenotype.",
+    parts: [
+      "A change in the ",
+      { blank: "sequence" },
+      " of ",
+      { blank: "bases" },
+      " in DNA that could lead to a change in the ",
+      { blank: "amino acid" },
+      " sequence and phenotype.",
+    ],
+    distractors: ["replication", "mitosis", "tissue"],
+  },
+  {
+    id: "t1-25-transcription",
+    unit: "Cells and tissues",
+    subtopic: "RNA & Protein Synthesis",
+    term: "Transcription",
+    missingTerm: true,
+    definition: "The formation of mRNA from DNA inside the nucleus as the first stage of protein synthesis.",
+    parts: [
+      "The formation of ",
+      { blank: "mRNA" },
+      " from DNA inside the ",
+      { blank: "nucleus" },
+      " as the first stage of ",
+      { blank: "protein synthesis" },
+      ".",
+    ],
+    distractors: ["tRNA", "cytoplasm", "mitosis"],
+  },
+  {
+    id: "t1-26-translation",
+    unit: "Cells and tissues",
+    subtopic: "RNA & Protein Synthesis",
+    term: "Translation",
+    missingTerm: true,
+    definition: "The decoding of mRNA codons by tRNA at a ribosome to form a polypeptide chain using amino acids.",
+    parts: [
+      "The decoding of ",
+      { blank: "mRNA" },
+      " codons by ",
+      { blank: "tRNA" },
+      " at a ",
+      { blank: "ribosome" },
+      " to form a polypeptide chain using amino acids.",
+    ],
+    distractors: ["DNA", "nucleus", "plasmid"],
+  },
+  {
+    id: "t1-27-polypeptide-chain",
+    unit: "Cells and tissues",
+    subtopic: "RNA & Protein Synthesis",
+    term: "Polypeptide chain",
+    definition: "A chain of amino acids joined together by peptide bonds during translation, forming a protein.",
+    parts: [
+      "A chain of ",
+      { blank: "amino acids" },
+      " joined together by ",
+      { blank: "peptide" },
+      " bonds during ",
+      { blank: "translation" },
+      ", forming a protein.",
+    ],
+    distractors: ["nucleotides", "hydrogen", "transcription"],
+  },
+  {
+    id: "t1-28-peptide-bond",
+    unit: "Cells and tissues",
+    subtopic: "RNA & Protein Synthesis",
+    term: "Peptide bond",
+    missingTerm: true,
+    definition: "The bond that joins amino acids together to form a polypeptide or protein.",
+    parts: [
+      "The bond that joins ",
+      { blank: "amino acids" },
+      " together to form a ",
+      { blank: "polypeptide" },
+      " or ",
+      { blank: "protein" },
+      ".",
+    ],
+    distractors: ["bases", "hydrogen", "DNA"],
+  },
+  {
+    id: "t1-29-genetic-engineering",
+    unit: "Cells and tissues",
+    subtopic: "Genetic Engineering",
+    term: "Genetic engineering",
+    definition: "Altering the genetic material of organisms, such as bacteria or plants, to produce useful substances like human insulin or vaccines.",
+    parts: [
+      "Altering the genetic material of organisms, such as ",
+      { blank: "bacteria" },
+      " or ",
+      { blank: "plants" },
+      ", to produce useful substances like ",
+      { blank: "human insulin" },
+      " or vaccines.",
+    ],
+    distractors: ["mitosis", "stem cells", "osmosis"],
+  },
+  {
+    id: "t1-30-genetically-modified-bacteria",
+    unit: "Cells and tissues",
+    subtopic: "Genetic Engineering",
+    term: "Genetically modified bacteria",
+    definition: "Bacteria altered by inserting a human gene (for example into a plasmid) so they reproduce and produce human insulin.",
+    parts: [
+      "Bacteria altered by inserting a human gene (for example into a ",
+      { blank: "plasmid" },
+      ") so they reproduce and produce ",
+      { blank: "human" },
+      " ",
+      { blank: "insulin" },
+      ".",
+    ],
+    distractors: ["nucleus", "vaccine", "vitamin A"],
+  },
+  {
+    id: "t1-31-plasmid",
+    unit: "Cells and tissues",
+    subtopic: "Genetic Engineering",
+    term: "Plasmid",
+    missingTerm: true,
+    definition: "A small ring of DNA in bacteria that can be removed and have a gene inserted during genetic engineering.",
+    parts: [
+      "A small ring of ",
+      { blank: "DNA" },
+      " in ",
+      { blank: "bacteria" },
+      " that can be removed and have a gene inserted during ",
+      { blank: "genetic engineering" },
+      ".",
+    ],
+    distractors: ["mRNA", "plants", "mitosis"],
+  },
+  {
+    id: "t1-32-genetically-modified-plants",
+    unit: "Cells and tissues",
+    subtopic: "Genetic Engineering",
+    term: "Genetically modified plants",
+    definition: "Plants engineered to produce vaccines (such as hepatitis B) or to improve health (such as Golden Rice).",
+    parts: [
+      "Plants engineered to produce ",
+      { blank: "vaccines" },
+      " (such as hepatitis B) or to improve ",
+      { blank: "health" },
+      " (such as ",
+      { blank: "Golden Rice" },
+      ").",
+    ],
+    distractors: ["insulin", "bacteria", "plasmids"],
+  },
+  {
+    id: "t1-33-golden-rice",
+    unit: "Cells and tissues",
+    subtopic: "Genetic Engineering",
+    term: "Golden Rice",
+    definition: "A genetically modified plant engineered to increase Vitamin A in the diet.",
+    parts: [
+      "A genetically modified ",
+      { blank: "plant" },
+      " engineered to increase ",
+      { blank: "Vitamin A" },
+      " in the ",
+      { blank: "diet" },
+      ".",
+    ],
+    distractors: ["bacterium", "insulin", "vaccine"],
+  },
+  {
+    id: "t1-34-mitosis",
+    unit: "Cells and tissues",
+    subtopic: "Mitosis & Stem Cells",
+    term: "Mitosis",
+    missingTerm: true,
+    definition: "Cell division occurring during growth, repair, cloning, and asexual reproduction, producing two genetically identical diploid daughter cells.",
+    parts: [
+      "Cell division occurring during ",
+      { blank: "growth" },
+      ", ",
+      { blank: "repair" },
+      ", cloning, and asexual reproduction, producing two genetically ",
+      { blank: "identical" },
+      " diploid daughter cells.",
+    ],
+    distractors: ["gametes", "different", "haploid"],
+  },
+  {
+    id: "t1-35-prophase",
+    unit: "Cells and tissues",
+    subtopic: "Mitosis & Stem Cells",
+    term: "Prophase",
+    definition: "The first main stage of mitosis, occurring before metaphase.",
+    parts: [
+      "The ",
+      { blank: "first" },
+      " main stage of ",
+      { blank: "mitosis" },
+      ", occurring before ",
+      { blank: "metaphase" },
+      ".",
+    ],
+    distractors: ["final", "anaphase", "telophase"],
+  },
+  {
+    id: "t1-36-metaphase",
+    unit: "Cells and tissues",
+    subtopic: "Mitosis & Stem Cells",
+    term: "Metaphase",
+    missingTerm: true,
+    definition: "The stage of mitosis during which chromosomes align at the equator of the cell.",
+    parts: [
+      "The stage of ",
+      { blank: "mitosis" },
+      " during which ",
+      { blank: "chromosomes" },
+      " align at the ",
+      { blank: "equator" },
+      " of the cell.",
+    ],
+    distractors: ["prophase", "telophase", "nucleus"],
+  },
+  {
+    id: "t1-37-anaphase",
+    unit: "Cells and tissues",
+    subtopic: "Mitosis & Stem Cells",
+    term: "Anaphase",
+    definition: "The third main stage of mitosis, occurring after metaphase and before telophase.",
+    parts: [
+      "The third main stage of ",
+      { blank: "mitosis" },
+      ", occurring after ",
+      { blank: "metaphase" },
+      " and before ",
+      { blank: "telophase" },
+      ".",
+    ],
+    distractors: ["prophase", "transcription", "diploid"],
+  },
+  {
+    id: "t1-38-telophase",
+    unit: "Cells and tissues",
+    subtopic: "Mitosis & Stem Cells",
+    term: "Telophase",
+    definition: "The final main stage of mitosis, leading to the formation of two genetically identical diploid daughter cells.",
+    parts: [
+      "The ",
+      { blank: "final" },
+      " main stage of ",
+      { blank: "mitosis" },
+      ", leading to the formation of two genetically identical ",
+      { blank: "diploid" },
+      " daughter cells.",
+    ],
+    distractors: ["first", "prophase", "haploid"],
+  },
+  {
+    id: "t1-39-diploid",
+    unit: "Cells and tissues",
+    subtopic: "Mitosis & Stem Cells",
+    term: "Diploid",
+    missingTerm: true,
+    definition: "A cell containing the full set of chromosomes (two sets), produced as genetically identical daughter cells by mitosis.",
+    parts: [
+      "A cell containing the full set of ",
+      { blank: "chromosomes" },
+      " (two sets), produced as genetically ",
+      { blank: "identical" },
+      " daughter cells by ",
+      { blank: "mitosis" },
+      ".",
+    ],
+    distractors: ["gametes", "different", "haploid"],
+  },
+  {
+    id: "t1-40-stem-cells",
+    unit: "Cells and tissues",
+    subtopic: "Mitosis & Stem Cells",
+    term: "Stem cells",
+    missingTerm: true,
+    definition: "Undifferentiated cells that have the ability to develop (differentiate) into other types of body cells.",
+    parts: [
+      "Undifferentiated cells that have the ability to ",
+      { blank: "develop" },
+      " (differentiate) into other types of ",
+      { blank: "body" },
+      " ",
+      { blank: "cells" },
+      ".",
+    ],
+    distractors: ["tissues", "organs", "gametes"],
+  },
+  {
+    id: "t1-41-embryonic-stem-cells",
+    unit: "Cells and tissues",
+    subtopic: "Mitosis & Stem Cells",
+    term: "Embryonic stem cells",
+    definition: "Stem cells that can generate most cell types and grow for long periods in culture, though destroying embryos raises ethical concerns.",
+    parts: [
+      "Stem cells that can generate ",
+      { blank: "most" },
+      " cell types and grow for long periods in ",
+      { blank: "culture" },
+      ", though destroying embryos raises ",
+      { blank: "ethical" },
+      " concerns.",
+    ],
+    distractors: ["limited", "patient", "adult"],
+  },
+  {
+    id: "t1-42-adult-stem-cells",
+    unit: "Cells and tissues",
+    subtopic: "Mitosis & Stem Cells",
+    term: "Adult stem cells",
+    definition: "Stem cells taken from the patient (less likely to be rejected), which have a limited ability to differentiate into different cell types.",
+    parts: [
+      "Stem cells taken from the ",
+      { blank: "patient" },
+      " (less likely to be ",
+      { blank: "rejected" },
+      "), which have a ",
+      { blank: "limited" },
+      " ability to differentiate into different cell types.",
+    ],
+    distractors: ["embryo", "most", "tumours"],
+  },
+  {
+    id: "t1-43-tissue",
+    unit: "Cells and tissues",
+    subtopic: "Tissues & Organs",
+    term: "Tissue",
+    missingTerm: true,
+    definition: "A group of similar cells organised together to carry out a specific function.",
+    parts: [
+      "A group of similar ",
+      { blank: "cells" },
+      " organised together to carry out a specific ",
+      { blank: "function" },
+      ".",
+    ],
+    distractors: ["organs", "systems"],
+  },
+  {
+    id: "t1-44-organ",
+    unit: "Cells and tissues",
+    subtopic: "Tissues & Organs",
+    term: "Organ",
+    missingTerm: true,
+    definition: "A structure formed when different tissues are organised together to perform a specific function.",
+    parts: [
+      "A structure formed when different ",
+      { blank: "tissues" },
+      " are ",
+      { blank: "organised" },
+      " together to perform a specific function.",
+    ],
+    distractors: ["ribosomes", "replicated"],
+  },
+  {
+    id: "t1-45-bone-tissue",
+    unit: "Cells and tissues",
+    subtopic: "Tissues & Organs",
+    term: "Bone tissue",
+    definition: "Structural tissue including spongy bone and compact bone, requiring calcium and vitamin D for strength.",
+    parts: [
+      "Structural tissue including ",
+      { blank: "spongy" },
+      " bone and ",
+      { blank: "compact" },
+      " bone, requiring ",
+      { blank: "calcium" },
+      " and vitamin D for strength.",
+    ],
+    distractors: ["cartilage", "cardiac", "ciliated"],
+  },
+  {
+    id: "t1-46-voluntary-muscle",
+    unit: "Cells and tissues",
+    subtopic: "Tissues & Organs",
+    term: "Voluntary muscle",
+    definition: "Muscle tissue under conscious control, observed under a light microscope, that contracts to move bones.",
+    parts: [
+      { blank: "Muscle" },
+      " tissue under conscious control, observed under a ",
+      { blank: "light" },
+      " microscope, that contracts to move ",
+      { blank: "bones" },
+      ".",
+    ],
+    distractors: ["Epithelial", "electron", "heart"],
+  },
+  {
+    id: "t1-47-involuntary-muscle",
+    unit: "Cells and tissues",
+    subtopic: "Tissues & Organs",
+    term: "Involuntary muscle",
+    definition: "Muscle tissue that contracts without conscious control, observed under a light microscope.",
+    parts: [
+      { blank: "Muscle" },
+      " tissue that contracts without conscious ",
+      { blank: "control" },
+      ", observed under a ",
+      { blank: "light" },
+      " microscope.",
+    ],
+    distractors: ["Nervous", "voluntary", "electron"],
+  },
+  {
+    id: "t1-48-cardiac-muscle",
+    unit: "Cells and tissues",
+    subtopic: "Tissues & Organs",
+    term: "Cardiac muscle",
+    missingTerm: true,
+    definition: "Specialised muscle tissue found in the heart, observed under a light microscope.",
+    parts: [
+      "Specialised ",
+      { blank: "muscle" },
+      " tissue found in the ",
+      { blank: "heart" },
+      ", observed under a ",
+      { blank: "light" },
+      " microscope.",
+    ],
+    distractors: ["blood", "trachea", "cheek"],
+  },
+  {
+    id: "t1-49-blood",
+    unit: "Cells and tissues",
+    subtopic: "Tissues & Organs",
+    term: "Blood",
+    definition: "A tissue composed of red blood cells (containing haemoglobin), white blood cells (phagocytes and lymphocytes), platelets, and plasma.",
+    parts: [
+      "A tissue composed of ",
+      { blank: "red blood cells" },
+      " (containing haemoglobin), ",
+      { blank: "white blood cells" },
+      " (phagocytes and lymphocytes), ",
+      { blank: "platelets" },
+      ", and plasma.",
+    ],
+    distractors: ["neurones", "cilia", "spongy bone"],
+  },
+  {
+    id: "t1-50-nervous-tissue",
+    unit: "Cells and tissues",
+    subtopic: "Tissues & Organs",
+    term: "Nervous tissue",
+    definition: "Tissue made up of neurones (sensory, motor, and relay) that transmit electrical impulses.",
+    parts: [
+      "Tissue made up of ",
+      { blank: "neurones" },
+      " (sensory, motor, and relay) that transmit ",
+      { blank: "electrical" },
+      " ",
+      { blank: "impulses" },
+      ".",
+    ],
+    distractors: ["platelets", "chemical", "hormones"],
+  },
+  {
+    id: "t1-51-squamous-epithelium",
+    unit: "Cells and tissues",
+    subtopic: "Tissues & Organs",
+    term: "Squamous epithelium",
+    missingTerm: true,
+    definition: "Flat epithelial tissue, such as the cells lining the inside of the cheek.",
+    parts: [
+      "Flat ",
+      { blank: "epithelial" },
+      " tissue, such as the cells lining the inside of the ",
+      { blank: "cheek" },
+      ".",
+    ],
+    distractors: ["ciliated", "trachea"],
+  },
+  {
+    id: "t1-52-ciliated-epithelium",
+    unit: "Cells and tissues",
+    subtopic: "Tissues & Organs",
+    term: "Ciliated epithelium",
+    missingTerm: true,
+    definition: "Epithelial tissue with cilia, such as the cells lining the trachea.",
+    parts: [
+      "Epithelial tissue with ",
+      { blank: "cilia" },
+      ", such as the cells lining the ",
+      { blank: "trachea" },
+      ".",
+    ],
+    distractors: ["haemoglobin", "cheek"],
+  },
+  {
+    id: "t1-53-egg-ovum",
+    unit: "Cells and tissues",
+    subtopic: "Specialised Cells",
+    term: "Egg (ovum)",
+    definition: "The female gamete (reproductive cell) specialised for reproduction and fertilisation.",
+    parts: [
+      "The female ",
+      { blank: "gamete" },
+      " (reproductive cell) specialised for ",
+      { blank: "reproduction" },
+      " and ",
+      { blank: "fertilisation" },
+      ".",
+    ],
+    distractors: ["diploid", "mitosis", "cloning"],
+  },
+  {
+    id: "t1-54-sperm",
+    unit: "Cells and tissues",
+    subtopic: "Specialised Cells",
+    term: "Sperm",
+    definition: "The male gamete (reproductive cell) produced in the testes, specialised to move and fuse with an ovum.",
+    parts: [
+      "The male ",
+      { blank: "gamete" },
+      " (reproductive cell) produced in the testes, specialised to move and ",
+      { blank: "fuse" },
+      " with an ",
+      { blank: "ovum" },
+      ".",
+    ],
+    distractors: ["diploid", "divide", "plasmid"],
   },
 ];
+
+export const SAMPLE_DEFINITIONS: DefinitionRow[] = CELLS_AND_TISSUES_DEFINITIONS;
 
 const normalizeText = (value: string) =>
   value
@@ -100,11 +985,12 @@ const termBlankKey = (rowId: string) => `${rowId}:term`;
 const defBlankKey = (rowId: string) => `${rowId}:def`;
 
 export function DefinitionsPanel({
-  entries = SAMPLE_DEFINITIONS,
+  entries = CELLS_AND_TISSUES_DEFINITIONS,
 }: {
   entries?: DefinitionRow[];
 }) {
   const [unit, setUnit] = useState("All units");
+  const [subtopic, setSubtopic] = useState("All sub-topics");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [menuOpen, setMenuOpen] = useState(false);
   const [mediumBankOpen, setMediumBankOpen] = useState(false);
@@ -118,9 +1004,25 @@ export function DefinitionsPanel({
     [entries],
   );
 
+  const subtopics = useMemo(() => {
+    const scoped = unit === "All units" ? entries : entries.filter((e) => e.unit === unit);
+    const list: string[] = [];
+    for (const row of scoped) {
+      if (row.subtopic && !list.includes(row.subtopic)) {
+        list.push(row.subtopic);
+      }
+    }
+    return list;
+  }, [entries, unit]);
+
   const visible = useMemo(
-    () => (unit === "All units" ? entries : entries.filter((e) => e.unit === unit)),
-    [entries, unit],
+    () =>
+      entries.filter((e) => {
+        const unitOk = unit === "All units" || e.unit === unit;
+        const subOk = subtopic === "All sub-topics" || e.subtopic === subtopic;
+        return unitOk && subOk;
+      }),
+    [entries, unit, subtopic],
   );
 
   const wordBank = useMemo(() => {
@@ -223,7 +1125,13 @@ export function DefinitionsPanel({
     setRevealed({});
   };
 
+  const handleSelectUnit = (nextUnit: string) => {
+    setUnit(nextUnit);
+    setSubtopic("All sub-topics");
+  };
+
   const nudgeCount = Object.values(checked).filter((s) => s === "nudge").length;
+  const activeScopeLabel = subtopic !== "All sub-topics" ? subtopic : unit;
 
   return (
     <div className="space-y-4">
@@ -272,7 +1180,7 @@ export function DefinitionsPanel({
               className="gap-1.5"
             >
               <SlidersHorizontal className="size-3.5" />
-              {unit === "All units" ? "All units" : unit}
+              {activeScopeLabel}
               <ChevronDown className={`size-4 transition-transform ${menuOpen ? "rotate-180" : ""}`} />
             </Button>
           </div>
@@ -286,21 +1194,49 @@ export function DefinitionsPanel({
               : "Write each full definition in your own words, or name any missing term from its definition."}
         </p>
 
-        {menuOpen && units.length > 0 && (
-          <div className="mt-3.5 border-t border-primary/15 pt-3.5">
-            <div className="flex flex-wrap gap-2">
-              {["All units", ...units].map((u) => (
-                <Button
-                  key={u}
-                  size="sm"
-                  variant={unit === u ? "default" : "ghost"}
-                  aria-pressed={unit === u}
-                  onClick={() => setUnit(u)}
-                >
-                  {u}
-                </Button>
-              ))}
-            </div>
+        {menuOpen && (
+          <div className="mt-3.5 space-y-3.5 border-t border-primary/15 pt-3.5">
+            {subtopics.length > 0 && (
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Sub-topic
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {["All sub-topics", ...subtopics].map((st) => (
+                    <Button
+                      key={st}
+                      size="sm"
+                      variant={subtopic === st ? "default" : "ghost"}
+                      aria-pressed={subtopic === st}
+                      onClick={() => setSubtopic(st)}
+                    >
+                      {st}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {units.length > 0 && (
+              <div className={subtopics.length > 0 ? "border-t border-primary/10 pt-3" : ""}>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Unit
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {["All units", ...units].map((u) => (
+                    <Button
+                      key={u}
+                      size="sm"
+                      variant={unit === u ? "default" : "ghost"}
+                      aria-pressed={unit === u}
+                      onClick={() => handleSelectUnit(u)}
+                    >
+                      {u}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -325,7 +1261,7 @@ export function DefinitionsPanel({
 
       {visible.length === 0 ? (
         <div className="rounded-2xl border border-primary/10 bg-chapter p-6 text-center text-muted-foreground">
-          No definitions in this unit yet.
+          No definitions in this section yet.
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-sm">
@@ -346,7 +1282,7 @@ export function DefinitionsPanel({
                   key={row.id}
                   className="grid gap-3 px-4 py-4 sm:grid-cols-[14rem_1fr] sm:items-start sm:gap-5 sm:px-5"
                 >
-                  <div>
+                  <div className="space-y-1">
                     {row.missingTerm ? (
                       revealed[tKey] ? (
                         <span className="inline-block rounded-md border border-[#123524]/30 bg-[#123524]/10 px-2.5 py-1 font-display text-sm font-bold text-[#123524]">
@@ -370,6 +1306,9 @@ export function DefinitionsPanel({
                       )
                     ) : (
                       <p className="font-display font-bold text-[#123524]">{row.term}</p>
+                    )}
+                    {row.subtopic && subtopic === "All sub-topics" && (
+                      <p className="text-[11px] font-medium text-muted-foreground">{row.subtopic}</p>
                     )}
                   </div>
 
