@@ -3,6 +3,8 @@ export type ManualChecklistItem = {
   subject: string;
   label: string;
   done: boolean;
+  estimatedPomodoros: number | null;
+  completedPomodoros: number;
 };
 
 export type StudySession = {
@@ -56,6 +58,14 @@ export const readStudySession = (): StudySession => {
             subject: typeof item.subject === "string" && item.subject.trim() ? item.subject.trim() : "General",
             label: typeof item.label === "string" ? item.label : "",
             done: Boolean(item.done),
+            estimatedPomodoros:
+              typeof item.estimatedPomodoros === "number" && item.estimatedPomodoros > 0
+                ? item.estimatedPomodoros
+                : null,
+            completedPomodoros:
+              typeof item.completedPomodoros === "number" && item.completedPomodoros >= 0
+                ? item.completedPomodoros
+                : 0,
           }))
           .filter((item) => item.label.trim().length > 0)
       : [];
@@ -138,10 +148,17 @@ export const removeSessionLessonCompleted = (lessonId: string) => {
   });
 };
 
-export const addManualChecklistItem = (label: string, subject = "General") => {
+export const addManualChecklistItem = (
+  label: string,
+  subject = "General",
+  estimatedPomodoros: number | null = null,
+) => {
   const trimmedLabel = label.trim();
   if (!trimmedLabel) return;
   const trimmedSubject = subject.trim() || "General";
+  const cleanEstimate =
+    estimatedPomodoros && estimatedPomodoros > 0 ? Math.floor(estimatedPomodoros) : null;
+
   const current = readStudySession();
   writeStudySession({
     ...current,
@@ -152,6 +169,8 @@ export const addManualChecklistItem = (label: string, subject = "General") => {
         subject: trimmedSubject,
         label: trimmedLabel,
         done: false,
+        estimatedPomodoros: cleanEstimate,
+        completedPomodoros: 0,
       },
     ],
   });
@@ -163,6 +182,17 @@ export const toggleManualChecklistItem = (id: string) => {
     ...current,
     manualChecklist: current.manualChecklist.map((item) =>
       item.id === id ? { ...item, done: !item.done } : item,
+    ),
+  });
+};
+
+export const incrementManualChecklistPomodoro = (id: string) => {
+  const current = readStudySession();
+  writeStudySession({
+    ...current,
+    offlinePomodoros: current.offlinePomodoros + 1,
+    manualChecklist: current.manualChecklist.map((item) =>
+      item.id === id ? { ...item, completedPomodoros: item.completedPomodoros + 1 } : item,
     ),
   });
 };
