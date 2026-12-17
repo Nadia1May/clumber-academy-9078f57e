@@ -445,24 +445,7 @@ function StudentHub() {
               <div className="space-y-8">
                 <section className="rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-lg sm:px-10">
                   <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-sm text-secondary-tint">Student Hub</p>
-                      <h1 className="mt-3 max-w-4xl font-extrabold">
-                        {firstName && greeting ? `${greeting}, ${firstName}. ` : "Welcome back. "}
-                        {course ? (
-                          <>
-                            Welcome to <span className="text-secondary-tint">{course.title}</span>.
-                          </>
-                        ) : (
-                          "Ready when you are."
-                        )}
-                      </h1>
-                      {course?.subtitle && (
-                        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
-                          {course.subtitle}
-                        </p>
-                      )}
-                    </div>
+                    <p className="text-sm text-secondary-tint">Student Hub</p>
 
                     {hasCode && (
                       <button
@@ -482,9 +465,9 @@ function StudentHub() {
                     )}
                   </div>
 
-                  {/* Learning profile panel inside the green banner when cog is clicked */}
+                  {/* Learning profile panel above the greeting text inside the green banner when cog is clicked */}
                   {hasCode && profileOpen && (
-                    <div className="mt-6 border-t border-primary-foreground/15 pt-6 text-foreground">
+                    <div className="mt-5 mb-6 text-foreground">
                       <StudentProfileCard
                         key={`${profile ? JSON.stringify(profile) : "new"}-banner`}
                         profile={profile}
@@ -493,6 +476,24 @@ function StudentHub() {
                       />
                     </div>
                   )}
+
+                  <div>
+                    <h1 className="mt-2 max-w-4xl font-extrabold">
+                      {firstName && greeting ? `${greeting}, ${firstName}. ` : "Welcome back. "}
+                      {course ? (
+                        <>
+                          Welcome to <span className="text-secondary-tint">{course.title}</span>.
+                        </>
+                      ) : (
+                        "Ready when you are."
+                      )}
+                    </h1>
+                    {course?.subtitle && (
+                      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-primary-foreground/85">
+                        {course.subtitle}
+                      </p>
+                    )}
+                  </div>
 
                   {/* Optional, non-blocking study session setup */}
                   <div className="mt-6 border-t border-primary-foreground/15 pt-5">
