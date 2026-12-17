@@ -469,13 +469,30 @@ function StudentHub() {
                         type="button"
                         aria-label="Open learning profile settings"
                         aria-expanded={profileOpen}
+                        aria-pressed={profileOpen}
                         onClick={() => setProfileOpen((open) => !open)}
-                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground transition-colors hover:bg-primary-foreground/20"
+                        className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                          profileOpen
+                            ? "border-secondary-tint bg-secondary text-secondary-foreground"
+                            : "border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20"
+                        }`}
                       >
                         <Settings className="size-4" />
                       </button>
                     )}
                   </div>
+
+                  {/* Learning profile panel inside the green banner when cog is clicked */}
+                  {hasCode && profileOpen && (
+                    <div className="mt-6 border-t border-primary-foreground/15 pt-6 text-foreground">
+                      <StudentProfileCard
+                        key={`${profile ? JSON.stringify(profile) : "new"}-banner`}
+                        profile={profile}
+                        initialEditing
+                        onClose={() => setProfileOpen(false)}
+                      />
+                    </div>
+                  )}
 
                   {/* Optional, non-blocking study session setup */}
                   <div className="mt-6 border-t border-primary-foreground/15 pt-5">
@@ -589,17 +606,6 @@ function StudentHub() {
                     )}
                   </div>
                 </section>
-
-                {/* Tucked-away learning profile opened via the banner cog */}
-                {hasCode && profileOpen && (
-                  <section aria-label="Learning profile">
-                    <StudentProfileCard
-                      key={profile ? JSON.stringify(profile) : "new"}
-                      profile={profile}
-                      onClose={() => setProfileOpen(false)}
-                    />
-                  </section>
-                )}
 
                 {resume && (
                   <section aria-labelledby="continue-course-heading">
