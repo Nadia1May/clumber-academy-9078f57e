@@ -46,17 +46,6 @@ import {
   type StudentProfile,
 } from "@/lib/student-profile";
 
-const TIME_TARGET_PRESETS = [
-  { label: "15m", minutes: 15 },
-  { label: "30m", minutes: 30 },
-  { label: "1h", minutes: 60 },
-  { label: "2h", minutes: 120 },
-  { label: "4h", minutes: 240 },
-  { label: "6h", minutes: 360 },
-] as const;
-
-const LESSON_TARGET_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
-
 export const Route = createFileRoute("/student-hub")({
   head: () => ({
     meta: [
@@ -318,25 +307,29 @@ function StudentHub() {
   };
 
   const formatTimeTarget = (mins: number) => {
-    if (mins < 60) return `${mins} mins`;
+    if (mins < 60) return `${mins} ${mins === 1 ? "min" : "mins"}`;
     const hours = mins / 60;
     return Number.isInteger(hours) ? `${hours} ${hours === 1 ? "hour" : "hours"}` : `${hours.toFixed(1)} hours`;
   };
 
-  const clearTodayPlan = () => {
-    setLessonTarget(null);
-    setTimeTargetMinutes(null);
-    turnCheckIns(false);
+  const setSavedLessonTarget = (next: number | null) => {
+    setLessonTarget(next);
     updateStudySession({
-      lessonTarget: null,
+      lessonTarget: next,
       completedLessonIds: [],
       targetReachedShown: false,
     });
   };
 
+  const clearTodayPlan = () => {
+    setSavedLessonTarget(null);
+    setTimeTargetMinutes(null);
+    turnCheckIns(false);
+  };
+
   const sessionSummaryParts = [
-    lessonTarget ? `${lessonTarget} ${lessonTarget === 1 ? "lesson" : "lessons"}` : "",
     timeTargetMinutes ? formatTimeTarget(timeTargetMinutes) : "",
+    lessonTarget ? `${lessonTarget} ${lessonTarget === 1 ? "lesson" : "lessons"}` : "",
     checkInsToday ? `Check-ins every ${checkInIntervalMins}m` : "",
   ].filter(Boolean);
 
@@ -526,12 +519,56 @@ function StudentHub() {
                     </div>
 
                     {sessionSetupOpen && (
-                      <div className="mt-4 grid gap-4 rounded-2xl bg-primary-foreground/10 p-4 text-sm sm:p-5">
-                        <p className="text-primary-foreground/85">
-                          Optional support for today, ignore this and jump straight into your work anytime.
-                        </p>
+                      <div className="mt-4 grid gap-4 rounded-2xl bg-primary-foreground/10 p-4 text-sm sm:grid-cols-2 sm:p-5">
+                        <label className="grid gap-1.5">
+                          <span className="font-semibold text-primary-foreground">
+                            How long do you want to study for? (mins)
+                          </span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={1440}
+                            inputMode="numeric"
+                            placeholder="Optional, e.g. 25"
+                            value={timeTargetMinutes ?? ""}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              if (!raw) {
+                                setTimeTargetMinutes(null);
+                                return;
+                              }
+                              const parsed = Math.max(1, Math.floor(Number(raw)));
+                              if (!Number.isNaN(parsed)) setTimeTargetMinutes(parsed);
+                            }}
+                            className="h-10 rounded-xl border border-primary-foreground/25 bg-primary-foreground/15 px-3.5 text-sm font-medium text-primary-foreground placeholder:text-primary-foreground/60 focus:border-secondary-tint focus:outline-none"
+                          />
+                        </label>
 
-                        <div className="flex flex-wrap items-center justify-between gap-3">
+                        <label className="grid gap-1.5">
+                          <span className="font-semibold text-primary-foreground">
+                            How many lessons do you want to complete?
+                          </span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={99}
+                            inputMode="numeric"
+                            placeholder="Optional, e.g. 2"
+                            value={lessonTarget ?? ""}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              if (!raw) {
+                                setSavedLessonTarget(null);
+                                return;
+                              }
+                              const parsed = Math.max(1, Math.floor(Number(raw)));
+                              if (!Number.isNaN(parsed)) setSavedLessonTarget(parsed);
+                            }}
+                            className="h-10 rounded-xl border border-primary-foreground/25 bg-primary-foreground/15 px-3.5 text-sm font-medium text-primary-foreground placeholder:text-primary-foreground/60 focus:border-secondary-tint focus:outline-none"
+                          />
+                        </label>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-primary-foreground/15 pt-3 sm:col-span-2">
                           <div>
                             <p className="font-semibold text-primary-foreground">Gentle check-ins today?</p>
                             <p className="text-xs text-primary-foreground/75">
@@ -550,58 +587,6 @@ function StudentHub() {
                           >
                             {checkInsToday ? "Check-ins on today" : "Turn on for today"}
                           </button>
-                        </div>
-
-                        <div>
-                          <p className="font-semibold text-primary-foreground">Lesson goal today (up to 10)</p>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {LESSON_TARGET_OPTIONS.map((num) => (
-                              <button
-                                key={num}
-                                type="button"
-                                aria-pressed={lessonTarget === num}
-                                onClick={() => {
-                                  const next = lessonTarget === num ? null : num;
-                                  setLessonTarget(next);
-                                  updateStudySession({
-                                    lessonTarget: next,
-                                    completedLessonIds: [],
-                                    targetReachedShown: false,
-                                  });
-                                }}
-                                className={`size-8 rounded-full text-xs font-semibold transition-colors ${
-                                  lessonTarget === num
-                                    ? "bg-secondary text-secondary-foreground"
-                                    : "bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"
-                                }`}
-                              >
-                                {num}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <p className="font-semibold text-primary-foreground">Time anchor today (up to 6 hours)</p>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {TIME_TARGET_PRESETS.map((preset) => (
-                              <button
-                                key={preset.minutes}
-                                type="button"
-                                aria-pressed={timeTargetMinutes === preset.minutes}
-                                onClick={() =>
-                                  setTimeTargetMinutes((prev) => (prev === preset.minutes ? null : preset.minutes))
-                                }
-                                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                                  timeTargetMinutes === preset.minutes
-                                    ? "bg-secondary text-secondary-foreground"
-                                    : "bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"
-                                }`}
-                              >
-                                {preset.label}
-                              </button>
-                            ))}
-                          </div>
                         </div>
                       </div>
                     )}
