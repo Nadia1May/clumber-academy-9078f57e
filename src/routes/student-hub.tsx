@@ -1,4 +1,3 @@
-import { CELLS_AND_TISSUES_DEFINITIONS, DefinitionsPanel } from "@/components/definitions-panel";
 import { RevisionMenu } from "@/components/revision-menu";
 import { matchesStudy } from "@/lib/free-study";
 import { CurriculumTree } from "@/components/curriculum-tree";
@@ -30,7 +29,7 @@ import { readWorksheetProgress, type LessonState } from "@/lib/worksheet-progres
 import { listCurriculumTopics, listPublishedWorksheets } from "@/lib/worksheets.functions";
 import { listPublishedRevisionCards } from "@/lib/revision-cards.functions";
 import { RevisionCardsPanel } from "@/components/revision-cards-panel";
-import { DefinitionsPanel } from "@/components/definitions-panel";
+import { CELLS_AND_TISSUES_DEFINITIONS, DefinitionsPanel } from "@/components/definitions-panel";
 import { ConfidenceTracker, FocusCards } from "@/components/spec-confidence";
 import { StudentProfileCard } from "@/components/student-profile-card";
 import { StudentCodeBox } from "@/components/student-code-box";
@@ -792,7 +791,7 @@ function StudentHub() {
                       studyProfile={profile ?? { level: "iGCSE Human Biology", board: activeBoard, year: "", extraTime: "none" }}
                     />
                   ) : (
-                    <DefinitionsPanel />
+                    <DefinitionsPanel entries={CELLS_AND_TISSUES_DEFINITIONS} />
                   )}
                 </div>
 
