@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ArrowRight, Check, Lightbulb, RotateCcw, SkipForward, Sparkles } from "lucide-react";
@@ -17,6 +17,8 @@ import { PROFILE_EVENT, readStudentProfile, type StudentProfile } from "@/lib/st
  *  2 = didn't use hint, not there yet
  *  3 = used hint and still not there yet (highest support priority) */
 export type HiddenSupportPriority = 0 | 1 | 2 | 3;
+
+type SlideDirection = "left" | "right";
 
 const PRIORITY_STORAGE_KEY = "clumber-card-support-priority";
 
@@ -54,10 +56,14 @@ function resolveTwoButtonOutcome(
 function FlipCard({
   card,
   rating,
+  stackCount,
+  slideDir,
   onRate,
 }: {
   card: RevisionCard;
   rating: Confidence | undefined;
+  stackCount: number;
+  slideDir: SlideDirection | null;
   onRate: (outcome: { confidence: Confidence; priority: HiddenSupportPriority }) => void;
 }) {
   const [flipped, setFlipped] = useState(false);
@@ -80,78 +86,105 @@ function FlipCard({
     });
   };
 
+  const slideClass =
+    slideDir === "left"
+      ? "-translate-x-12 -rotate-2 opacity-0"
+      : slideDir === "right"
+        ? "translate-x-12 rotate-2 opacity-0"
+        : "translate-x-0 rotate-0 opacity-100";
+
   return (
     <article className="min-w-0">
-      <div className="flip-scene">
-        <div className={`flip-inner ${flipped ? "is-flipped" : ""}`}>
+      <div className="relative pb-3">
+        {/* Stacked card layers underneath to give a tactile deck feel */}
+        {stackCount > 2 && (
           <div
-            className="flip-face flex min-h-52 flex-col rounded-xl bg-secondary p-4 text-secondary-foreground shadow-lg sm:p-5"
-            aria-hidden={flipped}
-            inert={flipped}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-sm opacity-90">Question</p>
-              {corner("bg-secondary-foreground/15")}
-            </div>
-            <div className="flex-1 py-3 text-center">
-              <p className="whitespace-pre-line break-words font-display text-lg font-bold">{card.front}</p>
-              {card.image && (
-                <img
-                  src={card.image}
-                  alt=""
-                  className="mx-auto mt-3 max-h-48 max-w-full rounded-lg bg-secondary-foreground object-contain p-1"
-                />
-              )}
-              {card.hint && hint && (
-                <p className="mx-auto mt-3 max-w-sm rounded-lg bg-secondary-foreground/15 px-3 py-2 text-sm">
-                  {card.hint}
-                </p>
-              )}
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              {card.hint ? (
-                <button
-                  type="button"
-                  onClick={toggleHint}
-                  aria-pressed={hint}
-                  aria-label={hint ? "Hide the hint" : "Show a gentle hint"}
-                  title="Gentle hint"
-                  className="grid size-11 place-items-center rounded-full bg-secondary-foreground text-secondary transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-secondary-foreground"
-                >
-                  <Lightbulb className="size-5" fill={hint ? "currentColor" : "none"} />
-                </button>
-              ) : (
-                <span className="size-11" />
-              )}
-              <Button
-                size="sm"
-                className="bg-secondary-foreground text-secondary hover:bg-secondary-foreground/90"
-                onClick={() => setFlipped(true)}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-4 top-3 bottom-0 rounded-xl border border-primary/15 bg-card/85 shadow-sm"
+          />
+        )}
+        {stackCount > 1 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-2 top-1.5 bottom-1.5 rounded-xl border border-primary/20 bg-card/95 shadow-md"
+          />
+        )}
+
+        <div
+          className={`relative z-10 transition-all duration-200 ease-out ${slideClass}`}
+        >
+          <div className="flip-scene">
+            <div className={`flip-inner ${flipped ? "is-flipped" : ""}`}>
+              <div
+                className="flip-face flex min-h-52 flex-col rounded-xl bg-secondary p-4 text-secondary-foreground shadow-lg sm:p-5"
+                aria-hidden={flipped}
+                inert={flipped}
               >
-                Show the answer
-              </Button>
-              <span className="size-11" />
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm opacity-90">Question</p>
+                  {corner("bg-secondary-foreground/15")}
+                </div>
+                <div className="flex-1 py-3 text-center">
+                  <p className="whitespace-pre-line break-words font-display text-lg font-bold">{card.front}</p>
+                  {card.image && (
+                    <img
+                      src={card.image}
+                      alt=""
+                      className="mx-auto mt-3 max-h-48 max-w-full rounded-lg bg-secondary-foreground object-contain p-1"
+                    />
+                  )}
+                  {card.hint && hint && (
+                    <p className="mx-auto mt-3 max-w-sm rounded-lg bg-secondary-foreground/15 px-3 py-2 text-sm">
+                      {card.hint}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  {card.hint ? (
+                    <button
+                      type="button"
+                      onClick={toggleHint}
+                      aria-pressed={hint}
+                      aria-label={hint ? "Hide the hint" : "Show a gentle hint"}
+                      title="Gentle hint"
+                      className="grid size-11 place-items-center rounded-full bg-secondary-foreground text-secondary transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-secondary-foreground"
+                    >
+                      <Lightbulb className="size-5" fill={hint ? "currentColor" : "none"} />
+                    </button>
+                  ) : (
+                    <span className="size-11" />
+                  )}
+                  <Button
+                    size="sm"
+                    className="bg-secondary-foreground text-secondary hover:bg-secondary-foreground/90"
+                    onClick={() => setFlipped(true)}
+                  >
+                    Show the answer
+                  </Button>
+                  <span className="size-11" />
+                </div>
+              </div>
+              <div
+                className="flip-face flip-back flex min-h-52 flex-col rounded-xl bg-primary p-4 text-primary-foreground shadow-lg sm:p-5"
+                aria-hidden={!flipped}
+                inert={!flipped}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm opacity-90">Answer</p>
+                  {corner("bg-primary-foreground/15")}
+                </div>
+                <div className="flex-1 py-3 text-center">
+                  <p className="whitespace-pre-line break-words">{card.back || "No answer written yet."}</p>
+                </div>
+                <Button
+                  size="sm"
+                  className="self-center bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                  onClick={() => setFlipped(false)}
+                >
+                  Show the front
+                </Button>
+              </div>
             </div>
-          </div>
-          <div
-            className="flip-face flip-back flex min-h-52 flex-col rounded-xl bg-primary p-4 text-primary-foreground shadow-lg sm:p-5"
-            aria-hidden={!flipped}
-            inert={!flipped}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-sm opacity-90">Answer</p>
-              {corner("bg-primary-foreground/15")}
-            </div>
-            <div className="flex-1 py-3 text-center">
-              <p className="whitespace-pre-line break-words">{card.back || "No answer written yet."}</p>
-            </div>
-            <Button
-              size="sm"
-              className="self-center bg-primary-foreground text-primary hover:bg-primary-foreground/90"
-              onClick={() => setFlipped(false)}
-            >
-              Show the front
-            </Button>
           </div>
         </div>
       </div>
@@ -160,6 +193,7 @@ function FlipCard({
         <Button
           type="button"
           variant="calm"
+          disabled={slideDir !== null}
           aria-pressed={rating === "red"}
           onClick={() => onRate(resolveTwoButtonOutcome(false, usedHint))}
           className={`min-h-11 px-4 text-sm ${rating === "red" ? "border-secondary/50 bg-secondary/10" : ""}`}
@@ -170,6 +204,7 @@ function FlipCard({
         <Button
           type="button"
           variant="brand"
+          disabled={slideDir !== null}
           aria-pressed={rating === "green" || rating === "amber"}
           onClick={() => onRate(resolveTwoButtonOutcome(true, usedHint))}
           className="min-h-11 px-5 text-sm"
@@ -215,6 +250,15 @@ function CardDeck({
   const [queue, setQueue] = useState(() => makeQueue());
   const [skipped, setSkipped] = useState<string[]>([]);
   const [repeated, setRepeated] = useState<string[]>([]);
+  const [slideDir, setSlideDir] = useState<SlideDirection | null>(null);
+  const slideTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (slideTimer.current !== null) window.clearTimeout(slideTimer.current);
+    };
+  }, []);
+
   const card = cards.find((item) => item.id === queue[0]);
 
   if (!card) {
@@ -227,6 +271,7 @@ function CardDeck({
           variant="calm"
           className="mt-4 min-h-11"
           onClick={() => {
+            setSlideDir(null);
             setQueue(makeQueue(true));
             setSkipped([]);
             setRepeated([]);
@@ -238,6 +283,15 @@ function CardDeck({
       </div>
     );
   }
+
+  const triggerSlide = (dir: SlideDirection, commit: () => void) => {
+    if (slideDir !== null) return;
+    setSlideDir(dir);
+    slideTimer.current = window.setTimeout(() => {
+      commit();
+      setSlideDir(null);
+    }, 200);
+  };
 
   const advance = () => {
     setQueue(finishCard);
@@ -256,32 +310,44 @@ function CardDeck({
         key={`${card.id}-${repeated.length}`}
         card={card}
         rating={ratings[card.id]}
+        stackCount={queue.length}
+        slideDir={slideDir}
         onRate={({ confidence, priority }) => {
           setCardConfidence(card.id, confidence);
           setCardSupportPriority(card.id, priority);
-          if (!waterfall) {
-            advance();
-            return;
-          }
-          setQueue((ids) => rateInRound(ids, confidence, repeated.includes(card.id)));
-          if (confidence === "red") setRepeated((ids) => [...ids, card.id]);
-          setSkipped((ids) => ids.filter((id) => id !== card.id));
+          const dir: SlideDirection = confidence === "green" || confidence === "amber" ? "right" : "left";
+          triggerSlide(dir, () => {
+            if (!waterfall) {
+              advance();
+              return;
+            }
+            setQueue((ids) => rateInRound(ids, confidence, repeated.includes(card.id)));
+            if (confidence === "red") setRepeated((ids) => [...ids, card.id]);
+            setSkipped((ids) => ids.filter((id) => id !== card.id));
+          });
         }}
       />
       <div className="mt-3 flex flex-wrap justify-between gap-2">
         <Button
           variant="calm"
           className="min-h-11"
-          disabled={queue.length < 2}
-          onClick={() => {
-            setQueue(skipCard);
-            setSkipped((ids) => (ids.includes(card.id) ? ids : [...ids, card.id]));
-          }}
+          disabled={queue.length < 2 || slideDir !== null}
+          onClick={() =>
+            triggerSlide("left", () => {
+              setQueue(skipCard);
+              setSkipped((ids) => (ids.includes(card.id) ? ids : [...ids, card.id]));
+            })
+          }
         >
           <SkipForward />
           Skip
         </Button>
-        <Button variant="calm" className="min-h-11" onClick={advance}>
+        <Button
+          variant="calm"
+          className="min-h-11"
+          disabled={slideDir !== null}
+          onClick={() => triggerSlide("right", advance)}
+        >
           {queue.length === 1 ? "Finish round" : "Next card"}
           <ArrowRight />
         </Button>
