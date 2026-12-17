@@ -1,3 +1,4 @@
+import { DefinitionsPanel } from "@/components/definitions-panel";
 import { RevisionMenu } from "@/components/revision-menu";
 import { matchesStudy } from "@/lib/free-study";
 import { CurriculumTree } from "@/components/curriculum-tree";
@@ -87,6 +88,7 @@ function StudentHub() {
   const navigate = Route.useNavigate();
 
   const [hubSection, setHubSection] = useState<HubRoom>(searchTab === "confidence" ? "revision" : "dashboard");
+  const [revisionTool, setRevisionTool] = useState<"cards" | "definitions">("cards");
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
