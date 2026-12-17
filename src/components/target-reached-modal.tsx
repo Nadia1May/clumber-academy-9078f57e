@@ -1,19 +1,27 @@
 import { Button } from "@/components/ui/button";
 
+export type SessionMilestoneReason = "lessons" | "time";
+
 export function TargetReachedModal({
   open,
+  reason = "lessons",
   lessonTarget,
   completedCount,
+  timeTargetMinutes,
   onResetAndContinue,
   onGoToDashboard,
 }: {
   open: boolean;
+  reason?: SessionMilestoneReason;
   lessonTarget: number;
   completedCount: number;
+  timeTargetMinutes?: number | null;
   onResetAndContinue: () => void;
   onGoToDashboard: () => void;
 }) {
   if (!open) return null;
+
+  const isTime = reason === "time";
 
   return (
     <div
@@ -24,10 +32,14 @@ export function TargetReachedModal({
     >
       <div className="w-full max-w-lg rounded-3xl border border-primary/20 bg-card p-6 text-foreground shadow-xl sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
-          Target reached · {completedCount} of {lessonTarget}
+          {isTime
+            ? `Time anchor reached · ${timeTargetMinutes ?? 0} mins`
+            : `Target reached · ${completedCount} of ${lessonTarget}`}
         </p>
         <h2 id="target-reached-title" className="mt-2 font-display text-2xl font-bold leading-snug">
-          You hit your target! Well done for this session, see you next time.
+          {isTime
+            ? "You reached your study time for today! No rush, take a breather or wrap up whenever you're ready."
+            : "You hit your target! Well done for this session, see you next time."}
         </h2>
         <p className="mt-3 text-sm text-muted-foreground">
           You can wrap up here and rest your brain, or clear today&apos;s goal if you want to keep going.
