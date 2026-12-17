@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { ArrowRight, Check, ChevronDown, Lightbulb, RotateCcw, SkipForward, SlidersHorizontal, Sparkles } from "lucide-react";
 import { finishCard, skipCard, unlockedCardIds, waterfallQueue, rateInRound } from "@/lib/card-deck";
 import { CARD_CONFIDENCE_EVENT, readCardConfidence, readCardRatingTimes, setCardConfidence, type Confidence } from "@/lib/card-confidence";
@@ -19,6 +18,7 @@ import { PROFILE_EVENT, readStudentProfile, type StudentProfile } from "@/lib/st
 export type HiddenSupportPriority = 0 | 1 | 2 | 3;
 
 type SlideDirection = "left" | "right";
+type CardPoolMode = "completed_lessons" | "all_cards";
 
 const PRIORITY_STORAGE_KEY = "clumber-card-support-priority";
 
@@ -28,6 +28,17 @@ const BUCKET_LABELS: Record<"all" | Confidence | "unrated", string> = {
   amber: "Almost got it",
   green: "I did it",
   unrated: "Not rated",
+};
+
+const cardUnitLabel = (card: RevisionCard): string => {
+  const raw = card as RevisionCard & { chapter_title?: string; unit?: string };
+  return (
+    raw.chapter_title?.trim() ||
+    raw.unit?.trim() ||
+    card.year_group?.trim() ||
+    card.topics[0]?.trim() ||
+    "General"
+  );
 };
 
 export function readCardSupportPriority(): Record<string, HiddenSupportPriority> {
@@ -78,11 +89,11 @@ function FlipCard({
   const [hint, setHint] = useState(false);
   const [usedHint, setUsedHint] = useState(false);
 
-  const topicLabel = card.topics[0];
+  const unitBadge = cardUnitLabel(card);
   const corner = (tone: string) =>
-    topicLabel && (
-      <span className={`max-w-[60%] truncate rounded-full px-2 py-0.5 text-sm ${tone}`} title={card.topics.join(", ")}>
-        {topicLabel}
+    unitBadge && (
+      <span className={`max-w-[60%] truncate rounded-full px-2 py-0.5 text-sm ${tone}`} title={unitBadge}>
+        {unitBadge}
       </span>
     );
 
@@ -393,14 +404,14 @@ export function RevisionCardsPanel({
   const [science, setScience] = useState("All sciences");
   const [year, setYear] = useState("All years");
   const [board, setBoard] = useState("All Boards");
-  const [topic, setTopic] = useState("All topics");
+  const [unit, setUnit] = useState("All units");
   const [higher, setHigher] = useState(false);
   const [triple, setTriple] = useState(false);
+  const [poolMode, setPoolMode] = useState<CardPoolMode>("completed_lessons");
   const [focus, setFocus] = useState<"all" | Confidence | "unrated">("all");
   const [ratings, setRatings] = useState<Record<string, Confidence>>({});
   const [hasProfile, setHasProfile] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [examMode, setExamMode] = useState(false);
 
   useEffect(() => {
     const sync = () => setRatings(readCardConfidence());
@@ -422,7 +433,7 @@ export function RevisionCardsPanel({
       setBoard(saved.level === "KS3 Science" ? "All Boards" : saved.board || "All Boards");
       setYear((KS3_YEARS as readonly string[]).includes(saved.year) ? saved.year : "All years");
       setScience("All sciences");
-      setTopic("All topics");
+      setUnit("All units");
       const course = courseById(saved.course);
       if (course) setTriple(course.triple);
     };
@@ -430,15 +441,6 @@ export function RevisionCardsPanel({
     window.addEventListener(PROFILE_EVENT, apply);
     return () => window.removeEventListener(PROFILE_EVENT, apply);
   }, [studyProfile]);
-
-  const summary = [
-    level,
-    level === "KS3 Science" ? year : science,
-    level !== "KS3 Science" ? board : "",
-    topic,
-  ]
-    .filter((v) => v && !v.startsWith("All "))
-    .join(", ");
 
   const scoped = useMemo(
     () =>
@@ -457,10 +459,14 @@ export function RevisionCardsPanel({
     [cards, level, science, year, board, higher, triple],
   );
 
-  const topics = useMemo(() => [...new Set(scoped.flatMap((c) => c.topics))].sort(), [scoped]);
-  const inTopic = topic === "All topics" ? scoped : scoped.filter((c) => c.topics.includes(topic));
+  const units = useMemo(
+    () => [...new Set(scoped.map(cardUnitLabel).filter(Boolean))].sort(),
+    [scoped],
+  );
+  const inUnit = unit === "All units" ? scoped : scoped.filter((c) => cardUnitLabel(c) === unit);
   const unlocked = useMemo(() => unlockedCardIds(lessons, progress), [lessons, progress]);
-  const available = inTopic.filter((c) => freeMode || examMode || unlocked.has(c.id));
+  const showAllInUnit = freeMode || poolMode === "all_cards";
+  const available = inUnit.filter((c) => showAllInUnit || unlocked.has(c.id));
   const count = (r: Confidence) => available.filter((c) => ratings[c.id] === r).length;
   const unratedCount = available.filter((c) => !ratings[c.id]).length;
   const shown = available.filter((c) => focus === "all" || (focus === "unrated" ? !ratings[c.id] : ratings[c.id] === focus));
@@ -471,20 +477,18 @@ export function RevisionCardsPanel({
     return `${BUCKET_LABELS[v]} (${count(v)})`;
   };
 
+  const poolSummary = showAllInUnit ? "All cards" : "Completed lessons";
+
   return (
     <div>
-      {/* Compact menu bar for card groups & filters */}
+      {/* Compact menu bar for units, card pool, and groups */}
       <div className="rounded-2xl border border-primary/15 bg-card p-3.5 sm:px-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-semibold text-foreground">{BUCKET_LABELS[focus]}</span>
-            {!freeMode && (
-              <span className="text-muted-foreground">
-                · {examMode ? "All cards" : "Completed lessons"}
-              </span>
-            )}
-            {summary && !studyProfile && (
-              <span className="hidden text-muted-foreground sm:inline">· {summary}</span>
+            <span className="font-semibold text-foreground">{unit}</span>
+            <span className="text-muted-foreground">· {poolSummary}</span>
+            {focus !== "all" && (
+              <span className="text-muted-foreground">· {BUCKET_LABELS[focus]}</span>
             )}
           </div>
 
@@ -504,8 +508,57 @@ export function RevisionCardsPanel({
 
         {menuOpen && (
           <div className="mt-4 space-y-5 border-t border-primary/15 pt-4">
-            {available.length > 0 && (
+            {!freeMode && (
               <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Which cards to practice
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={poolMode === "completed_lessons" ? "default" : "ghost"}
+                    aria-pressed={poolMode === "completed_lessons"}
+                    onClick={() => setPoolMode("completed_lessons")}
+                  >
+                    Completed lessons
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={poolMode === "all_cards" ? "default" : "ghost"}
+                    aria-pressed={poolMode === "all_cards"}
+                    onClick={() => setPoolMode("all_cards")}
+                  >
+                    All revision cards
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {units.length > 0 && (
+              <div className="border-t border-primary/10 pt-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Unit
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {["All units", ...units].map((u) => (
+                    <Button
+                      key={u}
+                      size="sm"
+                      variant={unit === u ? "default" : "ghost"}
+                      aria-pressed={unit === u}
+                      onClick={() => setUnit(u)}
+                    >
+                      {u}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {available.length > 0 && (
+              <div className="border-t border-primary/10 pt-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Card group
                 </p>
@@ -522,18 +575,6 @@ export function RevisionCardsPanel({
                     </Button>
                   ))}
                 </div>
-              </div>
-            )}
-
-            {!freeMode && (
-              <div className="flex flex-wrap items-center gap-3 border-t border-primary/10 pt-4">
-                <label htmlFor="exam-card-mode" className="flex min-h-10 cursor-pointer items-center gap-3 text-sm font-semibold">
-                  <Switch id="exam-card-mode" checked={examMode} onCheckedChange={setExamMode} />
-                  All cards (Exam mode)
-                </label>
-                <span className="text-xs text-muted-foreground">
-                  {examMode ? "Showing all cards in your selection" : "Showing cards from completed lessons"}
-                </span>
               </div>
             )}
 
@@ -556,7 +597,7 @@ export function RevisionCardsPanel({
                         setLevel(tab);
                         setScience("All sciences");
                         setYear("All years");
-                        setTopic("All topics");
+                        setUnit("All units");
                         if (tab === "KS3 Science") setBoard("All Boards");
                       }}
                     >
@@ -608,18 +649,6 @@ export function RevisionCardsPanel({
                     </div>
                   </>
                 )}
-                {topics.length > 0 && (
-                  <>
-                    <p className="mt-4 text-sm font-semibold">Topic</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {["All topics", ...topics].map((o) => (
-                        <Button key={o} size="sm" variant={topic === o ? "default" : "ghost"} aria-pressed={topic === o} onClick={() => setTopic(o)}>
-                          {o}
-                        </Button>
-                      ))}
-                    </div>
-                  </>
-                )}
               </div>
             )}
           </div>
@@ -629,25 +658,25 @@ export function RevisionCardsPanel({
       {shown.length === 0 ? (
         <div className="mx-auto mt-4 max-w-lg rounded-2xl border border-primary/10 bg-chapter p-6 text-center text-muted-foreground">
           <p>
-            {inTopic.length === 0
-              ? "Revision cards for this selection are being written. Try another topic or board."
+            {inUnit.length === 0
+              ? "Revision cards for this unit are being written. Try another unit in Card menu."
               : available.length === 0
-                ? "Your revision cards unlock when you mark a lesson as completed."
+                ? "Your completed-lesson cards for this unit will appear as you finish lessons, or you can view all cards."
                 : "No cards here right now. Open Card menu above to pick another group."}
           </p>
-          {!examMode && inTopic.length > 0 && available.length === 0 && (
-            <Button variant="calm" className="mt-4" onClick={() => setExamMode(true)}>
-              Show all cards
+          {!showAllInUnit && inUnit.length > 0 && available.length === 0 && (
+            <Button variant="calm" className="mt-4" onClick={() => setPoolMode("all_cards")}>
+              Show all revision cards
             </Button>
           )}
         </div>
       ) : (
         <CardDeck
-          key={`${examMode}-${focus}-${shown.map((c) => c.id).join(",")}`}
+          key={`${poolMode}-${unit}-${focus}-${shown.map((c) => c.id).join(",")}`}
           cards={shown}
           ratings={ratings}
           waterfall
-          practiceAll={freeMode || examMode || focus !== "all"}
+          practiceAll={freeMode || showAllInUnit || focus !== "all"}
         />
       )}
     </div>
