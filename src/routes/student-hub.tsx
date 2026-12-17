@@ -96,6 +96,10 @@ function StudentHub() {
   const [lessonTarget, setLessonTarget] = useState<number | null>(null);
   const [timeTargetMinutes, setTimeTargetMinutes] = useState<number | null>(null);
 
+  // Draft values while editing inside Today's setup
+  const [draftMinutes, setDraftMinutes] = useState<string>("");
+  const [draftLessons, setDraftLessons] = useState<string>("");
+
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
   const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
@@ -124,7 +128,11 @@ function StudentHub() {
     writeCheckInSession(on ? beginCheckIn(Date.now(), checkInIntervalMins) : null);
 
   useEffect(() => {
-    const sync = () => setLessonTarget(readStudySession().lessonTarget);
+    const sync = () => {
+      const current = readStudySession();
+      setLessonTarget(current.lessonTarget);
+      setTimeTargetMinutes(current.timeTargetMinutes);
+    };
     sync();
     window.addEventListener(STUDY_SESSION_EVENT, sync);
     window.addEventListener("storage", sync);
@@ -312,19 +320,59 @@ function StudentHub() {
     return Number.isInteger(hours) ? `${hours} ${hours === 1 ? "hour" : "hours"}` : `${hours.toFixed(1)} hours`;
   };
 
-  const setSavedLessonTarget = (next: number | null) => {
-    setLessonTarget(next);
-    updateStudySession({
-      lessonTarget: next,
-      completedLessonIds: [],
-      targetReachedShown: false,
+  const toggleSessionSetup = () => {
+    setSessionSetupOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setDraftMinutes(timeTargetMinutes ? String(timeTargetMinutes) : "");
+        setDraftLessons(lessonTarget ? String(lessonTarget) : "");
+      }
+      return next;
     });
   };
 
+  const handleSaveTodayPlan = () => {
+    const trimmedMins = draftMinutes.trim();
+    const parsedMins = trimmedMins ? Math.max(1, Math.min(1440, Math.floor(Number(trimmedMins)))) : null;
+    const nextMins = parsedMins && !Number.isNaN(parsedMins) ? parsedMins : null;
+
+    const trimmedLessons = draftLessons.trim();
+    const parsedLessons = trimmedLessons ? Math.max(1, Math.min(99, Math.floor(Number(trimmedLessons)))) : null;
+    const nextLessons = parsedLessons && !Number.isNaN(parsedLessons) ? parsedLessons : null;
+
+    const current = readStudySession();
+    const timeChanged = nextMins !== current.timeTargetMinutes;
+    const lessonsChanged = nextLessons !== current.lessonTarget;
+
+    setTimeTargetMinutes(nextMins);
+    setLessonTarget(nextLessons);
+
+    updateStudySession({
+      timeTargetMinutes: nextMins,
+      sessionStartedAt: nextMins ? (timeChanged || !current.sessionStartedAt ? Date.now() : current.sessionStartedAt) : null,
+      timeAnchorShown: timeChanged ? false : current.timeAnchorShown,
+      lessonTarget: nextLessons,
+      completedLessonIds: lessonsChanged ? [] : current.completedLessonIds,
+      targetReachedShown: lessonsChanged ? false : current.targetReachedShown,
+    });
+
+    setSessionSetupOpen(false);
+  };
+
   const clearTodayPlan = () => {
-    setSavedLessonTarget(null);
+    setDraftMinutes("");
+    setDraftLessons("");
     setTimeTargetMinutes(null);
+    setLessonTarget(null);
     turnCheckIns(false);
+    updateStudySession({
+      timeTargetMinutes: null,
+      sessionStartedAt: null,
+      timeAnchorShown: false,
+      lessonTarget: null,
+      completedLessonIds: [],
+      targetReachedShown: false,
+    });
   };
 
   const sessionSummaryParts = [
@@ -492,7 +540,7 @@ function StudentHub() {
                       <button
                         type="button"
                         aria-expanded={sessionSetupOpen}
-                        onClick={() => setSessionSetupOpen((open) => !open)}
+                        onClick={toggleSessionSetup}
                         className="inline-flex items-center gap-2 text-left text-sm font-medium text-primary-foreground/90 underline-offset-4 hover:text-secondary-tint hover:underline"
                       >
                         <span>
@@ -527,17 +575,9 @@ function StudentHub() {
                             min={1}
                             max={1440}
                             inputMode="numeric"
-                            placeholder="Optional, e.g. 25"
-                            value={timeTargetMinutes ?? ""}
-                            onChange={(e) => {
-                              const raw = e.target.value;
-                              if (!raw) {
-                                setTimeTargetMinutes(null);
-                                return;
-                              }
-                              const parsed = Math.max(1, Math.floor(Number(raw)));
-                              if (!Number.isNaN(parsed)) setTimeTargetMinutes(parsed);
-                            }}
+                            placeholder="Optional, e.g. 10"
+                            value={draftMinutes}
+                            onChange={(e) => setDraftMinutes(e.target.value)}
                             className="h-10 rounded-xl border border-primary-foreground/25 bg-primary-foreground/15 px-3.5 text-sm font-medium text-primary-foreground placeholder:text-primary-foreground/60 focus:border-secondary-tint focus:outline-none"
                           />
                         </label>
@@ -552,16 +592,8 @@ function StudentHub() {
                             max={99}
                             inputMode="numeric"
                             placeholder="Optional, e.g. 2"
-                            value={lessonTarget ?? ""}
-                            onChange={(e) => {
-                              const raw = e.target.value;
-                              if (!raw) {
-                                setSavedLessonTarget(null);
-                                return;
-                              }
-                              const parsed = Math.max(1, Math.floor(Number(raw)));
-                              if (!Number.isNaN(parsed)) setSavedLessonTarget(parsed);
-                            }}
+                            value={draftLessons}
+                            onChange={(e) => setDraftLessons(e.target.value)}
                             className="h-10 rounded-xl border border-primary-foreground/25 bg-primary-foreground/15 px-3.5 text-sm font-medium text-primary-foreground placeholder:text-primary-foreground/60 focus:border-secondary-tint focus:outline-none"
                           />
                         </label>
@@ -585,6 +617,25 @@ function StudentHub() {
                           >
                             {checkInsToday ? "Check-ins on today" : "Turn on for today"}
                           </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5 border-t border-primary-foreground/15 pt-3 sm:col-span-2">
+                          <Button type="button" variant="brand" onClick={handleSaveTodayPlan}>
+                            Save changes
+                          </Button>
+                          <button
+                            type="button"
+                            onClick={() => setSessionSetupOpen(false)}
+                            className="px-3 py-2 text-xs font-medium text-primary-foreground/80 underline-offset-4 hover:text-secondary-tint hover:underline"
+                          >
+                            Cancel
+                          </button>
+                          <Link
+                            to="/offline-study"
+                            className="ml-auto text-xs font-medium text-primary-foreground/85 underline underline-offset-4 hover:text-secondary-tint"
+                          >
+                            Studying offline?
+                          </Link>
                         </div>
                       </div>
                     )}
