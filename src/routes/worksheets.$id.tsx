@@ -1,3 +1,7 @@
+import {
+  recordSessionLessonCompleted,
+  removeSessionLessonCompleted,
+} from "@/lib/study-session";
 import { useEffect, useMemo, useState } from "react";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -134,9 +138,14 @@ function WorksheetPage() {
   const prev = index > 0 ? sequence[index - 1] : undefined;
   const next = index >= 0 && index < sequence.length - 1 ? sequence[index + 1] : undefined;
 
-  const markCompleted = (checked: boolean) => {
+const markCompleted = (checked: boolean) => {
     writeWorksheetState(worksheet.id, checked ? "completed" : "viewed");
     saveLessonForStudent(worksheet.id, checked ? "completed" : "viewed");
+    if (checked) {
+      recordSessionLessonCompleted(worksheet.id);
+    } else {
+      removeSessionLessonCompleted(worksheet.id);
+    }
     setCompleted(checked);
   };
 
