@@ -208,6 +208,14 @@ function OutsideTheHubPage() {
     return RAINBOW_COLORS.find((c) => c.id === colorId)?.accentBorder ?? "border-l-4 border-l-[#3E7B57]";
   };
 
+  const remainingSessionsForSubject = (subj: string) =>
+    checklist
+      .filter((i) => i.subject === subj && !i.done && i.estimatedPomodoros)
+      .reduce(
+        (sum, item) => sum + Math.max(0, (item.estimatedPomodoros ?? 0) - item.completedPomodoros),
+        0,
+      );
+
   const activeSubjectItems = useMemo(() => {
     if (!activeSubject) return { open: [], recentDone: [], olderDone: [] };
     const matching = checklist.filter((i) => i.subject === activeSubject);
@@ -221,6 +229,8 @@ function OutsideTheHubPage() {
       olderDone: done.slice(3),
     };
   }, [checklist, activeSubject]);
+
+  const activeRemainingSessions = activeSubject ? remainingSessionsForSubject(activeSubject) : 0;
 
   const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const seconds = String(secondsLeft % 60).padStart(2, "0");
@@ -236,7 +246,11 @@ function OutsideTheHubPage() {
     return (
       <li
         key={item.id}
-        className="flex items-start gap-3 rounded-2xl border border-primary/15 bg-background px-3.5 py-2.5"
+        className={`flex items-start gap-3 rounded-2xl border px-3.5 py-2.5 transition-colors ${
+          item.done
+            ? "border-[#123524]/30 bg-[#123524]/10"
+            : "border-primary/15 bg-background"
+        }`}
       >
         <button
           type="button"
@@ -244,7 +258,7 @@ function OutsideTheHubPage() {
           onClick={() => toggleManualChecklistItem(item.id)}
           className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
             item.done
-              ? "border-primary bg-primary text-primary-foreground"
+              ? "border-[#123524] bg-[#123524] text-[#FAF7EE]"
               : "border-primary/30 bg-card hover:border-secondary"
           }`}
         >
@@ -254,14 +268,27 @@ function OutsideTheHubPage() {
         <div className="min-w-0 flex-1">
           <p
             className={`text-sm ${
-              item.done ? "text-muted-foreground line-through" : "text-foreground"
+              item.done ? "font-medium text-[#123524]/80 line-through" : "text-foreground"
             }`}
           >
             {item.label}
           </p>
-          <span className="mt-1 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary tabular-nums">
-            {tallyLabel} pomodoros
-          </span>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <span
+              className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                item.done
+                  ? "bg-[#123524]/15 text-[#123524]"
+                  : "bg-primary/10 text-primary"
+              }`}
+            >
+              {tallyLabel} pomodoros
+            </span>
+            {item.done && (
+              <span className="inline-block rounded-full bg-[#123524] px-2 py-0.5 text-[11px] font-semibold text-[#FAF7EE]">
+                Completed
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-1">
@@ -493,6 +520,7 @@ function OutsideTheHubPage() {
                   const items = checklist.filter((i) => i.subject === subj);
                   const openCount = items.filter((i) => !i.done).length;
                   const doneCount = items.filter((i) => i.done).length;
+                  const remainingSessions = remainingSessionsForSubject(subj);
 
                   return (
                     <button
@@ -511,6 +539,12 @@ function OutsideTheHubPage() {
                       <p className="mt-1 text-xs text-muted-foreground">
                         {openCount} to do · {doneCount} done
                       </p>
+                      {remainingSessions > 0 && (
+                        <span className="mt-2.5 inline-block w-fit rounded-full bg-secondary/15 px-2.5 py-0.5 text-[11px] font-semibold text-secondary tabular-nums">
+                          {remainingSessions}{" "}
+                          {remainingSessions === 1 ? "pomodoro session" : "pomodoro sessions"} remaining
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -586,7 +620,15 @@ function OutsideTheHubPage() {
                 </div>
               )}
 
-              <h2 className="mt-2 font-display text-xl font-bold">{activeSubject}</h2>
+              <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                <h2 className="font-display text-xl font-bold">{activeSubject}</h2>
+                {activeRemainingSessions > 0 && (
+                  <span className="inline-block rounded-full bg-secondary/15 px-2.5 py-0.5 text-xs font-semibold text-secondary tabular-nums">
+                    {activeRemainingSessions}{" "}
+                    {activeRemainingSessions === 1 ? "pomodoro session" : "pomodoro sessions"} remaining
+                  </span>
+                )}
+              </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 Add tasks below and guess how many pomodoros they&apos;ll take.
               </p>
