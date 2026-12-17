@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   Check,
+  ChevronDown,
   Pause,
   Play,
   Plus,
@@ -13,9 +14,11 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   addManualChecklistItem,
+  addManualSubject,
   incrementManualChecklistPomodoro,
   readStudySession,
   removeManualChecklistItem,
+  removeManualSubject,
   STUDY_SESSION_EVENT,
   toggleManualChecklistItem,
   updateStudySession,
@@ -29,7 +32,7 @@ export const Route = createFileRoute("/offline-study")({
       { title: "Outside the Hub | Clumber Academy" },
       {
         name: "description",
-        content: "A calm Pomodoro timer and subject checklist for studying outside the hub.",
+        content: "A calm Pomodoro timer and subject cards for studying outside the hub.",
       },
     ],
   }),
@@ -73,19 +76,25 @@ function OutsideTheHubPage() {
   const [running, setRunning] = useState(false);
   const [completedPomodoros, setCompletedPomodoros] = useState(0);
 
-  // Subject + task + Pomodoro guess checklist
+  // Subject cards & tasks
+  const [subjects, setSubjects] = useState<string[]>([]);
   const [checklist, setChecklist] = useState<ManualChecklistItem[]>([]);
-  const [subjectInput, setSubjectInput] = useState(() => {
-    const prof = readStudentProfile();
-    return prof?.level || "Human Biology";
-  });
+  const [activeSubject, setActiveSubject] = useState<string | null>(null);
+  const [newSubjectInput, setNewSubjectInput] = useState("");
   const [taskInput, setTaskInput] = useState("");
   const [guessInput, setGuessInput] = useState("");
-  const [selectedSubjectFilter, setSelectedSubjectFilter] = useState<string>("All");
+  const [showAllCompleted, setShowAllCompleted] = useState(false);
 
   useEffect(() => {
     const sync = () => {
       const session = readStudySession();
+      const loadedSubjects = session.manualSubjects ?? [];
+      if (loadedSubjects.length === 0) {
+        const defaultSubject = readStudentProfile()?.level || "Human Biology";
+        setSubjects([defaultSubject]);
+      } else {
+        setSubjects(loadedSubjects);
+      }
       setChecklist(session.manualChecklist ?? []);
       setCompletedPomodoros(session.offlinePomodoros ?? 0);
     };
@@ -146,33 +155,106 @@ function OutsideTheHubPage() {
     setSecondsLeft(durationForPhase(next));
   };
 
-  const handleAddChecklist = (e: React.FormEvent) => {
+  const handleAddSubject = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!taskInput.trim()) return;
+    const trimmed = newSubjectInput.trim();
+    if (!trimmed) return;
+    addManualSubject(trimmed);
+    setNewSubjectInput("");
+    setActiveSubject(trimmed);
+    setShowAllCompleted(false);
+  };
+
+  const handleAddTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeSubject || !taskInput.trim()) return;
     const parsedGuess = guessInput.trim() ? Math.max(1, Math.floor(Number(guessInput))) : null;
     addManualChecklistItem(
       taskInput,
-      subjectInput,
+      activeSubject,
       parsedGuess && !Number.isNaN(parsedGuess) ? parsedGuess : null,
     );
     setTaskInput("");
     setGuessInput("");
   };
 
-  const subjects = useMemo(() => {
-    const unique = Array.from(new Set(checklist.map((item) => item.subject || "General")));
-    return ["All", ...unique];
-  }, [checklist]);
-
-  const visibleChecklist = useMemo(() => {
-    if (selectedSubjectFilter === "All") return checklist;
-    return checklist.filter((item) => (item.subject || "General") === selectedSubjectFilter);
-  }, [checklist, selectedSubjectFilter]);
+  const activeSubjectItems = useMemo(() => {
+    if (!activeSubject) return { open: [], recentDone: [], olderDone: [] };
+    const matching = checklist.filter((i) => i.subject === activeSubject);
+    const open = matching.filter((i) => !i.done);
+    const done = matching
+      .filter((i) => i.done)
+      .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0));
+    return {
+      open,
+      recentDone: done.slice(0, 3),
+      olderDone: done.slice(3),
+    };
+  }, [checklist, activeSubject]);
 
   const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const seconds = String(secondsLeft % 60).padStart(2, "0");
   const cyclePosition = completedPomodoros % 4;
   const currentStyle = PHASE_STYLES[phase];
+
+  const renderTaskRow = (item: ManualChecklistItem) => {
+    const tallyLabel = item.estimatedPomodoros
+      ? `${item.completedPomodoros}/${item.estimatedPomodoros}`
+      : `${item.completedPomodoros}`;
+
+    return (
+      <li
+        key={item.id}
+        className="flex items-start gap-3 rounded-2xl border border-primary/15 bg-background px-3.5 py-2.5"
+      >
+        <button
+          type="button"
+          aria-pressed={item.done}
+          onClick={() => toggleManualChecklistItem(item.id)}
+          className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+            item.done
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-primary/30 bg-card hover:border-secondary"
+          }`}
+        >
+          {item.done && <Check className="size-3.5" />}
+        </button>
+
+        <div className="min-w-0 flex-1">
+          <p
+            className={`text-sm ${
+              item.done ? "text-muted-foreground line-through" : "text-foreground"
+            }`}
+          >
+            {item.label}
+          </p>
+          {(item.estimatedPomodoros || item.completedPomodoros > 0) && (
+            <span className="mt-1 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary tabular-nums">
+              {tallyLabel} pomodoros
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          aria-label={`Log 1 pomodoro for ${item.label}`}
+          onClick={() => incrementManualChecklistPomodoro(item.id)}
+          className="rounded-lg border border-primary/20 bg-card px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+        >
+          +1
+        </button>
+
+        <button
+          type="button"
+          aria-label={`Remove ${item.label}`}
+          onClick={() => removeManualChecklistItem(item.id)}
+          className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
+        >
+          <Trash2 className="size-4" />
+        </button>
+      </li>
+    );
+  };
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -184,7 +266,7 @@ function OutsideTheHubPage() {
         </Button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
         {/* POMODORO TIMER */}
         <section
           className={`flex flex-col items-center rounded-3xl px-6 py-10 text-center shadow-lg transition-colors duration-300 sm:px-10 ${currentStyle.cardClass}`}
@@ -338,145 +420,167 @@ function OutsideTheHubPage() {
           </div>
         </section>
 
-        {/* SUBJECT + TASK + POMODORO GUESS CHECKLIST */}
+        {/* SUBJECT CARDS & TASK VIEW */}
         <section className="flex flex-col rounded-3xl card-surface p-6 sm:p-7">
-          <h2 className="font-display text-xl font-bold">Checklist</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            For videos, external past papers, notes, or textbooks. Tick items off whenever you&apos;re done—no popups.
-          </p>
+          {!activeSubject ? (
+            <>
+              <h2 className="font-display text-xl font-bold">Your subjects</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                For videos, external past papers, notes, or textbooks. Tick items off whenever you&apos;re done—no popups.
+              </p>
 
-          <form onSubmit={handleAddChecklist} className="mt-5 grid gap-2.5">
-            <div className="grid gap-2 sm:grid-cols-2">
-              <input
-                type="text"
-                aria-label="Subject"
-                placeholder="Subject (e.g. Biology)"
-                value={subjectInput}
-                onChange={(e) => setSubjectInput(e.target.value)}
-                className="h-10 rounded-xl border border-primary/20 bg-background px-3 text-sm text-foreground focus:border-secondary focus:outline-none"
-              />
-              <input
-                type="number"
-                min={1}
-                max={50}
-                aria-label="Estimated pomodoros"
-                placeholder="Guess pomodoros (optional)"
-                value={guessInput}
-                onChange={(e) => setGuessInput(e.target.value)}
-                className="h-10 rounded-xl border border-primary/20 bg-background px-3 text-sm text-foreground focus:border-secondary focus:outline-none"
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <input
-                type="text"
-                aria-label="Task"
-                placeholder="Task (e.g. Watch video or past paper)"
-                value={taskInput}
-                onChange={(e) => setTaskInput(e.target.value)}
-                className="h-10 flex-1 rounded-xl border border-primary/20 bg-background px-3.5 text-sm text-foreground focus:border-secondary focus:outline-none"
-              />
-              <Button
-                type="submit"
-                variant="brand"
-                size="icon"
-                aria-label="Add task"
-                className="size-10 shrink-0"
-              >
-                <Plus className="size-4" />
-              </Button>
-            </div>
-          </form>
-
-          {subjects.length > 2 && (
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {subjects.map((subj) => (
-                <button
-                  key={subj}
-                  type="button"
-                  onClick={() => setSelectedSubjectFilter(subj)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                    selectedSubjectFilter === subj
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-primary/10 text-foreground hover:bg-primary/20"
-                  }`}
+              <form onSubmit={handleAddSubject} className="mt-5 flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Add a subject (e.g. Chemistry)"
+                  value={newSubjectInput}
+                  onChange={(e) => setNewSubjectInput(e.target.value)}
+                  className="h-10 flex-1 rounded-xl border border-primary/20 bg-background px-3.5 text-sm text-foreground focus:border-secondary focus:outline-none"
+                />
+                <Button
+                  type="submit"
+                  variant="brand"
+                  size="icon"
+                  aria-label="Add subject"
+                  className="size-10 shrink-0"
                 >
-                  {subj}
-                </button>
-              ))}
-            </div>
-          )}
+                  <Plus className="size-4" />
+                </Button>
+              </form>
 
-          {visibleChecklist.length === 0 ? (
-            <p className="mt-6 rounded-2xl border border-dashed border-primary/20 p-5 text-center text-sm text-muted-foreground">
-              No tasks added yet. Add a subject and task you&apos;re working on outside the hub.
-            </p>
-          ) : (
-            <ul className="mt-5 space-y-2.5">
-              {visibleChecklist.map((item) => {
-                const tallyLabel = item.estimatedPomodoros
-                  ? `${item.completedPomodoros}/${item.estimatedPomodoros}`
-                  : `${item.completedPomodoros}`;
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {subjects.map((subj) => {
+                  const items = checklist.filter((i) => i.subject === subj);
+                  const openCount = items.filter((i) => !i.done).length;
+                  const doneCount = items.filter((i) => i.done).length;
 
-                return (
-                  <li
-                    key={item.id}
-                    className="flex items-start gap-3 rounded-2xl border border-primary/15 bg-background px-3.5 py-2.5"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={item.done}
-                      onClick={() => toggleManualChecklistItem(item.id)}
-                      className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                        item.done
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-primary/30 bg-card hover:border-secondary"
-                      }`}
+                  return (
+                    <div
+                      key={subj}
+                      className="group relative flex flex-col rounded-2xl border border-primary/15 bg-background p-4 transition-all hover:border-secondary/60 hover:shadow-sm"
                     >
-                      {item.done && <Check className="size-3.5" />}
-                    </button>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-block rounded-full bg-secondary/15 px-2.5 py-0.5 text-[11px] font-semibold text-secondary">
-                          {item.subject || "General"}
-                        </span>
-                        {(item.estimatedPomodoros || item.completedPomodoros > 0) && (
-                          <span className="inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary tabular-nums">
-                            {tallyLabel} pomodoros
-                          </span>
-                        )}
-                      </div>
-                      <p
-                        className={`mt-1 text-sm ${
-                          item.done ? "text-muted-foreground line-through" : "text-foreground"
-                        }`}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveSubject(subj);
+                          setShowAllCompleted(false);
+                        }}
+                        className="flex-1 text-left"
                       >
-                        {item.label}
-                      </p>
+                        <h3 className="font-display text-base font-bold group-hover:text-secondary">
+                          {subj}
+                        </h3>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {openCount} to do · {doneCount} done
+                        </p>
+                      </button>
+
+                      {subjects.length > 1 && (
+                        <button
+                          type="button"
+                          aria-label={`Remove subject ${subj}`}
+                          onClick={() => removeManualSubject(subj)}
+                          className="absolute right-2.5 top-2.5 rounded-lg p-1 text-muted-foreground opacity-70 transition hover:bg-primary/10 hover:text-foreground hover:opacity-100"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      )}
                     </div>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveSubject(null)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:underline"
+                >
+                  <ArrowLeft className="size-3.5" /> All subjects
+                </button>
+              </div>
 
-                    <button
-                      type="button"
-                      aria-label={`Log 1 pomodoro for ${item.label}`}
-                      onClick={() => incrementManualChecklistPomodoro(item.id)}
-                      className="rounded-lg border border-primary/20 bg-card px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
-                    >
-                      +1
-                    </button>
+              <h2 className="mt-2 font-display text-xl font-bold">{activeSubject}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Add tasks below and guess how many pomodoros they&apos;ll take.
+              </p>
 
-                    <button
-                      type="button"
-                      aria-label={`Remove ${item.label}`}
-                      onClick={() => removeManualChecklistItem(item.id)}
-                      className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+              <form onSubmit={handleAddTask} className="mt-4 grid gap-2">
+                <input
+                  type="text"
+                  aria-label="Task"
+                  placeholder="Task (e.g. Watch video or past paper)"
+                  value={taskInput}
+                  onChange={(e) => setTaskInput(e.target.value)}
+                  className="h-10 rounded-xl border border-primary/20 bg-background px-3.5 text-sm text-foreground focus:border-secondary focus:outline-none"
+                />
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={50}
+                    aria-label="Estimated pomodoros"
+                    placeholder="Guess pomodoros (optional)"
+                    value={guessInput}
+                    onChange={(e) => setGuessInput(e.target.value)}
+                    className="h-10 flex-1 rounded-xl border border-primary/20 bg-background px-3 text-sm text-foreground focus:border-secondary focus:outline-none"
+                  />
+                  <Button type="submit" variant="brand" className="h-10 shrink-0 px-4">
+                    <Plus className="mr-1 size-4" /> Add
+                  </Button>
+                </div>
+              </form>
+
+              {/* Active tasks */}
+              <div className="mt-5">
+                {activeSubjectItems.open.length === 0 ? (
+                  <p className="rounded-2xl border border-dashed border-primary/20 p-4 text-center text-sm text-muted-foreground">
+                    No tasks left for {activeSubject}. Add one above whenever you&apos;re ready.
+                  </p>
+                ) : (
+                  <ul className="space-y-2.5">
+                    {activeSubjectItems.open.map(renderTaskRow)}
+                  </ul>
+                )}
+              </div>
+
+              {/* Last 3 completed tasks */}
+              {activeSubjectItems.recentDone.length > 0 && (
+                <div className="mt-6 border-t border-primary/15 pt-4">
+                  <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Recently completed
+                  </p>
+                  <ul className="space-y-2">
+                    {activeSubjectItems.recentDone.map(renderTaskRow)}
+                  </ul>
+                </div>
+              )}
+
+              {/* Grey tab for any older completed tasks beyond the last 3 */}
+              {activeSubjectItems.olderDone.length > 0 && (
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    aria-expanded={showAllCompleted}
+                    onClick={() => setShowAllCompleted((prev) => !prev)}
+                    className="flex w-full items-center justify-between rounded-xl bg-muted px-3.5 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/80"
+                  >
+                    <span>Completed tasks ({activeSubjectItems.olderDone.length} more)</span>
+                    <ChevronDown
+                      className={`size-4 transition-transform ${showAllCompleted ? "rotate-180" : ""}`}
+                    />
+                  </button>
+
+                  {showAllCompleted && (
+                    <ul className="mt-2.5 space-y-2">
+                      {activeSubjectItems.olderDone.map(renderTaskRow)}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </section>
       </div>
