@@ -3,6 +3,7 @@ import { BookOpen, Home, LayoutDashboard, Menu, Sparkles, X } from "lucide-react
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { StudentHubDoor } from "@/components/student-hub-door";
+import { GentleCheckIn } from "@/components/gentle-check-in";
 import { IGCSE_FIRST_LESSON_ID } from "@/lib/course-pricing";
 import leafLogo from "@/assets/leaf-logo.png.asset.json";
 
@@ -225,6 +226,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       )}
 
       <main>{children}</main>
+      <GentleCheckIn />
 
       <footer className="bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-2 md:items-end">

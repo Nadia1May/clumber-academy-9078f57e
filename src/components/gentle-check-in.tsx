@@ -2,6 +2,23 @@ import { useEffect, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  beginCheckIn,
+  CHECK_IN_EVENT,
+  checkInDue,
+  readCheckInSession,
+  snoozeCheckIn,
+  withInterval,
+  workedMinutes,
+  writeCheckInSession,
+  type CheckInSession,
+} from "@/lib/check-in-session";
+import {
+  DEFAULT_BREAK_MINUTES,
+  DEFAULT_CHECK_IN_MINUTES,
+  PROFILE_EVENT,
+  readStudentProfile,
+} from "@/lib/student-profile";
 
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -111,5 +128,60 @@ export function GentleCheckInModal({
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
+  );
+}
+
+/** Watches today's check-in session on every page, so the pause arrives during lessons and revision too. */
+export function GentleCheckIn() {
+  const [session, setSession] = useState<CheckInSession | null>(null);
+  const [intervalMins, setIntervalMins] = useState(DEFAULT_CHECK_IN_MINUTES);
+  const [breakMins, setBreakMins] = useState(DEFAULT_BREAK_MINUTES);
+  const [due, setDue] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setSession(readCheckInSession());
+    const syncProfile = () => {
+      const profile = readStudentProfile();
+      setIntervalMins(profile?.checkInMinutes ?? DEFAULT_CHECK_IN_MINUTES);
+      setBreakMins(profile?.breakMinutes ?? DEFAULT_BREAK_MINUTES);
+    };
+    sync();
+    syncProfile();
+    window.addEventListener(CHECK_IN_EVENT, sync);
+    window.addEventListener("storage", sync);
+    window.addEventListener(PROFILE_EVENT, syncProfile);
+    return () => {
+      window.removeEventListener(CHECK_IN_EVENT, sync);
+      window.removeEventListener("storage", sync);
+      window.removeEventListener(PROFILE_EVENT, syncProfile);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (session && session.intervalMins !== intervalMins) writeCheckInSession(withInterval(session, intervalMins));
+  }, [session, intervalMins]);
+
+  useEffect(() => {
+    if (!session) {
+      setDue(false);
+      return;
+    }
+    const check = () => setDue(checkInDue(session, Date.now()));
+    check();
+    const timer = window.setInterval(check, 15 * 1000);
+    return () => window.clearInterval(timer);
+  }, [session]);
+
+  if (!session) return null;
+
+  return (
+    <GentleCheckInModal
+      open={due}
+      workedMinutes={due ? workedMinutes(session, Date.now()) : 0}
+      defaultBreakMinutes={breakMins}
+      onSnooze10={() => writeCheckInSession(snoozeCheckIn(session, Date.now()))}
+      onResumeWork={() => writeCheckInSession(beginCheckIn(Date.now(), intervalMins))}
+      onTurnOff={() => writeCheckInSession(null)}
+    />
   );
 }

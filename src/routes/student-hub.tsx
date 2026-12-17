@@ -32,7 +32,7 @@ import { RevisionCardsPanel } from "@/components/revision-cards-panel";
 import { ConfidenceTracker, FocusCards } from "@/components/spec-confidence";
 import { StudentProfileCard } from "@/components/student-profile-card";
 import { StudentCodeBox } from "@/components/student-code-box";
-import { GentleCheckInModal } from "@/components/gentle-check-in";
+import { beginCheckIn, CHECK_IN_EVENT, readCheckInSession, writeCheckInSession } from "@/lib/check-in-session";
 import type { HubLevel } from "@/lib/worksheet-taxonomy";
 import { COURSES, chapterInSection, courseById, profileForCourse, type CourseSection } from "@/lib/courses";
 import { readRecentLessons, RESUME_EVENT, resumeTrail } from "@/lib/resume-lesson";
@@ -106,10 +106,6 @@ function StudentHub() {
   const [lessonTarget, setLessonTarget] = useState<number | null>(null);
   const [timeTargetMinutes, setTimeTargetMinutes] = useState<number | null>(null);
 
-  // Gentle check-in popup state
-  const [checkInModalOpen, setCheckInModalOpen] = useState(false);
-  const [nextCheckInAt, setNextCheckInAt] = useState<number | null>(null);
-  const workStartedAt = useRef(0);
 
   const [progress, setProgress] = useState<Record<string, LessonState>>({});
   const [savedChecklists, setSavedChecklists] = useState<SavedRag[]>([]);
@@ -123,39 +119,20 @@ function StudentHub() {
   const checkInIntervalMins = profile?.checkInMinutes ?? DEFAULT_CHECK_IN_MINUTES;
   const breakDurationMins = profile?.breakMinutes ?? DEFAULT_BREAK_MINUTES;
 
+  // The check-in itself lives in the site shell, so it follows the learner into lessons and revision.
   useEffect(() => {
-    if (!checkInsToday) {
-      setNextCheckInAt(null);
-      setCheckInModalOpen(false);
-      return;
-    }
-    workStartedAt.current = Date.now();
-    setNextCheckInAt(Date.now() + checkInIntervalMins * 60 * 1000);
-  }, [checkInsToday, checkInIntervalMins]);
+    const sync = () => setCheckInsToday(Boolean(readCheckInSession()));
+    sync();
+    window.addEventListener(CHECK_IN_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(CHECK_IN_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
-  useEffect(() => {
-    if (!checkInsToday || !nextCheckInAt || checkInModalOpen) return;
-    const remainingMs = nextCheckInAt - Date.now();
-    if (remainingMs <= 0) {
-      setCheckInModalOpen(true);
-      return;
-    }
-    const timeout = window.setTimeout(() => {
-      setCheckInModalOpen(true);
-    }, remainingMs);
-    return () => window.clearTimeout(timeout);
-  }, [checkInsToday, nextCheckInAt, checkInModalOpen]);
-
-  const handleSnooze10 = () => {
-    setCheckInModalOpen(false);
-    setNextCheckInAt(Date.now() + 10 * 60 * 1000);
-  };
-
-  const handleResumeAfterCheckIn = () => {
-    setCheckInModalOpen(false);
-    workStartedAt.current = Date.now();
-    setNextCheckInAt(Date.now() + checkInIntervalMins * 60 * 1000);
-  };
+  const turnCheckIns = (on: boolean) =>
+    writeCheckInSession(on ? beginCheckIn(Date.now(), checkInIntervalMins) : null);
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(HUB_ROOM_EVENT, { detail: { room: hubSection } }));
@@ -338,7 +315,7 @@ function StudentHub() {
   const clearTodayPlan = () => {
     setLessonTarget(null);
     setTimeTargetMinutes(null);
-    setCheckInsToday(false);
+    turnCheckIns(false);
   };
 
   const sessionSummaryParts = [
@@ -349,17 +326,6 @@ function StudentHub() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <GentleCheckInModal
-        open={checkInModalOpen}
-        workedMinutes={
-          checkInModalOpen ? Math.max(1, Math.round((Date.now() - workStartedAt.current) / 60000)) : 0
-        }
-        onTurnOff={() => setCheckInsToday(false)}
-        defaultBreakMinutes={breakDurationMins}
-        onSnooze10={handleSnooze10}
-        onResumeWork={handleResumeAfterCheckIn}
-      />
-
       <div className="space-y-8">
         {/* Tucked-Away Course Switcher (only shown when enrolled in multiple courses) */}
         {ready && hasMultipleCourses && !showPicker && !focus && (
@@ -541,7 +507,7 @@ function StudentHub() {
                           <button
                             type="button"
                             aria-pressed={checkInsToday}
-                            onClick={() => setCheckInsToday((on) => !on)}
+                            onClick={() => turnCheckIns(!checkInsToday)}
                             className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                               checkInsToday
                                 ? "bg-secondary text-secondary-foreground"
