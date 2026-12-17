@@ -2,14 +2,18 @@ export type StudySession = {
   checkInsToday: boolean;
   /** Epoch ms for the next gentle check-in popup. */
   nextCheckInAt: number | null;
-  /** Optional lesson goal for today (1 to 10). */
+  /** Optional lesson goal for today. */
   lessonTarget: number | null;
-  /** Optional time anchor for today in minutes (up to 360). */
+  /** Optional time anchor for today in minutes. */
   timeTargetMinutes: number | null;
+  /** Epoch ms when the current time anchor was started. */
+  sessionStartedAt: number | null;
   /** Unique worksheet IDs marked completed during this session (prevents double-counting). */
   completedLessonIds: string[];
-  /** Whether the target-reached modal has already been shown for the current goal. */
+  /** Whether the lesson target modal has already been shown for the current goal. */
   targetReachedShown: boolean;
+  /** Whether the time anchor heads-up modal has already been shown for the current time anchor. */
+  timeAnchorShown: boolean;
 };
 
 const STORAGE_KEY = "clumber-study-session";
@@ -20,8 +24,10 @@ export const EMPTY_STUDY_SESSION: StudySession = {
   nextCheckInAt: null,
   lessonTarget: null,
   timeTargetMinutes: null,
+  sessionStartedAt: null,
   completedLessonIds: [],
   targetReachedShown: false,
+  timeAnchorShown: false,
 };
 
 export const readStudySession = (): StudySession => {
@@ -34,10 +40,12 @@ export const readStudySession = (): StudySession => {
       nextCheckInAt: typeof raw.nextCheckInAt === "number" ? raw.nextCheckInAt : null,
       lessonTarget: typeof raw.lessonTarget === "number" ? raw.lessonTarget : null,
       timeTargetMinutes: typeof raw.timeTargetMinutes === "number" ? raw.timeTargetMinutes : null,
+      sessionStartedAt: typeof raw.sessionStartedAt === "number" ? raw.sessionStartedAt : null,
       completedLessonIds: Array.isArray(raw.completedLessonIds)
         ? raw.completedLessonIds.filter((id: unknown): id is string => typeof id === "string")
         : [],
       targetReachedShown: Boolean(raw.targetReachedShown),
+      timeAnchorShown: Boolean(raw.timeAnchorShown),
     };
   } catch {
     return EMPTY_STUDY_SESSION;
