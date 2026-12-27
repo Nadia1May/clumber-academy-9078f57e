@@ -26,11 +26,13 @@ const normalizeDraft = (profile: StudentProfile | null): StudentProfile => ({
 export function StudentProfileCard({
   profile,
   onClose,
+  initialEditing = false,
 }: {
   profile: StudentProfile | null;
   onClose?: () => void;
+  initialEditing?: boolean;
 }) {
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(initialEditing);
   const [draft, setDraft] = useState<StudentProfile>(() => normalizeDraft(profile));
 
   useEffect(() => {

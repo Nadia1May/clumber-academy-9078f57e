@@ -182,7 +182,7 @@ function OutsideTheHubPage() {
     e.preventDefault();
     const trimmed = newSubjectInput.trim();
     if (!trimmed) return;
-    const nextColor = RAINBOW_COLORS[subjects.length % RAINBOW_COLORS.length].id;
+    const nextColor = RAINBOW_COLORS[subjects.length % RAINBOW_COLORS.length]?.id ?? "green";
     addManualSubject(trimmed, nextColor);
     setNewSubjectInput("");
     setActiveSubject(trimmed);

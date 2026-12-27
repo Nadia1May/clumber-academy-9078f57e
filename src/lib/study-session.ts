@@ -77,22 +77,22 @@ export const readStudySession = (): StudySession => {
     const manualChecklist: ManualChecklistItem[] = Array.isArray(raw.manualChecklist)
       ? raw.manualChecklist
           .filter((item: unknown): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
-          .map((item, idx) => ({
-            id: typeof item.id === "string" ? item.id : `manual-${idx}`,
-            subject: typeof item.subject === "string" && item.subject.trim() ? item.subject.trim() : "General",
-            label: typeof item.label === "string" ? item.label : "",
-            done: Boolean(item.done),
-            completedAt: typeof item.completedAt === "number" ? item.completedAt : null,
+          .map((item: Record<string, unknown>, idx: number) => ({
+            id: typeof item["id"] === "string" ? item["id"] : `manual-${idx}`,
+            subject: typeof item["subject"] === "string" && item["subject"].trim() ? item["subject"].trim() : "General",
+            label: typeof item["label"] === "string" ? item["label"] : "",
+            done: Boolean(item["done"]),
+            completedAt: typeof item["completedAt"] === "number" ? item["completedAt"] : null,
             estimatedPomodoros:
-              typeof item.estimatedPomodoros === "number" && item.estimatedPomodoros > 0
-                ? item.estimatedPomodoros
+              typeof item["estimatedPomodoros"] === "number" && item["estimatedPomodoros"] > 0
+                ? item["estimatedPomodoros"]
                 : null,
             completedPomodoros:
-              typeof item.completedPomodoros === "number" && item.completedPomodoros >= 0
-                ? item.completedPomodoros
+              typeof item["completedPomodoros"] === "number" && item["completedPomodoros"] >= 0
+                ? item["completedPomodoros"]
                 : 0,
           }))
-          .filter((item) => item.label.trim().length > 0)
+          .filter((item: ManualChecklistItem) => item.label.trim().length > 0)
       : [];
 
     const savedSubjects = Array.isArray(raw.manualSubjects)

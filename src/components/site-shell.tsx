@@ -326,7 +326,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         reason={milestoneReason}
         lessonTarget={session?.lessonTarget ?? 1}
         completedCount={session?.completedLessonIds.length ?? 0}
-        timeTargetMinutes={session?.timeTargetMinutes}
+        timeTargetMinutes={session?.timeTargetMinutes ?? null}
         onResetAndContinue={handleResetAndContinue}
         onGoToDashboard={handleGoToDashboard}
       />

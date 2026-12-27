@@ -159,7 +159,7 @@ const markCompleted = (checked: boolean) => {
           <h1 className="mt-4 font-display font-extrabold">{worksheet.title}</h1>
           <LearningObjectives text={worksheet.description} />
           <p className="mt-4 text-sm text-primary-foreground/75">
-            About {extraTime === "self" ? worksheet.estimated_minutes : scaledMinutes(worksheet.estimated_minutes, extraTime)} minutes, reading has no timer, take it at your own pace
+            Reading has no timer, take it at your own pace.
             {extraTime !== "none" && <span className="block mt-1">Set up for you: {paceLabel}. You can change this in the Student Hub.</span>}
           </p>
         </div>
