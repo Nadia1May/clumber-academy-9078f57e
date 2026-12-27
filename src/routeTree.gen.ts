@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CoursesRouteImport } from './routes/courses'
+import { Route as OfflineStudyRouteImport } from './routes/offline-study'
 import { Route as RevisionRouteImport } from './routes/revision'
 import { Route as StudentHubRouteImport } from './routes/student-hub'
 import { Route as TuitionRouteImport } from './routes/tuition'
@@ -54,6 +55,11 @@ const ContactRoute = ContactRouteImport.update({
 const CoursesRoute = CoursesRouteImport.update({
   id: '/courses',
   path: '/courses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfflineStudyRoute = OfflineStudyRouteImport.update({
+  id: '/offline-study',
+  path: '/offline-study',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RevisionRoute = RevisionRouteImport.update({
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRouteWithChildren
   '/contact': typeof ContactRoute
   '/courses': typeof CoursesRouteWithChildren
+  '/offline-study': typeof OfflineStudyRoute
   '/revision': typeof RevisionRoute
   '/student-hub': typeof StudentHubRoute
   '/tuition': typeof TuitionRoute
@@ -165,6 +172,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/offline-study': typeof OfflineStudyRoute
   '/revision': typeof RevisionRoute
   '/student-hub': typeof StudentHubRoute
   '/tuition': typeof TuitionRoute
@@ -189,6 +197,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRouteWithChildren
   '/contact': typeof ContactRoute
   '/courses': typeof CoursesRouteWithChildren
+  '/offline-study': typeof OfflineStudyRoute
   '/revision': typeof RevisionRoute
   '/student-hub': typeof StudentHubRoute
   '/tuition': typeof TuitionRoute
@@ -214,6 +223,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/contact'
     | '/courses'
+    | '/offline-study'
     | '/revision'
     | '/student-hub'
     | '/tuition'
@@ -234,6 +244,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/contact'
+    | '/offline-study'
     | '/revision'
     | '/student-hub'
     | '/tuition'
@@ -257,6 +268,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/contact'
     | '/courses'
+    | '/offline-study'
     | '/revision'
     | '/student-hub'
     | '/tuition'
@@ -281,6 +293,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRouteWithChildren
   ContactRoute: typeof ContactRoute
   CoursesRoute: typeof CoursesRouteWithChildren
+  OfflineStudyRoute: typeof OfflineStudyRoute
   RevisionRoute: typeof RevisionRoute
   StudentHubRoute: typeof StudentHubRoute
   TuitionRoute: typeof TuitionRoute
@@ -324,6 +337,13 @@ declare module '@tanstack/react-router' {
       path: '/courses'
       fullPath: '/courses'
       preLoaderRoute: typeof CoursesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/offline-study': {
+      id: '/offline-study'
+      path: '/offline-study'
+      fullPath: '/offline-study'
+      preLoaderRoute: typeof OfflineStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/revision': {
@@ -492,6 +512,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRouteWithChildren,
   ContactRoute: ContactRoute,
   CoursesRoute: CoursesRouteWithChildren,
+  OfflineStudyRoute: OfflineStudyRoute,
   RevisionRoute: RevisionRoute,
   StudentHubRoute: StudentHubRoute,
   TuitionRoute: TuitionRoute,
