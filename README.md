@@ -88,15 +88,15 @@ What Parents & Students Say
 
 Pricing Overview
 
-KS3 and GCSE Biology£30/hourA-Level Biology£55/hourStudy Skills Support£30/hour
+KS3 and GCSE Biology£30/sessionA-Level Biology£55/sessionStudy Skills Support£30/session
 
 Book your Free Consultation
 
-KS3 and GCSE Tuition (£45/hour)
+KS3 and GCSE Tuition (£45/session)
 
 Personalised online Biology tuition tailored to individual learning style, confidence level and goals. Sessions can support school learning, GCSE preparation, home education and students who benefit from a more flexible approach to learning. Full combined science (including Chemistry and Physics) tuition also included.
 
-A-Level Biology Tuition (£65/hour)
+A-Level Biology Tuition (£65/session)
 
 Support with challenging Biology topics, exam preparation and developing a deeper understanding of the subject. Sessions are tailored to the individual learner and their academic goals.
 
