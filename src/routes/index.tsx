@@ -3,7 +3,6 @@ import { IGCSE_FIRST_LESSON_ID } from "@/lib/course-pricing";
 import { ArrowRight, BookOpen, Coffee, FlaskConical, GraduationCap, MousePointer2, Sparkles, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/course-pricing";
-import { LessonPeek } from "@/components/lesson-peek";
 import nadiaPortrait from "@/assets/nadia-portrait.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -58,17 +57,6 @@ function Index() {
             <Button asChild variant="brand" className="mt-5 h-auto min-h-12 w-full whitespace-normal py-3"><Link to="/revision">Join the Revision &amp; Labs waitlist <ArrowRight /></Link></Button>
           </article>
         </div>
-        </div>
-      </section>
-
-      <section aria-label="Take a peek inside a lesson" className="mx-auto max-w-7xl px-5 pb-12 sm:px-6 md:pb-16">
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <div>
-            <SectionHeading label="Take a peek inside a lesson" title="See what a learner sees" />
-            <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">Tap around this small sample. The real lesson works the same way.</p>
-            <Button asChild variant="brand" size="lg" className="mt-6 h-auto min-h-12 whitespace-normal py-3"><Link to="/worksheets/$id" params={{ id: IGCSE_FIRST_LESSON_ID }}>Try the full Lesson 1.1 free <ArrowRight /></Link></Button>
-          </div>
-          <LessonPeek />
         </div>
       </section>
 
