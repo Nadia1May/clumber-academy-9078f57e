@@ -15,7 +15,7 @@ export const Route = createFileRoute("/tuition")({
 
 const services = [
   { icon: FlaskConical, badge: "Strictly limited availability", title: "KS3 and GCSE Science", price: "£45/hour", text: "Specialist 1-on-1 tuition covering Biology, Chemistry, and Physics. Designed for neurodivergent and home-educated learners who thrive with visual explanations, calm pacing, and zero pressure. Includes practical executive function support: revision schedules, note organisation, and gentle study routines tailored to how your brain works." },
-  { icon: BookOpen, badge: "Postgraduate Specialist", title: "A-Level Biology Tuition", price: "£55/hour", text: "Targeted support with complex biochemical pathways, required practicals, and mark-scheme essay technique, led by Nadia May (MRes in Cancer Biology). Includes advanced study mentoring: active recall systems, time management, and anxiety-free exam preparation." },
+  { icon: BookOpen, badge: "Postgraduate Specialist", title: "A-Level Biology Tuition", price: "£85 per session", text: "Targeted support with complex biochemical pathways, required practicals, and mark-scheme essay technique, led by Nadia May (MRes in Cancer Biology). Includes advanced study mentoring: active recall systems, time management, and anxiety-free exam preparation." },
 ];
 
 function TuitionPage() {
